@@ -10,31 +10,20 @@
  * It also rejects `.skip` and `.only` outright — a skipped test is a deleted
  * test wearing a disguise, and a lone `.only` silently disables everything else.
  */
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { declaredTests, testFiles } from './lib/test-count.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_PATH = join(ROOT, '.loop', 'state.json');
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.expo']);
-
-function walk(dir, out = []) {
-  for (const entry of readdirSync(dir)) {
-    if (SKIP_DIRS.has(entry)) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (/\.test\.tsx?$/.test(entry)) out.push(full);
-  }
-  return out;
-}
-
-const files = walk(ROOT);
+const files = testFiles(ROOT);
 let count = 0;
 const violations = [];
 
 for (const file of files) {
   const src = readFileSync(file, 'utf8');
-  count += (src.match(/^\s*(?:it|test)\s*\(/gm) ?? []).length;
+  count += declaredTests(src);
 
   for (const bad of ['it.skip', 'test.skip', 'describe.skip', 'it.only', 'test.only', 'describe.only', 'xit(', 'xdescribe(']) {
     if (src.includes(bad)) violations.push(`${relative(ROOT, file)} contains ${bad}`);

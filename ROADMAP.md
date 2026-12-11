@@ -693,6 +693,48 @@ the same item.
 
 ---
 
+### [x] M0-20 — Land several iterations without clobbering each other
+
+**Status:** done · **Size:** M · **Depends on:** M0-19
+**Found by:** M0-19, the same request of 2026-12-11
+
+**Why:** M0-19 lets iterations claim side by side, but each one still ended by
+editing the same lines of `.loop/state.json` (`iteration`, `last_outcome`,
+`test_count_floor`) and appending to the end of `docs/JOURNAL.md`. The second
+iteration to push would conflict on all of it, and two could both number
+themselves the same iteration.
+
+**Do:**
+- `scripts/loop-land.mjs`: rebase onto the loop's branch (state.json-only
+  conflicts keep the branch's copy; any other conflict aborts and is named),
+  then write state.json from the branch's copy — `iteration + 1`, outcome,
+  failures, the HARDENING/AUDIT counter, the test floor, `--state` — remove
+  the claim file, push as a fast-forward, retry from the new tip if refused.
+- `scripts/lib/test-count.mjs`: the declared-test count, shared by
+  `gate:tests` and the landing so both compute the floor the same way.
+- Journal blocks as one file each under `docs/journal/`; `docs/LOOP.md` §1,
+  §5 and §12.
+
+**Do NOT:**
+- Do not resolve a conflict outside state.json automatically, and never force.
+- Do not let `--state` set `paused`, `budget`, `max_parallel` or the counters.
+
+**Acceptance criteria:**
+- [x] two iterations landing at the same moment both land, as iterations 11 and
+  12, by fast-forward only
+- [x] a conflict outside state.json is never forced: the later landing stops,
+  names the file and keeps its commits
+- [x] a HARDENING landing records the iteration it ran as, raises the test
+  floor and takes --state
+- [x] landing refuses work that was never claimed, and a --state that touches a
+  person's switches
+
+**Touches:** `scripts/loop-land.mjs`, `scripts/lib/test-count.mjs`,
+`scripts/check-test-count.mjs`, `tests/loop-land.test.ts`, `docs/LOOP.md`,
+`docs/journal/`
+
+---
+
 ## M1 — The magic moment
 
 **Goal:** one pigeon, one route, one arrival — and it feels like a real object

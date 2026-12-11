@@ -207,7 +207,8 @@ Read in this order:
 1. `docs/PRODUCT.md` — the whole file. This is your anti-drift anchor.
 2. `CLAUDE.md`
 3. `.loop/state.json`
-4. The **last 5** blocks of `docs/JOURNAL.md` (not the whole file)
+4. The **last 5** journal blocks (not the whole file): the newest files in
+   `docs/journal/` by name, then the end of `docs/JOURNAL.md`
 5. `ROADMAP.md`
 6. `docs/QUESTIONS.md` — is anything answered that was blocking?
 
@@ -327,13 +328,23 @@ Re-run `pnpm run verify` after any review fix.
 1. Tick the acceptance-criteria checkboxes you actually satisfied. **A box may
    only be ticked if a test named `[ITEM-ID]` covers it.**
 2. Set the item's status to `done` and change `### [ ]` to `### [x]`.
-3. Append a `docs/JOURNAL.md` block. The **"Surprises for the next agent"** line
-   is mandatory and must be non-empty — it is the highest-value sentence you
-   will write all iteration.
-4. Update `.loop/state.json`: `iteration += 1`, `current_item: null`,
-   `claimed_at: null`, `last_outcome`, `consecutive_failures: 0`, and
-   `test_count_floor` = the new total test count.
-5. Commit as `<ITEM-ID>: <imperative summary>`, then push.
+3. Write the journal block as its own file,
+   `docs/journal/<YYYY-MM-DD>-<ITEM-ID>.md` — one file per iteration, so two
+   iterations landing together never edit the same lines (`docs/JOURNAL.md`
+   is the archive up to M0-20; do not append to it). The **"Surprises for the
+   next agent"** line is mandatory and must be non-empty — it is the
+   highest-value sentence you will write all iteration.
+4. Commit as `<ITEM-ID>: <imperative summary>`. Do **not** edit
+   `.loop/state.json` yourself (if `gate:tests` raised the floor in it, that
+   edit may ride along; the landing recomputes it).
+5. Land: `node scripts/loop-land.mjs --id <ITEM-ID> --outcome "<one line>"`
+   (`--mode hardening|audit|plan|split|failed` when it is one of those;
+   `--state '{"plan_exhausted_for":"<hash>"}'` for a PLAN that found nothing).
+   It rebases onto the loop's branch, writes `iteration += 1`, `last_outcome`,
+   `consecutive_failures`, the mode's counter and `test_count_floor`, removes
+   your claim file, and pushes as a fast-forward, retrying if another
+   iteration landed first. A conflict outside state.json exits 2 and names
+   the files: resolve it, re-run `pnpm run verify`, land again. Never force.
 6. Refresh the draft PR description (PR #1) with Done / In progress / Next 3 /
    **Needs a human** — the last one is `node scripts/loop-next.mjs`'s list, run
    after your landing commit, verbatim. **Only if you have GitHub tools** (look
@@ -528,6 +539,10 @@ never raises it.
   one each. Several on one machine each get their own
   `git worktree add ../pidge-<ID> claude/app-development-loop-szg7yj`, and
   `pnpm run verify` is run once per worktree, never twice in one.
+- **Landing is serialized** by `node scripts/loop-land.mjs` (§5): each
+  landing is rebased onto whatever landed before it and numbered then, so two
+  iterations never both become iteration N. Journal blocks are one file each
+  under `docs/journal/`.
 - **The Routine fires one session every 12 hours.** Running N at once also
   needs N firings: a person adds Routines or fires them by hand. Raising
   `max_parallel` alone changes nothing about how often the loop runs.
