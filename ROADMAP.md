@@ -28,6 +28,38 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
+### [x] M0-22 — A death event is the sender's alone
+
+**Status:** done · **Size:** S · **Depends on:** M0-05
+**Found by:** the PLAN of 2026-12-11 (iteration 44), while scoping Passage (M2-06)
+
+**Why:** PRODUCT.md §6 — death visibility is "sender only — the recipient
+never learns the message existed"; INV-2 — a lost message is "not shown to the
+recipient". `events_select` gated `flight_events` on time alone, so the
+recipient of a doomed bird could read its `death` event once it had happened.
+Nothing writes flight events yet; Passage (M2-06) will, so the gate goes in
+first.
+
+**Do:**
+- `supabase/migrations/0011_death_event_sender_only.sql`: replace
+  `events_select` so the recipient never sees `kind = 'death'`; everything
+  else (the past only, the two parties only) unchanged.
+
+**Do NOT:**
+- Do not hide any other event kind from the recipient: weather and departure
+  are the readable wait (§7).
+
+**Acceptance criteria:**
+- [x] the recipient never reads a death event, even after it happened
+- [x] the sender reads the death event once it has happened
+- [x] the sender still cannot read a death event before it happens
+- [x] a stranger reads no event at all
+
+**Touches:** `supabase/migrations/0011_death_event_sender_only.sql`,
+`supabase/tests/rls/death-event.test.ts`
+
+---
+
 ### [x] M0-21 — A flight's columns must not give its fate away
 
 **Status:** done · **Size:** S · **Depends on:** M0-10
