@@ -28,6 +28,47 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
+### [x] M0-21 — A flight's columns must not give its fate away
+
+**Status:** done · **Size:** S · **Depends on:** M0-10
+**Found by:** the PLAN of 2026-12-11 (iteration 44), reading the schema for M2
+
+**Why:** INV-5 — "No client can learn whether a bird survives before the
+moment it resolves. Enforced by RLS gated on now()." `flights` reads
+`outcome = 'pending'` in the air, but RLS filters rows, not columns, and two
+other columns gave the fate away to both parties from the moment of release:
+`resolve_at` (min(arrives_at, death_at) — earlier than `arrives_at` exactly
+when the bird is doomed, and equal to its moment of death) and `seed` (what
+`plan.ts` rolls survival from). Checked against a real Postgres before the
+fix: as the recipient, `select resolve_at < arrives_at from flights` answered
+`true` for a doomed bird twenty-two hours before it fell.
+
+**Do:**
+- `supabase/migrations/0010_hide_fate_columns.sql`: revoke table-wide
+  `select` on `flights` from `anon` and `authenticated`, and grant every column
+  but `resolve_at` and `seed` back to `authenticated`.
+- The existing stranger test selected `*` from `flights`, which is now
+  refused to every client; it selects `id` instead and still asserts no row.
+
+**Do NOT:**
+- Do not move or rename `resolve_at`: the reaper and its index use it, and
+  they run as the server.
+- Do not edit a merged migration.
+
+**Acceptance criteria:**
+- [x] neither party can read resolve_at, which is the moment of death for a
+  doomed bird
+- [x] neither party can read the seed the fate is rolled from
+- [x] both parties still read everything the flight screen draws, and a doomed
+  bird looks like any other
+- [x] select * from flights is refused to a client, so no client pulls the
+  secret columns by accident
+
+**Touches:** `supabase/migrations/0010_hide_fate_columns.sql`,
+`supabase/tests/rls/fate-columns.test.ts`, `supabase/tests/rls/visibility.test.ts`
+
+---
+
 ### [x] M0-15 — `effectiveSpeedKmh` must never let wind shorten a flight below its calm duration
 
 **Status:** done · **Size:** S · **Depends on:** none

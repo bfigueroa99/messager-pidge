@@ -55,7 +55,9 @@ describe('the core guarantee: a message in flight is unreadable', () => {
 
     expect(await asUser(db, fx.carol, `select * from message_bodies`)).toHaveLength(0);
     expect(await asUser(db, fx.carol, `select * from messages`)).toHaveLength(0);
-    expect(await asUser(db, fx.carol, `select * from flights`)).toHaveLength(0);
+    // `select *` on flights is refused to every client since M0-21 (it would
+    // include resolve_at and seed); the stranger still sees no row at all.
+    expect(await asUser(db, fx.carol, `select id from flights`)).toHaveLength(0);
   });
 
   it('[M0-05] a signed-out visitor sees nothing at all', async () => {
