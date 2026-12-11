@@ -32,7 +32,7 @@
  * retries exhausted). Prints JSON.
  *
  * Environment: LOOP_ROOT, LOOP_REMOTE (default origin), LOOP_BRANCH,
- * LOOP_LAND_RETRIES (default 5).
+ * LOOP_LAND_RETRIES (default 10).
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -46,7 +46,10 @@ import { countDeclaredTests } from './lib/test-count.mjs';
 const ROOT = process.env.LOOP_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 const REMOTE = process.env.LOOP_REMOTE ?? 'origin';
 const BRANCH = process.env.LOOP_BRANCH ?? LOOP_BRANCH;
-const RETRIES = Number.parseInt(process.env.LOOP_LAND_RETRIES ?? '5', 10);
+const RETRIES = Number.parseInt(process.env.LOOP_LAND_RETRIES ?? '10', 10);
+// A refused push means another iteration just moved the branch. Waiting a
+// random moment before the next try keeps racers from colliding in lockstep.
+const backoff = (attempt) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.floor(Math.random() * 250 * attempt));
 const STATE = join('.loop', 'state.json');
 const MODES = new Set(['item', 'split', 'hardening', 'audit', 'plan', 'failed']);
 
@@ -164,6 +167,7 @@ for (let attempt = 1; attempt <= RETRIES; attempt++) {
   } catch (err) {
     lastError = `${err.stderr ?? err.message}`.trim();
     git('reset', '-q', '--hard', 'HEAD~1');
+    backoff(attempt);
     continue;
   }
   done(0, { landed: id, iteration: next.iteration, attempt, commit: git('rev-parse', '--short', 'HEAD') });

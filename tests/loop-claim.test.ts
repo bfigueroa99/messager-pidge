@@ -83,7 +83,7 @@ function race(clones: string[]): Promise<Array<{ code: number; result: ClaimResu
             [SCRIPT],
             {
               encoding: 'utf8',
-              env: { ...process.env, GIT_ALLOW_PROTOCOL: 'file', LOOP_ROOT: dir, LOOP_RUN_ID: `w${i + 1}`, LOOP_MAX_PARALELO: '', LOOP_CLAIM_RETRIES: '8' },
+              env: { ...process.env, GIT_ALLOW_PROTOCOL: 'file', LOOP_ROOT: dir, LOOP_RUN_ID: `w${i + 1}`, LOOP_MAX_PARALELO: '', LOOP_CLAIM_RETRIES: '10' },
             },
             (err, stdout) => {
               const code = err === null ? 0 : typeof err.code === 'number' ? err.code : 1;

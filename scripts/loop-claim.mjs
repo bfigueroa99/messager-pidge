@@ -27,7 +27,7 @@
  * Environment: LOOP_ROOT (checkout, default this repository), LOOP_REMOTE
  * (default origin), LOOP_BRANCH (default the loop's branch), LOOP_RUN_ID
  * (who is claiming; default host-pid-random), LOOP_NOW (fixed clock, for
- * tests), LOOP_CLAIM_RETRIES (default 5), LOOP_MAX_PARALELO (see claims.mjs).
+ * tests), LOOP_CLAIM_RETRIES (default 10), LOOP_MAX_PARALELO (see claims.mjs).
  */
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -43,7 +43,10 @@ const ROOT = process.env.LOOP_ROOT ?? join(SCRIPTS, '..');
 const REMOTE = process.env.LOOP_REMOTE ?? 'origin';
 const BRANCH = process.env.LOOP_BRANCH ?? LOOP_BRANCH;
 const RUN_ID = process.env.LOOP_RUN_ID ?? `${hostname()}-${process.pid}-${randomBytes(3).toString('hex')}`;
-const RETRIES = Number.parseInt(process.env.LOOP_CLAIM_RETRIES ?? '5', 10);
+const RETRIES = Number.parseInt(process.env.LOOP_CLAIM_RETRIES ?? '10', 10);
+// A refused push means another iteration just moved the branch. Waiting a
+// random moment before the next try keeps racers from colliding in lockstep.
+const backoff = (attempt) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.floor(Math.random() * 250 * attempt));
 const nowIso = () => (process.env.LOOP_NOW === undefined ? new Date() : new Date(Date.parse(process.env.LOOP_NOW))).toISOString();
 
 const git = (...args) =>
@@ -98,6 +101,7 @@ for (let attempt = 1; attempt <= RETRIES; attempt++) {
     // Lost the race (the remote moved), or the network blinked: either way,
     // start again from the remote's tip. The selector will see the winner.
     lastError = `${err.stderr ?? err.message}`.trim();
+    backoff(attempt);
     continue;
   }
   done(0, { claimed: id, attempt, claimed_at: claimedAt, claimed_by: RUN_ID, decision });
