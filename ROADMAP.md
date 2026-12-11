@@ -1892,3 +1892,240 @@ this same gap.
 
 **Acceptance criteria:**
 - [ ] blocked on Q-002 — no live project or credentials exist to test against
+
+---
+
+## M2 — The loft keeps its birds
+
+**Goal:** what happens around a flight, not during it: the bird flies home, the
+lost are remembered, every route accumulates, the wait becomes readable, and a
+person can make someone disappear. Everything here is verifiable in this
+container — the pure engine, migrations and RLS against PGlite, and screens
+behind injected deps; nothing waits on `Q-002`.
+
+**Demo:** with the clock scaled, release Wren from Los Angeles to New York.
+She arrives, rests, and the loft reads "Wren is due home at 6:20 AM." Doom the
+next bird and open the Columbarium: "Sparrow. 2024–2026. 9,114 mi. Fell near
+Altoona, Pennsylvania." Open the Atlas and see both routes on one chart.
+
+---
+
+### [ ] M2-01 — The flight home: plan the unladen return leg in the engine
+
+**Status:** proposed · **Size:** M · **Depends on:** M0-03 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** §7 makes the return leg canon — "on arrival it rests, then flies home
+the same distance, unavailable until it lands", and "return-leg hazard is half
+rate". Nothing in `packages/flight-sim` plans a return today; the reaper sets
+`in_flight = false` the moment a bird arrives, so a bird is free again at once
+and sending costs nothing.
+
+**Do:**
+- `packages/flight-sim`: a pure `planHomeLeg(outbound, restMs, seed)` that
+  departs at `outbound.arrivesAtMs + restMs`, flies the reversed great circle
+  at the same distance, and draws its fate with half the per-km hazard, from
+  its own seed.
+- `restMs` is a parameter. Its product value is not in PRODUCT.md: name it
+  in the journal as a question for a person, do not invent one.
+
+**Do NOT:**
+- Do not let the home leg be shorter than the outbound leg, or skippable.
+- Do not apply the first-ever-flight immunity to the home leg unless the
+  outbound leg had it.
+
+**Acceptance criteria:**
+- [ ] the home leg departs exactly restMs after arrival and covers the same distance
+- [ ] the home leg flies the reversed route, correct across the antimeridian
+- [ ] the home leg's death probability is half the outbound leg's for the same distance
+- [ ] the same seed always plans the same home leg
+
+**Touches:** `packages/flight-sim/src/plan.ts`, `packages/flight-sim/src/hazard.ts`,
+`packages/flight-sim/src/types.ts`, `packages/flight-sim/src/plan.test.ts`
+
+---
+
+### [ ] M2-02 — A bird is unavailable until it has flown home
+
+**Status:** proposed · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** The engine's home leg (M2-01) only matters if the database honours
+it. Today `release_pigeon` refuses a bird that is in flight, dead or not
+yours (M0-09) — but the reaper frees a bird the instant it arrives.
+
+**Do:**
+- A forward-only migration: a pigeon carries the time it is due home; the
+  reaper sets it from the home leg instead of freeing the bird; a bird that
+  dies on the way home dies like any other (`died_at`, Columbarium).
+- `release_pigeon` refuses a bird that has not landed home yet.
+
+**Do NOT:**
+- Do not add any way to recall a bird early. Do not edit a merged migration.
+
+**Acceptance criteria:**
+- [ ] a bird that has just delivered a note cannot be released again
+- [ ] a bird is released again only once its home leg has landed
+- [ ] a bird that dies on the way home is dead, with its death time set
+- [ ] the recipient never sees the home leg of a bird that carried to them
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
+`supabase/functions/release-pigeon/`
+
+---
+
+### [ ] M2-03 — The Columbarium: every bird you have lost, from the database
+
+**Status:** proposed · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §7 (The Columbarium)
+
+**Why:** §7: "a quiet list of every bird you have lost: name, dates, lifetime
+miles, and where it fell. The note is never shown, not even to the sender."
+`pigeons` already holds `died_at`, `death_flight_id` and
+`distance_flown_km`; nothing reads them as a list.
+
+**Do:**
+- A security-invoker view or function returning, for the caller only, each
+  dead bird's name, acquired and died dates, lifetime distance, and the flight
+  it fell on (route and death time, so the client derives the place with the
+  engine — INV-3).
+
+**Do NOT:**
+- Do not return any message body or its length. Do not show anyone else's
+  birds.
+
+**Acceptance criteria:**
+- [ ] the owner sees each lost bird with its dates, lifetime distance and fatal flight
+- [ ] another user sees none of them
+- [ ] no column of the result carries the note or anything derived from it
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M2-04 — The Columbarium screen
+
+**Status:** proposed · **Size:** M · **Depends on:** M2-03, M1-22 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §7 (The Columbarium)
+
+**Why:** The list M2-03 returns needs a place to be read, in the canon voice
+(§5): "Wren. 2024–2026. 9,114 mi. Fell near Altoona, Pennsylvania."
+
+**Do:**
+- A screen behind injected deps, like the loss screen (M1-22), with every
+  string in the strings module and the place of death derived by the engine
+  from the fatal flight and its death time.
+
+**Do NOT:**
+- Do not add sorting by "rarity", counts, badges or anything that turns loss
+  into a score.
+
+**Acceptance criteria:**
+- [ ] each lost bird reads as name, years, lifetime distance and where it fell
+- [ ] an empty Columbarium says so plainly, in the canon voice
+- [ ] the screen never renders a message body
+
+**Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/`
+
+---
+
+### [ ] M2-05 — The Atlas: every route on one chart
+
+**Status:** proposed · **Size:** M · **Depends on:** M1-12 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §7 (The Atlas)
+
+**Why:** §7: "every route your birds have ever flown, on one chart,
+accumulating over years." M1-12 fits one route to a viewport; nothing fits
+many.
+
+**Do:**
+- `packages/flight-sim`: fit-to-bounds over a set of routes (antimeridian
+  included), so the Atlas is one pure function of the routes and the viewport.
+
+**Do NOT:**
+- Do not compress or straighten long routes (§4 pillar 4).
+
+**Acceptance criteria:**
+- [ ] every point of every route lands inside the viewport
+- [ ] a set that crosses the antimeridian is framed across it, not around the world
+- [ ] adding a route never moves an existing route off the chart
+
+**Touches:** `packages/flight-sim/src/project.ts`, `packages/flight-sim/src/project.test.ts`
+
+---
+
+### [ ] M2-06 — Passage: the dispatch feed
+
+**Status:** proposed · **Size:** M · **Depends on:** M0-04, M1-03 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §7 (Passage)
+
+**Why:** §7: a dispatch feed — `07:55 — headwind over the Front Range,
+slowed.` — "makes a 22-hour wait readable". The engine already plans weather
+and wind; nothing turns it into lines.
+
+**Do:**
+- A pure function from a flight plan, the cities dataset and `nowMs` to
+  timestamped dispatch lines in the §5 voice, naming the nearest place.
+
+**Do NOT:**
+- Never emit a line timed after `nowMs`, and never a line that hints at the
+  fate before it happens (INV-5). No percentages, no progress (§6).
+
+**Acceptance criteria:**
+- [ ] a line is emitted only once its moment has passed
+- [ ] no line before the resolution reveals whether the bird survives
+- [ ] lines name a real nearby place and use no exclamation points or percentages
+
+**Touches:** `packages/flight-sim/src/` (new module and test), `packages/flight-sim/src/index.ts`
+
+---
+
+### [ ] M2-07 — Block is immediate and silent
+
+**Status:** proposed · **Size:** M · **Depends on:** M0-10 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §9 (5. Block is immediate and silent)
+
+**Why:** §9.5: "Blocked senders' birds are simply never seen again, and the
+sender is not told." No table, policy or function implements a block today.
+
+**Do:**
+- A forward-only migration: a blocks table writable only by the blocker; RLS
+  so the blocker never sees a blocked sender's messages, flights or bodies,
+  from the moment of the block; nothing visible to the blocked sender changes.
+
+**Do NOT:**
+- Do not notify the blocked sender in any way, and do not destroy their birds.
+
+**Acceptance criteria:**
+- [ ] after a block the blocker sees none of the blocked sender's flights or notes
+- [ ] the blocked sender sees exactly what they saw before
+- [ ] nobody can read or write someone else's block
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M2-08 — Exactly three notifications
+
+**Status:** proposed · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
+**From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
+
+**Why:** Pillar 5: "Three notifications exist: your pigeon arrived, your
+pigeon did not, and a pigeon is arriving for you." The reaper queues the first
+two; the third does not exist, and nothing stops a fourth kind being added.
+
+**Do:**
+- Queue "a pigeon is arriving for you" for the recipient, once per flight,
+  without revealing anything about its fate.
+- A constraint so `push_outbox.kind` can only ever be one of the three.
+
+**Do NOT:**
+- Do not tell a recipient about a bird that died (§6: death visibility is
+  sender only). No reminders, digests or re-engagement pushes.
+
+**Acceptance criteria:**
+- [ ] the recipient is told a pigeon is arriving, once, whatever its fate
+- [ ] a lost bird notifies only its sender
+- [ ] a fourth notification kind is refused by the database
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
