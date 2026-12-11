@@ -4589,3 +4589,30 @@ knowledge survives a context reset.
     ROADMAP.md top to bottom. If you disagree with one, that disagreement is
     the item.
 - **Follow-ups filed:** `Q-005`.
+
+## Out-of-band — 2026-12-11 — M0-19: several iterations at once (owner's request)
+
+- **Outcome:** done. Not a Routine firing: one of five iterations the owner
+  asked for on 2026-12-11, worked on branch `claude/loop5-2026-12-11` and
+  pushed there only — never to the loop's branch, no PR, no merge (the
+  owner's limits for this run outrank §0's "push to the loop's branch").
+  `iteration` stays 43; `paused` and `budget` are untouched, because they are
+  a person's switches, so `node scripts/loop-next.mjs` still answers `stop`
+  (budget spent) on this branch.
+- **What changed:** one claim file per item (`.loop/claims/<ID>.json`),
+  `max_parallel` in state.json (default 1 = the old one-at-a-time loop),
+  `LOOP_MAX_PARALELO` for one run, and `node scripts/loop-claim.mjs`, whose
+  fast-forward push is the lock. LOOP.md §0, §2 and the new §12.
+- **Verify:** `pnpm install` is not allowed in this run, so `pnpm run verify`
+  did not run. The `repo` tests that touch the loop (loop-next, loop-claim,
+  loop-orphans, repo-contract, check-roadmap-tests) ran through a local
+  jest-compatible shim — green — in a copy whose `origin` was removed, with
+  `GIT_ALLOW_PROTOCOL=file`. Both gates green (`gate:roadmap`, `gate:tests`
+  302). Typecheck and lint not run (no `node_modules`).
+- **Surprises for the next agent:** the claim race tests spawn three real
+  processes against a bare repo under tmpdir; they took ~2 s each here, but
+  under `verify`'s CPU contention give them the 60 s global timeout before
+  calling them flaky. `max_parallel` > 1 needs more than one firing: the
+  Routine still fires one session every 12 hours.
+- **Follow-ups filed:** M0-20 (landing several iterations: serialized rebase
+  and retry, journal fragments).

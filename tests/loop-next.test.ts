@@ -19,6 +19,8 @@ interface Decision {
   needs_human: string[];
   product_hash?: string;
   stale_claim?: string;
+  max_parallel: number;
+  live_claims: Array<{ item: string; claimed_at: string | null; claimed_by: string | null }>;
 }
 
 const PRODUCT = '# Loft\n\n## 3. Non-negotiable invariants\n\n## 7. The mechanics we add\n\n## 8. Explicit non-goals\n';
@@ -64,6 +66,8 @@ interface Tree {
   roadmap?: string;
   questions?: string;
   product?: string;
+  /** `.loop/claims/<ID>.json` files (M0-19), keyed by ID. */
+  claims?: Record<string, unknown>;
 }
 
 function makeTree(tree: Tree): string {
@@ -74,14 +78,20 @@ function makeTree(tree: Tree): string {
   writeFileSync(join(root, 'ROADMAP.md'), tree.roadmap ?? DRY_ROADMAP);
   writeFileSync(join(root, 'docs', 'QUESTIONS.md'), tree.questions ?? QUESTIONS_OPEN);
   writeFileSync(join(root, 'docs', 'PRODUCT.md'), tree.product ?? PRODUCT);
+  if (tree.claims !== undefined) {
+    mkdirSync(join(root, '.loop', 'claims'));
+    for (const [id, claim] of Object.entries(tree.claims)) {
+      writeFileSync(join(root, '.loop', 'claims', `${id}.json`), typeof claim === 'string' ? claim : JSON.stringify(claim));
+    }
+  }
   return root;
 }
 
-function next(tree: Tree, now: string): Decision {
+function next(tree: Tree, now: string, env: Record<string, string> = {}): Decision {
   const root = makeTree(tree);
   try {
     const out = execFileSync('node', [join(SCRIPTS, 'loop-next.mjs'), '--json'], {
-      env: { ...process.env, LOOP_ROOT: root, LOOP_NOW: now },
+      env: { ...process.env, LOOP_MAX_PARALELO: '', ...env, LOOP_ROOT: root, LOOP_NOW: now },
       encoding: 'utf8',
     });
     return JSON.parse(out) as Decision;
@@ -352,4 +362,71 @@ describe('loop-next: every answer says what only a human can unblock', () => {
     expect(['stop', 'wait', 'hardening', 'audit', 'split', 'item', 'plan']).toContain(d.action);
     expect(Array.isArray(d.needs_human)).toBe(true);
   });
+
+  // ── M0-19: more than one iteration at a time ───────────────────────────
+  const FOUR_TODO =
+    '# Roadmap\n\n' +
+    item('M2-01', 'todo', ' · **Depends on:** none') +
+    item('M2-02', 'todo', ' · **Depends on:** none') +
+    item('M2-03', 'todo', ' · **Depends on:** M2-01') +
+    item('M2-04', 'todo', ' · **Depends on:** none');
+  const fresh = state({ budget: { max_iterations: 60, stop_after: '2026-12-31T00:00:00Z' } });
+  const claim = (at: string, by = 'run-a'): Record<string, string> => ({ claimed_at: at, claimed_by: by });
+
+  it('[M0-19] with max_parallel 1, a live claim file stops the firing exactly as the old state.json slot did', () => {
+    const d = next({ roadmap: FOUR_TODO, state: fresh, claims: { 'M2-01': claim('2026-12-11T12:00:00Z') } }, '2026-12-11T12:30:00Z');
+    expect(d.action).toBe('stop');
+    expect(d.reason).toContain('M2-01 was claimed at 2026-12-11T12:00:00Z');
+    expect(d.max_parallel).toBe(1);
+  });
+
+  it('[M0-19] with max_parallel 3, claimed items are skipped and the next unclaimed one is selected', () => {
+    const d = next(
+      { roadmap: FOUR_TODO, state: { ...fresh, max_parallel: 3 }, claims: { 'M2-01': claim('2026-12-11T12:00:00Z'), 'M2-02': claim('2026-12-11T12:05:00Z', 'run-b') } },
+      '2026-12-11T12:30:00Z',
+    );
+    // M2-03 waits on M2-01, which is claimed but not done.
+    expect(d.action).toBe('item');
+    expect(d.item).toBe('M2-04');
+    expect(d.live_claims.map((c) => c.item)).toEqual(['M2-01', 'M2-02']);
+  });
+
+  it('[M0-19] once max_parallel claims are live the firing stops and names them', () => {
+    const claims = { 'M2-01': claim('2026-12-11T12:00:00Z'), 'M2-02': claim('2026-12-11T12:05:00Z', 'run-b') };
+    const d = next({ roadmap: FOUR_TODO, state: { ...fresh, max_parallel: 2 }, claims }, '2026-12-11T12:30:00Z');
+    expect(d.action).toBe('stop');
+    expect(d.reason).toBe('2 live claim(s) (M2-01, M2-02) and max_parallel is 2');
+  });
+
+  it('[M0-19] LOOP_MAX_PARALELO overrides max_parallel for one run, and nonsense falls back to 1', () => {
+    const claims = { 'M2-01': claim('2026-12-11T12:00:00Z') };
+    const at = '2026-12-11T12:30:00Z';
+    expect(next({ roadmap: FOUR_TODO, state: fresh, claims }, at, { LOOP_MAX_PARALELO: '2' }).item).toBe('M2-02');
+    expect(next({ roadmap: FOUR_TODO, state: { ...fresh, max_parallel: 4 }, claims }, at, { LOOP_MAX_PARALELO: 'many' }).item).toBe('M2-02');
+    expect(next({ roadmap: FOUR_TODO, state: { ...fresh, max_parallel: 0 }, claims }, at).action).toBe('stop');
+  });
+
+  it('[M0-19] a stale or unreadable claim file does not hold its item: it is resumed and reported', () => {
+    const stale = next({ roadmap: FOUR_TODO, state: fresh, claims: { 'M2-01': claim('2026-12-11T09:00:00Z') } }, '2026-12-11T12:30:00Z');
+    expect(stale.action).toBe('item');
+    expect(stale.item).toBe('M2-01');
+    expect(stale.stale_claim).toBe('M2-01');
+    const corrupt = next({ roadmap: FOUR_TODO, state: fresh, claims: { 'M2-01': '{not json' } }, '2026-12-11T12:30:00Z');
+    expect(corrupt.item).toBe('M2-01');
+    expect(corrupt.stale_claim).toBe('M2-01');
+  });
+
+  it('[M0-19] a mode another live iteration holds is skipped, and work in flight is a wait, never a second PLAN', () => {
+    const hardeningDue = { ...fresh, max_parallel: 2, last_hardening_iteration: 30 };
+    const held = next({ roadmap: FOUR_TODO, state: hardeningDue, claims: { HARDENING: claim('2026-12-11T12:00:00Z') } }, '2026-12-11T12:30:00Z');
+    expect(held.action).toBe('item');
+    expect(held.item).toBe('M2-01');
+    const dry = '# Roadmap\n\n' + item('M2-01', 'todo', ' · **Depends on:** none');
+    const inFlight = next({ roadmap: dry, state: { ...fresh, max_parallel: 2 }, claims: { 'M2-01': claim('2026-12-11T12:00:00Z') } }, '2026-12-11T12:30:00Z');
+    expect(inFlight.action).toBe('wait');
+    expect(inFlight.reason).toContain('M2-01');
+    const planning = next({ roadmap: DRY_ROADMAP, state: { ...fresh, max_parallel: 2 }, claims: { PLAN: claim('2026-12-11T12:00:00Z') } }, '2026-12-11T12:30:00Z');
+    expect(planning.action).toBe('wait');
+  });
 });
+

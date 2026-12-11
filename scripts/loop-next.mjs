@@ -19,19 +19,19 @@
  * outranks this.
  *
  * Environment (for tests): LOOP_ROOT points at another tree, LOOP_NOW fixes
- * the clock (ISO 8601).
+ * the clock (ISO 8601). LOOP_MAX_PARALELO overrides state.json's
+ * `max_parallel` for one run (M0-19, scripts/lib/claims.mjs).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isLive, maxParallel, readClaims } from './lib/claims.mjs';
 import { PROPOSAL_REVIEW_HOURS, parseQuestions, parseRoadmap, productHash } from './lib/roadmap.mjs';
 
 const ROOT = process.env.LOOP_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 const NOW_MS = process.env.LOOP_NOW === undefined ? Date.now() : Date.parse(process.env.LOOP_NOW);
 
 const HOUR_MS = 3_600_000;
-// docs/LOOP.md §0's concurrency lease.
-const LIVE_CLAIM_MS = 90 * 60_000;
 // docs/LOOP.md §2's override table.
 const HARDENING_EVERY = 5;
 const AUDIT_EVERY = 10;
@@ -46,7 +46,7 @@ const readText = (rel) => {
   return existsSync(path) ? readFileSync(path, 'utf8') : null;
 };
 
-function decide({ state, items, questions, product, nowMs }) {
+function decide({ state, items, questions, product, nowMs, claims = [], parallel = 1 }) {
   const needsHuman = [];
   const byId = new Map(items.map((i) => [i.id, i]));
   const counts = {};
@@ -120,26 +120,48 @@ function decide({ state, items, questions, product, nowMs }) {
     );
   }
 
-  const answer = (action, reason, extra = {}) => ({ action, ...extra, reason, needs_human: needsHuman, counts });
+  const live = claims.filter((c) => isLive(c, nowMs));
+  const liveIds = new Set(live.map((c) => c.item));
+  const claimInfo = {
+    max_parallel: parallel,
+    live_claims: live.map((c) => ({ item: c.item, claimed_at: c.claimed_at, claimed_by: c.claimed_by })),
+  };
+  const answer = (action, reason, extra = {}) => ({ action, ...extra, reason, ...claimInfo, needs_human: needsHuman, counts });
 
   // ── docs/LOOP.md §0: stop conditions, in the order the protocol checks them ─
   if (state.paused === true) return answer('stop', 'paused is true');
   if (budgetSpent !== null) return answer('stop', `budget spent: ${budgetSpent}`);
   if (failures >= MAX_CONSECUTIVE_FAILURES) return answer('stop', `${failures} consecutive failures`);
 
-  const holder = state.current_item ?? null;
-  const claimedAtMs = Date.parse(state.claimed_at ?? '');
-  if (holder !== null && !Number.isNaN(claimedAtMs) && nowMs - claimedAtMs < LIVE_CLAIM_MS) {
-    return answer('stop', `${holder} was claimed at ${state.claimed_at}; another iteration is live`);
+  // The concurrency lease (M0-19). With max_parallel 1 — the default, and
+  // the only behaviour before M0-19 — any live claim stops the firing. With
+  // more, a firing stops only once that many claims are live, and otherwise
+  // skips whatever is already claimed.
+  if (live.length > 0 && live.length >= parallel) {
+    const [first] = live;
+    return parallel === 1
+      ? answer('stop', `${first.item} was claimed at ${first.claimed_at}; another iteration is live`)
+      : answer('stop', `${live.length} live claim(s) (${[...liveIds].join(', ')}) and max_parallel is ${parallel}`);
   }
-  const stolen = holder !== null ? { stale_claim: holder } : {};
+  const stale = claims.filter((c) => !isLive(c, nowMs));
+  const staleFor = (id) => (stale.some((c) => c.item === id) ? { stale_claim: id } : {});
+  // Pre-M0-19 output, kept: a stale legacy claim is reported whatever is selected.
+  const legacyStale = stale.find((c) => c.source === 'state');
+  const stolen = legacyStale !== undefined ? { stale_claim: legacyStale.item } : {};
 
   // ── docs/LOOP.md §2: overrides ───────────────────────────────────────────
-  if (iteration - (state.last_hardening_iteration ?? 0) >= HARDENING_EVERY) {
-    return answer('hardening', `iteration ${iteration} - last_hardening_iteration ${state.last_hardening_iteration} >= ${HARDENING_EVERY}`, stolen);
+  // A mode another live iteration already holds is skipped, not repeated.
+  if (iteration - (state.last_hardening_iteration ?? 0) >= HARDENING_EVERY && !liveIds.has('HARDENING')) {
+    return answer('hardening', `iteration ${iteration} - last_hardening_iteration ${state.last_hardening_iteration} >= ${HARDENING_EVERY}`, {
+      ...stolen,
+      ...staleFor('HARDENING'),
+    });
   }
-  if (iteration - (state.last_audit_iteration ?? 0) >= AUDIT_EVERY) {
-    return answer('audit', `iteration ${iteration} - last_audit_iteration ${state.last_audit_iteration} >= ${AUDIT_EVERY}`, stolen);
+  if (iteration - (state.last_audit_iteration ?? 0) >= AUDIT_EVERY && !liveIds.has('AUDIT')) {
+    return answer('audit', `iteration ${iteration} - last_audit_iteration ${state.last_audit_iteration} >= ${AUDIT_EVERY}`, {
+      ...stolen,
+      ...staleFor('AUDIT'),
+    });
   }
 
   // ── docs/LOOP.md §2: the topmost workable item ───────────────────────────
@@ -159,14 +181,20 @@ function decide({ state, items, questions, product, nowMs }) {
 
   for (const item of items) {
     const how = via(item);
-    if (how === null || !depsDone(item)) continue;
+    if (how === null || !depsDone(item) || liveIds.has(item.id)) continue;
+    const extra = { item: item.id, via: how, ...stolen, ...staleFor(item.id) };
     if (item.size === 'L') {
-      return answer('split', `${item.id} is size L; split it into 2–4 S/M items`, { item: item.id, via: how, ...stolen });
+      return answer('split', `${item.id} is size L; split it into 2–4 S/M items`, extra);
     }
-    return answer('item', `${item.id} is the topmost workable item (${how})`, { item: item.id, via: how, ...stolen });
+    return answer('item', `${item.id} is the topmost workable item (${how})`, extra);
   }
 
   // ── Nothing is workable ──────────────────────────────────────────────────
+  // Work already in flight is not a dry roadmap: planning now would propose
+  // a milestone while another iteration is still landing the last one.
+  if (live.length > 0) {
+    return answer('wait', `nothing unclaimed is workable; live claim(s): ${[...liveIds].join(', ')}`);
+  }
   if (underReview.length > 0) {
     return answer('wait', 'every remaining item is a proposal still inside its review window');
   }
@@ -179,7 +207,7 @@ function decide({ state, items, questions, product, nowMs }) {
     waiting.length > 0
       ? `nothing is workable: ${waiting.join(', ')} wait on dependencies that are not done`
       : 'nothing is workable: no item is todo',
-    { product_hash: hash },
+    { product_hash: hash, ...staleFor('PLAN') },
   );
 }
 
@@ -190,8 +218,11 @@ if (stateText === null || roadmapText === null) {
   process.exit(2);
 }
 
+const parsedState = JSON.parse(stateText);
 const decision = decide({
-  state: JSON.parse(stateText),
+  state: parsedState,
+  claims: readClaims(ROOT, parsedState),
+  parallel: maxParallel(parsedState),
   items: parseRoadmap(roadmapText),
   questions: parseQuestions(readText('docs/QUESTIONS.md') ?? ''),
   product: readText('docs/PRODUCT.md'),
@@ -208,6 +239,10 @@ if (process.argv.includes('--json')) {
   if (decision.via) console.log(`via: ${decision.via}`);
   if (decision.stale_claim) console.log(`stale_claim: ${decision.stale_claim} (abandoned by an earlier iteration; journal it)`);
   if (decision.product_hash) console.log(`product_hash: ${decision.product_hash}`);
+  if (decision.max_parallel > 1 || decision.live_claims.length > 0) {
+    const held = decision.live_claims.map((c) => c.item).join(', ') || 'none';
+    console.log(`claims: ${decision.live_claims.length} live of max_parallel ${decision.max_parallel} (${held})`);
+  }
   if (decision.needs_human.length > 0) {
     console.log('\nneeds a human:');
     for (const line of decision.needs_human) console.log(`  - ${line}`);

@@ -636,6 +636,63 @@ on 2026-10-25.
 
 ---
 
+### [x] M0-19 — Let more than one iteration run at a time
+
+**Status:** done · **Size:** M · **Depends on:** M0-16
+**Found by:** the owner's request of 2026-12-11 that every loop be able to run
+iterations simultaneously
+
+**Why:** The loop had one claim slot — `current_item` / `claimed_at` in
+`.loop/state.json` — and a live claim stopped every other firing, so two
+iterations could never overlap. Two that tried would both have rewritten the
+same three lines of state.json, and nothing made a claim atomic: "commit and
+push" was prose, and a person running two sessions had no way to keep them off
+the same item.
+
+**Do:**
+- `scripts/lib/claims.mjs`: one claim file per item, `.loop/claims/<ID>.json`,
+  plus the legacy state.json slot; the 90-minute lease; `max_parallel`
+  (state.json, default 1) and `LOOP_MAX_PARALELO` (one run's override).
+- `scripts/loop-next.mjs`: stop once `max_parallel` claims are live; otherwise
+  skip claimed items and claimed modes; `wait` instead of a second PLAN while
+  work is in flight. With `max_parallel` 1 it behaves exactly as before.
+- `scripts/loop-claim.mjs`: fetch, reset, select, write the claim file, commit
+  `<ID>: claim`, push as a fast-forward; on a refused push, start again from
+  the new tip.
+- `docs/LOOP.md` §0, §2 and a new §12: how to run N at once, and the limit.
+
+**Do NOT:**
+- Do not force-push, and do not raise `max_parallel` from inside the loop: it
+  is a person's knob, like `paused`.
+- Do not exercise the claim script against the real origin; its tests use a
+  bare repository under tmpdir.
+
+**Acceptance criteria:**
+- [x] with max_parallel 1, a live claim file stops the firing exactly as the
+  old state.json slot did
+- [x] with max_parallel 3, claimed items are skipped and the next unclaimed one
+  is selected
+- [x] once max_parallel claims are live the firing stops and names them
+- [x] LOOP_MAX_PARALELO overrides max_parallel for one run, and nonsense falls
+  back to 1
+- [x] a stale or unreadable claim file does not hold its item: it is resumed and
+  reported
+- [x] a mode another live iteration holds is skipped, and work in flight is a
+  wait, never a second PLAN
+- [x] three racing iterations with max_parallel 3 each land a different item, by
+  fast-forward only
+- [x] with max_parallel 1 exactly one of three racing iterations claims; the
+  others stop without pushing
+- [x] two iterations racing for the only workable item: one claims it, the
+  other waits
+- [x] a dirty working tree is refused before anything is reset
+
+**Touches:** `scripts/lib/claims.mjs`, `scripts/loop-next.mjs`,
+`scripts/loop-claim.mjs`, `tests/loop-next.test.ts`, `tests/loop-claim.test.ts`,
+`docs/LOOP.md`, `.loop/state.json`
+
+---
+
 ## M1 — The magic moment
 
 **Goal:** one pigeon, one route, one arrival — and it feels like a real object

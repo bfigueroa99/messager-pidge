@@ -185,12 +185,16 @@ of the two has a bug. The rules it implements:
 - `consecutive_failures >= 3` → **stop**, append to `docs/QUESTIONS.md`.
   Three failures in a row means something structural is wrong and a fourth
   burns tokens for nothing.
-- **Concurrency lease.** If `current_item` is not null and `claimed_at` is
-  under 90 minutes old, another iteration is live: **stop immediately and
-  change nothing.** If it is older than 90 minutes the claim is stale — steal
-  it, and record in `docs/JOURNAL.md` that the earlier iteration was
-  abandoned. The selector reports it as `stale_claim` and, if the abandoned
-  item is still `in-progress`, hands it back to you (`via: resume`).
+- **Concurrency lease.** A claim is a file `.loop/claims/<ID>.json` (or,
+  from before M0-19, `current_item` / `claimed_at` in state.json). One under
+  90 minutes old is a live iteration. With `max_parallel` 1 — the default —
+  any live claim means **stop immediately and change nothing**. With
+  `max_parallel` N, the firing stops once N claims are live, and otherwise
+  skips every claimed item and mode (§12). A claim older than 90 minutes is
+  stale — steal it, and record in `docs/JOURNAL.md` that the earlier
+  iteration was abandoned. The selector reports it as `stale_claim` and, if
+  the abandoned item is still `in-progress`, hands it back to you
+  (`via: resume`).
 - Otherwise §2 decides.
 
 A `stop` or `wait` costs a minute: say so, quote the reason and the
@@ -271,11 +275,15 @@ override applies:
 Do not take a second item because the first was quick. One item per iteration is
 the whole point; surplus energy goes into tests, not scope.
 
-**Claim it**: set `current_item`, `claimed_at` (ISO 8601) and `claimed_by` in
-`.loop/state.json`, set the item's status to `in-progress`, then
-`git commit -m "<ID>: claim" && git push`. **Push before implementing** — this
-is what stops two overlapping iterations doing the same work. A PLAN iteration
-claims with `current_item: "PLAN"` and commits `PLAN: claim`.
+**Claim it**: `node scripts/loop-claim.mjs`. It fetches the loop's branch,
+resets onto it, asks the selector, writes `.loop/claims/<ID>.json`, commits
+`<ID>: claim` and pushes that commit as a plain fast-forward — retrying from
+the new tip if another iteration pushed first. Exit 0 prints what you
+claimed; exit 3 is the selector's `stop` or `wait` (quote it and end, as §0
+says). **Push before implementing** — this is what stops two overlapping
+iterations doing the same work. A HARDENING, AUDIT or PLAN iteration claims
+`HARDENING`, `AUDIT` or `PLAN` the same way. Do not write `current_item` in
+state.json any more; the selector still honours a claim left there.
 
 ## 3. Implement
 
@@ -495,3 +503,32 @@ for a person to veto, and then let the loop build it.
 
 A PLAN iteration writes `ROADMAP.md`, `docs/JOURNAL.md` and
 `.loop/state.json` only. No code, and never `docs/PRODUCT.md`.
+
+## 12. Running several iterations at once
+
+Since M0-19 more than one iteration may work at the same time, each on a
+different item. How many is a person's knob: `max_parallel` in
+`.loop/state.json` (default **1**, which is the one-at-a-time loop as it
+always was). `LOOP_MAX_PARALELO=N` overrides it for one run. An iteration
+never raises it.
+
+- **Claims are per item** (`.loop/claims/<ID>.json`), written and pushed by
+  `node scripts/loop-claim.mjs`. The fast-forward push is the lock: of two
+  iterations that claim at the same moment only one push lands, and the other
+  re-selects from the new tip and takes the next item, or stops.
+- **What one iteration holds, another skips**: claimed items, and a claimed
+  `HARDENING`, `AUDIT` or `PLAN`. An item whose dependency is claimed but not
+  `done` waits. When everything workable is claimed the answer is `wait`,
+  never a second `PLAN`.
+- **The limit**: at most `max_parallel` live claims. Items still have to be
+  independent — two items that edit the same lines of the same file will
+  conflict when the second one lands, and that is resolved by the later
+  iteration, never by force-pushing.
+- **One checkout per iteration.** Firings in separate containers already have
+  one each. Several on one machine each get their own
+  `git worktree add ../pidge-<ID> claude/app-development-loop-szg7yj`, and
+  `pnpm run verify` is run once per worktree, never twice in one.
+- **The Routine fires one session every 12 hours.** Running N at once also
+  needs N firings: a person adds Routines or fires them by hand. Raising
+  `max_parallel` alone changes nothing about how often the loop runs.
+
