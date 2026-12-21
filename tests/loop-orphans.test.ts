@@ -205,6 +205,34 @@ describe('loop-orphans: a clone that cannot see every branch is never "none"', (
     }
   });
 
+  it('[M0-25] a claim file the orphan inherited from the loop branch is not its own: a finished orphan stays adoptable', () => {
+    // A dead iteration's claim sits on the loop branch. A session branches
+    // from there, claims and finishes M9-01 on its own branch: that work is
+    // done, whatever the inherited file says about another item.
+    const { root, work } = setup();
+    try {
+      mkdirSync(join(work, '.loop', 'claims'));
+      writeFileSync(join(work, '.loop', 'claims', 'M2-03.json'), JSON.stringify({ item: 'M2-03', claimed_at: '2026-12-01T00:00:00Z' }));
+      git(work, 'add', '-A');
+      git(work, 'commit', '-q', '-m', 'M2-03: claim');
+      git(work, 'push', '-q', 'origin', LOOP_BRANCH);
+      git(work, 'checkout', '-q', '-b', 'claude/tender-thompson-jralin', `origin/${LOOP_BRANCH}`);
+      writeFileSync(join(work, '.loop', 'claims', 'M9-01.json'), JSON.stringify({ item: 'M9-01', claimed_at: '2026-12-21T00:00:00Z' }));
+      git(work, 'add', '-A');
+      git(work, 'commit', '-q', '-m', 'M9-01: claim');
+      rmSync(join(work, '.loop', 'claims', 'M9-01.json'));
+      writeFileSync(join(work, 'ROADMAP.md'), roadmap('done'));
+      git(work, 'add', '-A');
+      git(work, 'commit', '-q', '-m', 'M9-01: the fixture item');
+      git(work, 'push', '-q', 'origin', 'claude/tender-thompson-jralin');
+      git(work, 'checkout', '-q', LOOP_BRANCH);
+
+      expect(orphans(work)).toEqual([expect.objectContaining({ kind: 'adoptable', behind: 0, items: ['M9-01'] })]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('[M0-25] an orphan that still holds a claim file (M0-19) is unfinished, never adoptable', () => {
     const { root, work } = setup();
     try {

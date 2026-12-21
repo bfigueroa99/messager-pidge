@@ -822,7 +822,11 @@ find is the rotation's, which fires every project of the account.
 **Do:**
 - `docs/LOOP.md` §9 and `.claude/loop.md`: never create, change, disable or
   delete a scheduled task.
-- `.claude/settings.json`: deny the trigger tools.
+- `.claude/settings.json`: deny the trigger tools. That guards only a session
+  that starts in this repository: a rotation session loads the settings of
+  the turnos-loops checkout it starts in, so for it the guard is the prose
+  (`.claude/loop.md` step 6, §9) and the rotation's own rule. A deny there is
+  turnos-loops' change, for a person.
 
 **Do NOT:**
 - Do not touch `paused` or `budget`: they stay a person's switches.
@@ -882,7 +886,8 @@ read: an orphan holding a live claim was called adoptable.
 **Do:**
 - `scripts/loop-orphans.mjs`: fetch every branch (and the whole history, if the
   clone is shallow) before classifying; a fetch that fails is "not checked",
-  exit 2; a claim file makes an orphan unfinished.
+  exit 2; a claim file the orphan added (not one it inherited from the loop's
+  branch) makes it unfinished.
 
 **Do NOT:**
 - Do not adopt, delete or push anything from the script: it only reports.
@@ -892,6 +897,8 @@ read: an orphan holding a live claim was called adoptable.
   every branch and the whole history itself
 - [x] a remote that cannot be read is reported as not checked, with exit 2,
   never as none
+- [x] a claim file the orphan inherited from the loop branch is not its own: a
+  finished orphan stays adoptable
 - [x] an orphan that still holds a claim file (M0-19) is unfinished, never
   adoptable
 

@@ -81,12 +81,12 @@ Do not assume a working directory. Containers differ between firings.
 ```bash
 # 1. find the checkout: a directory whose `origin` is this repository, never
 #    just any git repository (a rotation session starts inside another one)
-here() { git -C "$1" remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$'; }
-for d in "$PWD" /home/user/messager-pidge /workspace/messager-pidge; do here "$d" && cd "$d" && break; done
-here . || for g in $(find / -maxdepth 6 -type d -name .git -path '*messager-pidge*' 2>/dev/null); do here "${g%/.git}" && cd "${g%/.git}" && break; done
+for d in "$PWD" /home/user/messager-pidge /workspace/messager-pidge; do git -C "$d" remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "$d" && break; done
+git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' || for g in $(find / -maxdepth 6 -type d -name .git -path '*messager-pidge*' 2>/dev/null); do git -C "${g%/.git}" remote get-url origin | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "${g%/.git}" && break; done
 # 2. if it still is not here, clone it fresh — do NOT give up
-here . || { git clone https://github.com/bfigueroa99/messager-pidge.git /home/user/messager-pidge && cd /home/user/messager-pidge; }
-here . && cd "$(git rev-parse --show-toplevel)" || echo 'NO CHECKOUT of bfigueroa99/messager-pidge: that is the finding, report it'
+git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' || { git clone https://github.com/bfigueroa99/messager-pidge.git /home/user/messager-pidge && cd /home/user/messager-pidge; }
+# each line stands alone: a session that splits the block keeps working
+git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "$(git rev-parse --show-toplevel)" || echo 'NO CHECKOUT of bfigueroa99/messager-pidge: report it'
 
 git fetch origin
 git checkout -B claude/app-development-loop-szg7yj origin/claude/app-development-loop-szg7yj
@@ -156,8 +156,8 @@ never listed, so nothing here adopts unreviewed work. **Exit 2 is "not
 checked"**: the fetch failed. Say so in your final message, never "none".
 
 - **`unfinished`** — the loop's branch has not moved, but the orphan still
-  holds a claim (a file under `.loop/claims/`, or the old `current_item`):
-  that session died mid-item, or is still working. Leave it
+  holds a claim (a file under `.loop/claims/` it added, or the old
+  `current_item`): that session died mid-item, or is still working. Leave it
   alone; its item is still `todo` here and will be built from this branch.
 - **`adoptable`** — the loop's branch has not moved since, and the orphan's
   claim was released. That iteration is finished work:
@@ -470,6 +470,9 @@ months, the loop's own Routine no longer existed (`Q-005`), and the only task
 a rotation session could have found was the rotation's (M0-23). A stopped loop
 costs a minute per firing and says why: every stop condition is re-checked on
 every firing, and the final message carries the `needs a human` list.
+`.claude/settings.json` denies the tools that would do it, but only a session
+that starts in this repository loads that file: a rotation session does not,
+so for it this sentence is the guard.
 
 ## 10. When you cannot get to green
 

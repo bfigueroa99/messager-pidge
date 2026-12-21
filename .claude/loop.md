@@ -4,11 +4,10 @@ prompt; its code block is step 1, not the prompt.
 1. Find the checkout by its `origin` (a session may start inside another
    repository, e.g. a rotation's) and sync hard to the working branch:
 
-       here() { git -C "$1" remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$'; }
-       for d in "$PWD" /home/user/messager-pidge /workspace/messager-pidge; do here "$d" && cd "$d" && break; done
-       here . || for g in $(find / -maxdepth 6 -type d -name .git -path '*messager-pidge*' 2>/dev/null); do here "${g%/.git}" && cd "${g%/.git}" && break; done
-       here . || { git clone https://github.com/bfigueroa99/messager-pidge.git /home/user/messager-pidge && cd /home/user/messager-pidge; }
-       here . && cd "$(git rev-parse --show-toplevel)" || echo 'NO CHECKOUT of bfigueroa99/messager-pidge: that is the finding, report it'
+       for d in "$PWD" /home/user/messager-pidge /workspace/messager-pidge; do git -C "$d" remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "$d" && break; done
+       git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' || for g in $(find / -maxdepth 6 -type d -name .git -path '*messager-pidge*' 2>/dev/null); do git -C "${g%/.git}" remote get-url origin | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "${g%/.git}" && break; done
+       git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' || { git clone https://github.com/bfigueroa99/messager-pidge.git /home/user/messager-pidge && cd /home/user/messager-pidge; }
+       git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "$(git rev-parse --show-toplevel)" || echo 'NO CHECKOUT of bfigueroa99/messager-pidge: report it'
        git fetch origin
        git checkout -B claude/app-development-loop-szg7yj origin/claude/app-development-loop-szg7yj
        git reset --hard origin/claude/app-development-loop-szg7yj
@@ -21,11 +20,10 @@ prompt; its code block is step 1, not the prompt.
    `docs/LOOP.md` is missing or unreadable, stop immediately and report — do
    not improvise.
 
-4. Several iterations may run at once, up to `max_parallel` in
-   `.loop/state.json` (default 1; a person's knob). Claim with
-   `node scripts/loop-claim.mjs` and land with `node scripts/loop-land.mjs`;
-   they push as fast-forwards and retry, so two runs never take the same
-   item or the same iteration number. `docs/LOOP.md` §12 has the rules.
+4. Claim with `node scripts/loop-claim.mjs` and land with
+   `node scripts/loop-land.mjs`: they push as fast-forwards and retry, so
+   runs side by side (`max_parallel`, a person's knob; `docs/LOOP.md` §12)
+   never take the same item or iteration number.
 
 5. Push to `claude/app-development-loop-szg7yj`
    (`git push origin HEAD:claude/app-development-loop-szg7yj`), even if your

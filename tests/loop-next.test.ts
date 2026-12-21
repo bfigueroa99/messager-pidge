@@ -213,7 +213,7 @@ describe('loop-next: the roadmap running dry is a planning step, not a stop', ()
     const root = makeTree({});
     try {
       const out = execFileSync('node', [join(SCRIPTS, 'loop-next.mjs')], {
-        env: { ...process.env, LOOP_ROOT: root, LOOP_NOW: '2026-09-10T12:12:00Z' },
+        env: { ...process.env, LOOP_ISSUES: 'off', LOOP_ISSUES_FILE: '', LOOP_ROOT: root, LOOP_NOW: '2026-09-10T12:12:00Z' },
         encoding: 'utf8',
       });
 

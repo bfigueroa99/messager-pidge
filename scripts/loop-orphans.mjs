@@ -82,9 +82,13 @@ function classify(ref, behind, touched) {
   }
   // Since M0-19 a claim is a file under .loop/claims/, and landing removes it
   // (M0-20). Reading only state.json's legacy slot called a half-built item
-  // adoptable (M0-25).
+  // adoptable (M0-25). Only a file the orphan added or changed is its own: one
+  // it inherited from the loop's branch is another iteration's claim.
   if (holder === null) {
-    holder = git('ls-tree', '--name-only', ref, '--', '.loop/claims/').split('\n').find((f) => f.endsWith('.json')) ?? null;
+    holder =
+      git('diff', '--name-only', '--diff-filter=AM', base, ref, '--', '.loop/claims/')
+        .split('\n')
+        .find((f) => f.endsWith('.json')) ?? null;
   }
   return holder === null ? 'adoptable' : 'unfinished';
 }

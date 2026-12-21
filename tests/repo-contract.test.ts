@@ -190,10 +190,10 @@ describe('a firing finds this checkout by its origin, wherever the session start
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: GIT_ENV },
     ).trim();
 
-  /** The locate lines of a file: from `here() {` to the `--show-toplevel` line, unindented. */
+  /** The locate lines of a file: from `for d in "$PWD"` to the `--show-toplevel` line, unindented. */
   const locate = (file: string): string => {
     const lines = read(file).split('\n');
-    const start = lines.findIndex((l) => l.trimStart().startsWith('here() {'));
+    const start = lines.findIndex((l) => l.trimStart().startsWith('for d in "$PWD"'));
     const end = lines.findIndex((l, i) => i > start && l.includes('rev-parse --show-toplevel'));
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);
@@ -216,13 +216,23 @@ describe('a firing finds this checkout by its origin, wherever the session start
       expect(script).toContain(literal);
       script = script.split(literal!).join(replacement!);
     }
-    return `${script}\npwd`;
+    return script;
   };
 
-  const runFrom = (sb: string, cwd: string): string => {
-    const r = spawnSync('bash', ['-c', sandboxed(sb)], { cwd, env: { ...GIT_ENV, PWD: cwd }, encoding: 'utf8' });
-    expect(r.status).toBe(0);
-    return r.stdout.trim().split('\n').pop()!;
+  /**
+   * Where the lines leave the session. `perLine` runs each in a shell of its
+   * own, keeping only the directory, as a session does that splits a block
+   * after a denial (the rule at the top of docs/LOOP.md).
+   */
+  const runFrom = (sb: string, cwd: string, perLine = false): string => {
+    const shells = perLine ? sandboxed(sb).split('\n') : [sandboxed(sb)];
+    let here = cwd;
+    for (const script of shells) {
+      const r = spawnSync('bash', ['-c', `${script}\npwd`], { cwd: here, env: { ...GIT_ENV, PWD: here }, encoding: 'utf8' });
+      expect(r.status).toBe(0);
+      here = r.stdout.trim().split('\n').pop()!;
+    }
+    return here;
   };
 
   /** A bare origin named like this repository, and the rotation's own checkout as a decoy. */
@@ -267,6 +277,7 @@ describe('a firing finds this checkout by its origin, wherever the session start
       const decoyHead = gitIn(decoy, 'rev-parse', 'HEAD');
 
       expect(runFrom(sb, decoy)).toBe(clone);
+      expect(runFrom(sb, decoy, true)).toBe(clone);
       expect(runFrom(sb, join(clone, 'docs'))).toBe(clone);
       expect(gitIn(decoy, 'rev-parse', 'HEAD')).toBe(decoyHead);
       expect(gitIn(decoy, 'remote', 'get-url', 'origin')).toBe('https://github.com/bfigueroa99/turnos-loops');
@@ -280,8 +291,10 @@ describe('a firing finds this checkout by its origin, wherever the session start
     try {
       const expected = join(sb, 'home', 'user', 'messager-pidge');
 
-      expect(runFrom(sb, decoy)).toBe(expected);
+      expect(runFrom(sb, decoy, true)).toBe(expected);
       expect(existsSync(join(expected, 'README.md'))).toBe(true);
+      // Once cloned, the next firing finds that clone instead of cloning again.
+      expect(runFrom(sb, decoy)).toBe(expected);
     } finally {
       rmSync(sb, { recursive: true, force: true });
     }
