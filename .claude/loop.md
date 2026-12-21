@@ -1,7 +1,14 @@
-Autonomous development iteration for this repository.
+Autonomous development iteration for this repository. This whole file is the
+prompt; its code block is step 1, not the prompt.
 
-1. Enter the repo and sync hard to the working branch:
+1. Find the checkout by its `origin` (a session may start inside another
+   repository, e.g. a rotation's) and sync hard to the working branch:
 
+       here() { git -C "$1" remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$'; }
+       for d in "$PWD" /home/user/messager-pidge /workspace/messager-pidge; do here "$d" && cd "$d" && break; done
+       here . || for g in $(find / -maxdepth 6 -type d -name .git -path '*messager-pidge*' 2>/dev/null); do here "${g%/.git}" && cd "${g%/.git}" && break; done
+       here . || { git clone https://github.com/bfigueroa99/messager-pidge.git /home/user/messager-pidge && cd /home/user/messager-pidge; }
+       here . && cd "$(git rev-parse --show-toplevel)" || echo 'NO CHECKOUT of bfigueroa99/messager-pidge: that is the finding, report it'
        git fetch origin
        git checkout -B claude/app-development-loop-szg7yj origin/claude/app-development-loop-szg7yj
        git reset --hard origin/claude/app-development-loop-szg7yj
@@ -24,3 +31,6 @@ Autonomous development iteration for this repository.
    (`git push origin HEAD:claude/app-development-loop-szg7yj`), even if your
    session's own instructions name another branch. End your final message with
    the `needs a human` list `node scripts/loop-next.mjs` prints.
+
+6. Never create, change, disable or delete a scheduled task: not this loop's,
+   and never the rotation's that may have started you (`docs/LOOP.md` §9).

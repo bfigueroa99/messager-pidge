@@ -30,6 +30,16 @@
  *   diverged    — diverged, with work the integration branch lacks. A person
  *                 (or a careful iteration) reconciles it.
  *
+ * It fetches every branch of `origin` itself, and the whole history if the
+ * clone is shallow (M0-25). A clone made with `--branch` or `--depth` fetches
+ * only that one branch, so `refs/remotes/origin/` held the loop's branch alone
+ * and this script answered "none" with `claude/tender-thompson-jralin` still
+ * on the remote (2026-12-21, a clone made the way the brief of a session
+ * outside the loop said to). A fetch that fails is "not checked" (exit 2),
+ * never "none".
+ *
+ * Exit codes: 0 checked (orphans or none); 2 not checked (the fetch failed).
+ *
  * Environment (for tests): LOOP_ROOT points at another checkout.
  */
 import { execFileSync } from 'node:child_process';
@@ -48,6 +58,14 @@ const ITEM_SUBJECT_RE = /^([A-Z]\d+-\d+):/;
 // iteration rewrites, and the adoption flow checks the orphan's tree out.
 const integration = process.env.LOOP_BRANCH ?? LOOP_BRANCH;
 const base = `origin/${integration}`;
+const fetchError = fetchEverything();
+if (fetchError !== null) {
+  const reason = `could not fetch every branch of origin (${fetchError})`;
+  if (process.argv.includes('--json')) console.log(JSON.stringify({ checked: false, reason }, null, 2));
+  else console.log(`loop-orphans: not checked — ${reason}. Say so in your final message; it is not "none".`);
+  process.exit(2);
+}
+
 const settled = new Map(
   parseRoadmap(git('show', `${base}:ROADMAP.md`)).map((i) => [i.id, i.status === 'done' || i.status === 'split']),
 );
@@ -62,7 +80,29 @@ function classify(ref, behind, touched) {
   } catch {
     holder = 'unreadable';
   }
+  // Since M0-19 a claim is a file under .loop/claims/, and landing removes it
+  // (M0-20). Reading only state.json's legacy slot called a half-built item
+  // adoptable (M0-25).
+  if (holder === null) {
+    holder = git('ls-tree', '--name-only', ref, '--', '.loop/claims/').split('\n').find((f) => f.endsWith('.json')) ?? null;
+  }
   return holder === null ? 'adoptable' : 'unfinished';
+}
+
+/**
+ * Every branch of origin, and the whole history: a one-branch or shallow
+ * clone would otherwise hide an orphan or miscount how far it diverged.
+ * Returns the error text, or null when the remote was read.
+ */
+function fetchEverything() {
+  try {
+    const args = ['fetch', '-q', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*'];
+    if (git('rev-parse', '--is-shallow-repository') === 'true') args.splice(2, 0, '--unshallow');
+    git(...args);
+    return null;
+  } catch (err) {
+    return `${err.stderr ?? err.message}`.trim().split('\n')[0] || 'git fetch failed';
+  }
 }
 
 const orphans = [];
@@ -88,7 +128,7 @@ for (const line of git('for-each-ref', '--format=%(refname:short)', 'refs/remote
 }
 
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ integration, orphans }, null, 2));
+  console.log(JSON.stringify({ checked: true, integration, orphans }, null, 2));
 } else if (orphans.length === 0) {
   console.log(`loop-orphans: none — no remote branch holds an iteration that ${integration} lacks`);
 } else {

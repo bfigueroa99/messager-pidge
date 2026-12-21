@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,7 +15,7 @@ const LOOP_BRANCH = 'claude/app-development-loop-szg7yj';
 
 interface Orphan {
   branch: string;
-  kind: 'adoptable' | 'superseded' | 'diverged';
+  kind: 'adoptable' | 'unfinished' | 'superseded' | 'diverged';
   ahead: number;
   behind: number;
   items: string[];
@@ -62,8 +62,13 @@ function iterationOn(work: string, branch: string): void {
 
 function orphans(work: string): Orphan[] {
   git(work, 'fetch', '-q', 'origin');
+  return run(work).orphans;
+}
+
+/** The script exactly as a firing runs it: no fetch beforehand. */
+function run(work: string): { checked: boolean; orphans: Orphan[] } {
   const out = execFileSync('node', [SCRIPT, '--json'], { env: { ...process.env, LOOP_ROOT: work }, encoding: 'utf8' });
-  return (JSON.parse(out) as { orphans: Orphan[] }).orphans;
+  return JSON.parse(out) as { checked: boolean; orphans: Orphan[] };
 }
 
 describe('loop-orphans: an iteration that landed on the wrong branch is found', () => {
@@ -152,6 +157,70 @@ describe('loop-orphans: an iteration that landed on the wrong branch is found', 
       git(work, 'checkout', '-q', LOOP_BRANCH);
 
       expect(orphans(work)).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('loop-orphans: a clone that cannot see every branch is never "none"', () => {
+  it('[M0-25] a one-branch, shallow clone still finds the orphan: the script fetches every branch and the whole history itself', () => {
+    // 2026-12-21: a clone made with `git clone --depth 150 --branch <loop branch>`
+    // fetches that branch alone, and the script answered "none" with
+    // claude/tender-thompson-jralin still on the remote.
+    const { root, work } = setup();
+    try {
+      iterationOn(work, 'claude/tender-thompson-jralin');
+      const narrow = join(root, 'narrow');
+      git(root, 'clone', '-q', '--depth', '1', '--branch', LOOP_BRANCH, `file://${join(root, 'origin.git')}`, narrow);
+      expect(git(narrow, 'for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin')).toBe(`origin/${LOOP_BRANCH}`);
+
+      const result = run(narrow);
+
+      expect(result.checked).toBe(true);
+      expect(result.orphans).toEqual([
+        expect.objectContaining({ branch: 'claude/tender-thompson-jralin', kind: 'adoptable', ahead: 2, behind: 0 }),
+      ]);
+      expect(git(narrow, 'rev-parse', '--is-shallow-repository')).toBe('false');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('[M0-25] a remote that cannot be read is reported as not checked, with exit 2, never as none', () => {
+    const { root, work } = setup();
+    try {
+      git(work, 'remote', 'set-url', 'origin', join(root, 'nowhere.git'));
+
+      const json = spawnSync('node', [SCRIPT, '--json'], { env: { ...process.env, LOOP_ROOT: work }, encoding: 'utf8' });
+      const plain = spawnSync('node', [SCRIPT], { env: { ...process.env, LOOP_ROOT: work }, encoding: 'utf8' });
+
+      expect(json.status).toBe(2);
+      expect(JSON.parse(json.stdout)).toEqual(expect.objectContaining({ checked: false }));
+      expect(plain.status).toBe(2);
+      expect(plain.stdout).toContain('loop-orphans: not checked');
+      expect(plain.stdout).not.toContain('loop-orphans: none');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('[M0-25] an orphan that still holds a claim file (M0-19) is unfinished, never adoptable', () => {
+    const { root, work } = setup();
+    try {
+      // What loop-claim.mjs commits, on a session branch, and then half an item.
+      git(work, 'checkout', '-q', '-b', 'claude/tender-thompson-jralin', `origin/${LOOP_BRANCH}`);
+      mkdirSync(join(work, '.loop', 'claims'));
+      writeFileSync(join(work, '.loop', 'claims', 'M9-01.json'), JSON.stringify({ item: 'M9-01', claimed_at: '2026-12-21T00:00:00Z' }));
+      git(work, 'add', '-A');
+      git(work, 'commit', '-q', '-m', 'M9-01: claim');
+      writeFileSync(join(work, 'NOTES.md'), 'half of M9-01\n');
+      git(work, 'add', 'NOTES.md');
+      git(work, 'commit', '-q', '-m', 'M9-01: the first half');
+      git(work, 'push', '-q', 'origin', 'claude/tender-thompson-jralin');
+      git(work, 'checkout', '-q', LOOP_BRANCH);
+
+      expect(orphans(work)).toEqual([expect.objectContaining({ kind: 'unfinished', behind: 0, items: ['M9-01'] })]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
