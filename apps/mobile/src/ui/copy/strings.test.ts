@@ -32,6 +32,13 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   loftBirdHome: { key: 'loftBirdHome', birdName: 'Wren' },
   loftBirdAway: { key: 'loftBirdAway', birdName: 'Wren', dueAt: '6:20 AM tomorrow' },
   loftEmptyNoneDue: { key: 'loftEmptyNoneDue' },
+  inviteTitle: { key: 'inviteTitle' },
+  inviteMakeLabel: { key: 'inviteMakeLabel' },
+  inviteLinkNote: { key: 'inviteLinkNote' },
+  inviteAcceptPlaceholder: { key: 'inviteAcceptPlaceholder' },
+  inviteAcceptLabel: { key: 'inviteAcceptLabel' },
+  inviteNotALink: { key: 'inviteNotALink' },
+  inviteCannotBeUsed: { key: 'inviteCannotBeUsed' },
 };
 
 /**

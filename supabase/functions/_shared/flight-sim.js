@@ -681,6 +681,22 @@ function formatDueAt(dueAtMs, nowMs, offsetMinutesAt) {
   const { month, day } = civil(dueDay);
   return `${time}, ${MONTHS[month]} ${day}`;
 }
+
+// packages/flight-sim/src/invite-link.ts
+var TOKEN = /^[0-9a-f]{64}$/;
+var SCHEME = /^[a-z][a-z0-9+.-]*$/;
+function buildInviteLink(scheme, token) {
+  if (!SCHEME.test(scheme)) throw new RangeError(`buildInviteLink: not a URL scheme: ${scheme}`);
+  if (!TOKEN.test(token)) throw new RangeError("buildInviteLink: not an invite token");
+  return `${scheme}://invite/${token}`;
+}
+function parseInviteLink(scheme, link) {
+  const prefix = `${scheme.toLowerCase()}://invite/`;
+  const trimmed = link.trim().toLowerCase();
+  if (!trimmed.startsWith(prefix)) return null;
+  const token = trimmed.slice(prefix.length);
+  return TOKEN.test(token) ? token : null;
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -696,6 +712,7 @@ export {
   SIM_VERSION,
   arcSegments,
   bearingDeg,
+  buildInviteLink,
   clamp,
   computeAtlasFit,
   computeFit,
@@ -719,6 +736,7 @@ export {
   maxZoomForMinVisibleKmWithFit,
   mulberry32,
   nearestPlace,
+  parseInviteLink,
   pickCause,
   planFlight,
   planHomeLeg,

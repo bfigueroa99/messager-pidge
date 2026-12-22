@@ -60,7 +60,17 @@ export type Copy =
   | { key: 'loftTitle' }
   | { key: 'loftBirdHome'; birdName: string }
   | { key: 'loftBirdAway'; birdName: string; dueAt: string }
-  | { key: 'loftEmptyNoneDue' };
+  | { key: 'loftEmptyNoneDue' }
+  /** Invites (M3-06, PRODUCT.md §8: invite-link only). Who can reach you is
+   * a permission boundary, so §5's exception applies: plain, literal
+   * English, saying exactly what the link does. */
+  | { key: 'inviteTitle' }
+  | { key: 'inviteMakeLabel' }
+  | { key: 'inviteLinkNote' }
+  | { key: 'inviteAcceptPlaceholder' }
+  | { key: 'inviteAcceptLabel' }
+  | { key: 'inviteNotALink' }
+  | { key: 'inviteCannotBeUsed' };
 
 export function t(copy: Copy): string {
   switch (copy.key) {
@@ -112,5 +122,19 @@ export function t(copy: Copy): string {
       return `${copy.birdName} is due home at ${copy.dueAt}.`;
     case 'loftEmptyNoneDue':
       return 'The loft is empty.';
+    case 'inviteTitle':
+      return 'Invite someone';
+    case 'inviteMakeLabel':
+      return 'Make an invite link';
+    case 'inviteLinkNote':
+      return 'The first person to accept this link can write to you, and you to them. It works once. Send it only to the person you mean.';
+    case 'inviteAcceptPlaceholder':
+      return 'Paste an invite link';
+    case 'inviteAcceptLabel':
+      return 'Accept invite';
+    case 'inviteNotALink':
+      return 'That is not an invite link.';
+    case 'inviteCannotBeUsed':
+      return 'This invite cannot be used.';
   }
 }

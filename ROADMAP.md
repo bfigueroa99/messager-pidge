@@ -2406,9 +2406,9 @@ Nothing creates a conversation today except the test harness.
 
 ---
 
-### [ ] M3-06 — Share and accept an invite
+### [x] M3-06 — Share and accept an invite
 
-**Status:** proposed · **Size:** M · **Depends on:** M3-05, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
+**Status:** done · **Size:** M · **Depends on:** M3-05, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
 **From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
 
 **Why:** an invite token is useless until a person can hand it over and the
@@ -2424,9 +2424,14 @@ other can open it.
   without an ADR.
 
 **Acceptance criteria:**
-- [ ] a link built from a token parses back to the same token
-- [ ] a malformed or foreign link is refused
-- [ ] accepting an invite opens the conversation it made
+- [x] a link built from a token parses back to the same token
+- [x] a malformed or foreign link is refused
+- [x] accepting an invite hands back the conversation it made (the app goes to compose: no conversation list exists yet)
+- [x] a pasted link with stray whitespace or upper-case hex still parses
+- [x] a token that is not one is never built into a link
+- [x] a link handed to the screen fills it in but never accepts it by itself
+- [x] a second press while the first is in the air does nothing
+- [x] a notice clears as soon as the link is edited
 
 **Touches:** `packages/flight-sim/src/` (new file), `apps/mobile/src/ui/screens/`,
 `apps/mobile/src/data/`, `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
