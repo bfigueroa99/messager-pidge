@@ -144,7 +144,7 @@ a permission allowlist produced no change; one source entry fixed it.
 
 ---
 
-## Q-005 — [open] — 2026-10-25 — infrastructure — the loop has stopped
+## Q-005 — [answered] — 2026-10-25 — infrastructure — the loop has stopped
 
 **Question:** Should the loop run again, and until when?
 
@@ -178,7 +178,13 @@ you veto items. `M1-11` stays blocked on `Q-002`.
 **My recommendation if you do not answer:** none the loop can take. This is
 spend, so it never degrades to a default; until it is answered nothing fires.
 
-**Answer:**
+**Answer (2026-12-22):** yes, run again. The owner asked for a higher budget and
+gave no figure, so it gets the size of the first one again, counted from today:
+60 more iterations and one month. `budget.max_iterations` is 124 (64 used) and
+`budget.stop_after` is `2027-01-22T00:00:00Z`. The loop no longer needs a Routine
+of its own: the turnos-loops rotation can fire it (`M0-23`), once the owner presses
+«Volver a probar» for this project there; the rotation still has it marked as
+having no loop, from 2026-12-14.
 
 ## Q-006 — [open] — iteration 47 — item M2-02
 **Question:** How long does a bird rest at the destination before it flies
