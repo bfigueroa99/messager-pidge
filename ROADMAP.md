@@ -2794,6 +2794,7 @@ one already released.
 - [x] neither says "arriving" for ever when the loft stops answering
 - [x] an answer that comes late does not put back a bird a newer one had let go
 - [x] the bird pressed in the list is the one its page shows
+- [x] a bird released before the app was closed is one press away when it opens
 - [x] a released bird can be found again: its route, its time left and where it is
 - [x] a bird that is not in the air says only that, whatever became of it
 - [x] says over which place the bird is only when it really is over it
@@ -2821,6 +2822,13 @@ The second half of §5's line ("Holding against a headwind.") cannot be said
 yet. Every bird is released into still air (`DEFAULT_CONDITIONS`), and no
 column keeps what the air was: that needs a source of weather, a migration and
 a change to `release_pigeon`. `inFlight` takes `weatherNote: null` until then.
+
+The index now has one button, to the birds in the air. Without it the list could
+only be reached from compose, so closing the app during a flight lost the bird,
+which is what issue #6 reports. This changes one assertion of M0-07's, "the app
+name and nothing else": it is now the app name, that button and nothing else,
+still compared as the whole text of the screen. M0-07 wanted no element there
+that nobody had chosen, and this one was.
 
 Whether a bird is still in the air is decided once, by the engine's `inFlight`,
 and reaches both screens through `useInFlight`. The phone's clock may be minutes

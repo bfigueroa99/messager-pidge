@@ -3,13 +3,13 @@ import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { arcSegments, maxZoomForMinVisibleKm, projectSegments, type PublicFlight, type Viewport } from '@pidge/flight-sim';
 
-import { APP_NAME } from '../../src/config/app-name';
 import { CITIES, toPlaces } from '../../src/data/cities';
 import { FlightMap } from '../../src/ui/screens/FlightMap';
 import { FlightScreen, MIN_VISIBLE_KM } from '../../src/ui/screens/FlightScreen';
 import { useChartViewport } from '../../src/ui/screens/use-chart-viewport';
 import { COLORS } from '../../src/ui/theme/tokens';
 import { FONT_SIZES } from '../../src/ui/theme/typography';
+import Index from '../index';
 
 /**
  * Renders one component in isolation with fixed props, for `scripts/shot.mjs`
@@ -26,14 +26,6 @@ type StoryProps = {
   /** The frozen instant from the `?t=` query param, or null if omitted. */
   frozenAtMs: number | null;
 };
-
-function IndexStory() {
-  return (
-    <View style={styles.screen} testID="ready">
-      <Text style={styles.title}>{APP_NAME}</Text>
-    </View>
-  );
-}
 
 // Same real-world coordinates as `packages/flight-sim/src/__fixtures__/cities.ts` —
 // duplicated rather than imported, since that fixtures module is test-only
@@ -109,7 +101,8 @@ function FlightScreenStory({ frozenAtMs }: StoryProps) {
 }
 
 const STORIES: Record<string, ComponentType<StoryProps>> = {
-  index: IndexStory,
+  // The route itself, which marks itself ready.
+  index: Index,
   'flight-map': FlightMapStory,
   'flight-screen': FlightScreenStory,
 };
