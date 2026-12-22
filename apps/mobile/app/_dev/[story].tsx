@@ -52,7 +52,13 @@ function FlightMapStory() {
       {/* 0.5: a fixed, deterministic progress that screenshots both the solid
        * flown half and the dashed remaining half `M1-14` added, not just the
        * all-solid route `M1-13` drew. */}
-      <FlightMap segments={segments} viewport={FLIGHT_MAP_VIEWPORT} progress={0.5} maxZoom={maxZoom} />
+      <FlightMap
+        segments={segments}
+        viewport={FLIGHT_MAP_VIEWPORT}
+        progress={0.5}
+        maxZoom={maxZoom}
+        ends={['Tokyo', 'Los Angeles']}
+      />
     </View>
   );
 }

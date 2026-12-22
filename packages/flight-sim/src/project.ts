@@ -442,3 +442,86 @@ export function splitAtProgress(
 
   return { flown, remaining };
 }
+
+/** The name of one end of a route, and where to write it: `dy` is pixels from
+ * the end itself down to the text's baseline, so a chart that zooms can move
+ * the point and leave the lettering its size. */
+export interface EndLabel {
+  readonly name: string;
+  readonly point: ProjectedPoint;
+  readonly dy: number;
+  readonly anchor: 'start' | 'middle' | 'end';
+}
+
+interface Box {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** Nothing here can measure a font. This is wide for a serif at any size, so
+ * a name takes less room than it is given and never more. */
+const LETTER_WIDTH_EM = 0.6;
+
+function labelBox({ name, point, dy, anchor }: EndLabel, fontSize: number): Box {
+  const width = name.length * fontSize * LETTER_WIDTH_EM;
+  const before = anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2;
+  const left = point.x - before;
+  const bottom = point.y + dy;
+  return { left, right: left + width, top: bottom - fontSize, bottom };
+}
+
+function contains(box: Box, { x, y }: ProjectedPoint): boolean {
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+
+function overlap(a: Box, b: Box): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+/**
+ * Names the two ends of a drawn route, `projectSegments`'s own output, without
+ * covering the line, each other or the edge of the chart (M5-08). A name goes
+ * under its end unless the route runs through there, then over it; and it
+ * reads inwards from an end near the side of the chart.
+ */
+export function endLabels(
+  segments: readonly (readonly ProjectedPoint[])[],
+  names: readonly [origin: string, destination: string],
+  viewport: Viewport,
+  fontSize: number,
+  gap: number,
+): readonly [origin: EndLabel, destination: EndLabel] {
+  const route = segments.flat();
+  const first = route[0];
+  const last = route[route.length - 1];
+  if (first === undefined || last === undefined) {
+    throw new Error('endLabels: segments must be non-empty — there are no ends to name');
+  }
+
+  const place = (name: string, point: ProjectedPoint, under: boolean): EndLabel => {
+    const baseline = clamp(under ? point.y + gap + fontSize : point.y - gap, fontSize, viewport.height);
+    const third = viewport.width / 3;
+    return {
+      name,
+      point,
+      dy: baseline - point.y,
+      anchor: point.x < third ? 'start' : point.x > 2 * third ? 'end' : 'middle',
+    };
+  };
+  const isClear = (label: EndLabel): boolean => {
+    const box = labelBox(label, fontSize);
+    return !route.some((point) => contains(box, point));
+  };
+
+  const under = place(names[0], first, true);
+  const origin = isClear(under) ? under : place(names[0], first, false);
+
+  const taken = labelBox(origin, fontSize);
+  const isFree = (label: EndLabel): boolean => !overlap(labelBox(label, fontSize), taken);
+  const sides = [place(names[1], last, true), place(names[1], last, false)] as const;
+  const destination =
+    sides.find((label) => isClear(label) && isFree(label)) ?? sides.find(isFree) ?? sides[1];
+  return [origin, destination];
+}

@@ -5,6 +5,7 @@ import { flightStateAt } from './state';
 import {
   chartViewport,
   computeFit,
+  endLabels,
   maxZoomForMinVisibleKm,
   projectPoint,
   projectSegments,
@@ -12,6 +13,7 @@ import {
   screenMidpoint,
   splitAtProgress,
   unscaledRadius,
+  type EndLabel,
   type ProjectedPoint,
 } from './project';
 import type { LatLng } from './types';
@@ -353,5 +355,77 @@ describe('chartViewport', () => {
     const fit = computeFit(arcSegments(LAX, NYC), tiny, 0.1);
     expect(Number.isFinite(fit.scale)).toBe(true);
     expect(fit.scale).toBeGreaterThan(0);
+  });
+});
+
+describe('endLabels', () => {
+  const FONT = 13;
+  const GAP = 8;
+  const NAMES = ['San Francisco', 'Rio de Janeiro'] as const;
+  const SANTIAGO: LatLng = { lat: -33.4489, lon: -70.6693 };
+  const PERTH: LatLng = { lat: -31.9505, lon: 115.8605 };
+  const VIEWPORTS = [
+    { width: 390, height: 640 },
+    { width: 1280, height: 620 },
+    { width: 320, height: 60 },
+  ];
+
+  /** The box a name takes, at a generous 0.6 em a letter. */
+  function box({ point, dy, anchor, name }: EndLabel) {
+    const width = name.length * FONT * 0.6;
+    const left = point.x - (anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2);
+    const baseline = point.y + dy;
+    return { left, right: left + width, top: baseline - FONT, bottom: baseline };
+  }
+  const labels = (route: readonly (readonly ProjectedPoint[])[], viewport = VIEWPORTS[0]!) =>
+    endLabels(route, NAMES, viewport, FONT, GAP);
+  const project = (from: LatLng, to: LatLng, viewport = VIEWPORTS[0]!) =>
+    projectSegments(arcSegments(from, to), viewport, PADDING_RATIO);
+
+  it('[M5-08] each end of the route is named where it is, and the name stays on the chart', () => {
+    const routes: readonly (readonly [LatLng, LatLng])[] = [
+      [LAX, NYC], [NYC, LAX], [TOKYO, LAX], [SYDNEY, LONDON], [NYC, SANTIAGO], [SANTIAGO, PERTH], [LAX, LAX_NEARBY],
+    ];
+    for (const [from, to] of routes) {
+      for (const viewport of VIEWPORTS) {
+        const route = project(from, to, viewport);
+        const [origin, destination] = labels(route, viewport);
+        expect(origin).toMatchObject({ name: NAMES[0], point: route[0]![0] });
+        expect(destination).toMatchObject({ name: NAMES[1], point: route.at(-1)!.at(-1) });
+        for (const { left, right, top, bottom } of [box(origin), box(destination)]) {
+          expect(left).toBeGreaterThanOrEqual(0);
+          expect(right).toBeLessThanOrEqual(viewport.width);
+          expect(top).toBeGreaterThanOrEqual(0);
+          expect(bottom).toBeLessThanOrEqual(viewport.height);
+        }
+      }
+    }
+  });
+
+  it('[M5-08] a name sits on the side the route does not leave from, so no line runs through it', () => {
+    for (const [from, to] of [[LAX, NYC], [TOKYO, LAX], [NYC, SANTIAGO], [SANTIAGO, PERTH], [SYDNEY, LONDON]] as const) {
+      const route = project(from, to);
+      for (const label of labels(route)) {
+        const { left, right, top, bottom } = box(label);
+        const crossed = route.flat().some(({ x, y }) => x >= left && x <= right && y >= top && y <= bottom);
+        expect(crossed).toBe(false);
+      }
+    }
+  });
+
+  it('[M5-08] the two names never cover each other, however short the hop', () => {
+    const hops: readonly (readonly ProjectedPoint[])[] = [
+      [{ x: 195, y: 320 }, { x: 196, y: 323 }],
+      [{ x: 195, y: 320 }, { x: 195, y: 320 }],
+      [{ x: 200, y: 320 }, { x: 195, y: 310 }, { x: 190, y: 320 }],
+    ];
+    for (const hop of hops) {
+      const [a, b] = labels([hop]).map(box);
+      expect(a!.bottom <= b!.top || b!.bottom <= a!.top).toBe(true);
+    }
+  });
+
+  it('[M5-08] a route with nothing in it has no ends to name', () => {
+    expect(() => labels([])).toThrow(/non-empty/);
   });
 });

@@ -117,23 +117,24 @@ const styles = StyleSheet.create({
   route: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.footnote,
+    fontSize: FONT_SIZES.subhead,
     marginBottom: SPACING.xs,
   },
   eta: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.numeric,
-    fontSize: FONT_SIZES.title2,
+    // `[M5-08]` The one thing this screen is opened to find out.
+    fontSize: FONT_SIZES.title1,
   },
   note: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
+    fontSize: FONT_SIZES.subhead,
     marginVertical: SPACING.xs,
   },
   distance: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.numeric,
-    fontSize: FONT_SIZES.body,
+    fontSize: FONT_SIZES.subhead,
   },
 });

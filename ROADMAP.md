@@ -2848,3 +2848,44 @@ at the last moment it can still be decided against.
 
 **Resolution note:** the issue also mentions the language of the text. The app
 is in English only and this keeps it so; a second language is the owner's call.
+
+---
+
+### [x] M5-08 — A chart that says where, and a card that says when first
+
+**Status:** done · **Size:** M · **Depends on:** M1-14, M1-17, M5-01, M5-02
+**From:** issue #11 (LOFT-8)
+
+**Why:** the chart was a line on a flat colour: nothing on it said which places
+it joined, so the distance meant nothing. Under it, the title, the route, the
+time left and the distance were all within nine pixels of each other in size.
+
+**Do:**
+- Name both ends of the route on the chart, each with a square mark (the round
+  one is the bird). An engine function places the names clear of the line, of
+  each other and of the edge.
+- Make the time left the largest thing on the screen by a clear step.
+
+**Do NOT:**
+- No other place on the chart, no roads, no traffic. M1-13 ruled out city
+  labels as well; the owner has since asked for these two, and only these two.
+- The names do not grow with a pinch, for the reason the bird does not (M1-17).
+
+**Acceptance criteria:**
+- [x] each end of the route is named where it is, and the name stays on the chart
+- [x] a name sits on the side the route does not leave from, so no line runs through it
+- [x] the two names never cover each other, however short the hop
+- [x] a route with nothing in it has no ends to name
+- [x] the chart says where the bird left from and where it is going, at the ends of the line
+- [x] the names keep their size when the chart is pinched, like the bird
+- [x] the time left is the largest thing written, by a clear step, and the chart names both ends
+- [x] the names on the chart are legible on the water
+
+**Touches:** `packages/flight-sim/src/project.ts`,
+`apps/mobile/src/ui/screens/FlightMap.tsx`, `FlightScreen.tsx`,
+`FlightCard.tsx`, `use-chart-viewport.ts`, `apps/mobile/app/_dev/[story].tsx`
+
+**Resolution note:** the issue offers coastlines or named ends; these are the
+named ends. `chartLand` and `chartCoastline` are still unused: coastlines need
+an outline dataset bundled with the app, which is a size and licence decision
+and so an ADR.

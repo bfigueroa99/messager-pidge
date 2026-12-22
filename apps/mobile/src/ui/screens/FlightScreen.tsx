@@ -151,6 +151,7 @@ export function FlightScreen({
         progress={state.progress}
         markerPoint={markerPoint}
         maxZoom={maxZoom}
+        ends={[originName, destinationName]}
         accessibilityLabel={t({
           key: 'flightMapLabel',
           originName,

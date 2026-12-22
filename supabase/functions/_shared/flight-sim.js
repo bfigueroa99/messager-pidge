@@ -286,6 +286,49 @@ function splitAtProgress(segments, progress) {
   });
   return { flown, remaining };
 }
+var LETTER_WIDTH_EM = 0.6;
+function labelBox({ name, point, dy, anchor }, fontSize) {
+  const width = name.length * fontSize * LETTER_WIDTH_EM;
+  const before = anchor === "start" ? 0 : anchor === "end" ? width : width / 2;
+  const left = point.x - before;
+  const bottom = point.y + dy;
+  return { left, right: left + width, top: bottom - fontSize, bottom };
+}
+function contains(box, { x, y }) {
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+function overlap(a, b) {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+function endLabels(segments, names, viewport, fontSize, gap) {
+  const route = segments.flat();
+  const first = route[0];
+  const last = route[route.length - 1];
+  if (first === void 0 || last === void 0) {
+    throw new Error("endLabels: segments must be non-empty \u2014 there are no ends to name");
+  }
+  const place = (name, point, under2) => {
+    const baseline = clamp(under2 ? point.y + gap + fontSize : point.y - gap, fontSize, viewport.height);
+    const third = viewport.width / 3;
+    return {
+      name,
+      point,
+      dy: baseline - point.y,
+      anchor: point.x < third ? "start" : point.x > 2 * third ? "end" : "middle"
+    };
+  };
+  const isClear = (label) => {
+    const box = labelBox(label, fontSize);
+    return !route.some((point) => contains(box, point));
+  };
+  const under = place(names[0], first, true);
+  const origin = isClear(under) ? under : place(names[0], first, false);
+  const taken = labelBox(origin, fontSize);
+  const isFree = (label) => !overlap(labelBox(label, fontSize), taken);
+  const sides = [place(names[1], last, true), place(names[1], last, false)];
+  const destination = sides.find((label) => isClear(label) && isFree(label)) ?? sides.find(isFree) ?? sides[1];
+  return [origin, destination];
+}
 
 // packages/flight-sim/src/rng.ts
 function mulberry32(seed) {
@@ -792,6 +835,7 @@ export {
   dispatches,
   durationMs,
   effectiveSpeedKmh,
+  endLabels,
   fitUnwrapped,
   flightStateAt,
   formatAboutDuration,

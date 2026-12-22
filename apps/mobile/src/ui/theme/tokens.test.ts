@@ -22,6 +22,10 @@ describe('colour tokens', () => {
     expect(contrastRatio(COLORS.controlBorder, COLORS.paper)).toBeGreaterThanOrEqual(CONTROL);
   });
 
+  it('[M5-08] the names on the chart are legible on the water', () => {
+    expect(contrastRatio(COLORS.ink, COLORS.chartWater)).toBeGreaterThanOrEqual(TEXT);
+  });
+
   it('[M5-03] the route and the bird can be seen on the water', () => {
     expect(contrastRatio(COLORS.bird, COLORS.chartWater)).toBeGreaterThanOrEqual(CONTROL);
   });

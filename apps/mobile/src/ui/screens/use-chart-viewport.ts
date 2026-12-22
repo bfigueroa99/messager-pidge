@@ -7,7 +7,7 @@ import { FONT_SIZES, LINE_HEIGHT_RATIO } from '../theme/typography';
 /** Every line of text `FlightScreen` sets under the chart: its title, then
  * `FlightCard`'s route, time left, in-flight line and distance. */
 const PANEL_TEXT_HEIGHT =
-  (FONT_SIZES.footnote + FONT_SIZES.footnote + FONT_SIZES.title2 + FONT_SIZES.body + FONT_SIZES.body) *
+  (FONT_SIZES.footnote + FONT_SIZES.subhead + FONT_SIZES.title1 + FONT_SIZES.subhead + FONT_SIZES.subhead) *
   LINE_HEIGHT_RATIO;
 /** The title's and the card's own padding, and the gaps between the lines. */
 const PANEL_PADDING_HEIGHT = 4 * SPACING.md + 3 * SPACING.xs;

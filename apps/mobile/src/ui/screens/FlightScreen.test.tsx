@@ -257,3 +257,29 @@ describe('FlightScreen, for someone who cannot see the chart or asked for less m
     expect(setting.remove).toHaveBeenCalled();
   });
 });
+
+describe('FlightScreen, at a glance', () => {
+  it('[M5-08] the time left is the largest thing written, by a clear step, and the chart names both ends', () => {
+    render(
+      <FlightScreen
+        flight={FLIGHT}
+        originName="Los Angeles"
+        destinationName="New York"
+        viewport={VIEWPORT}
+        places={[{ lat: 39.7392, lon: -104.9903, label: 'Denver, Colorado' }]}
+        now={() => T0 + 1000}
+      />,
+    );
+    const sizeOf = (element: Element) => parseFloat(getComputedStyle(element).fontSize);
+    const timeLeft = screen.getByText(/^🕊 /);
+    const others = Array.from(screen.getByTestId('flight-screen').querySelectorAll('[dir="auto"]')).filter(
+      (element) => element !== timeLeft,
+    );
+    // The title, the route, where the bird is, and the distance.
+    expect(others).toHaveLength(4);
+    for (const other of others) expect(sizeOf(timeLeft)).toBeGreaterThanOrEqual(1.5 * sizeOf(other));
+
+    const names = Array.from(screen.getByTestId('flight-map').querySelectorAll('text')).map((text) => text.textContent);
+    expect(names).toEqual(['Los Angeles', 'New York']);
+  });
+});
