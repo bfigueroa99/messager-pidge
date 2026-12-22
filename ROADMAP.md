@@ -2584,3 +2584,32 @@ size, so the title and `FlightCard` were laid out below the bottom edge: at
 **Resolution note:** jsdom has no layout, so the first criterion is measured in
 a real Chromium over the exported app (`tests/scripts/measure-web.mjs`), at
 390×844, 320×568, 1280×800, 844×390 and 320×256.
+
+---
+
+### [x] M5-03 — Colours that can be read, and edges that can be seen
+
+**Status:** done · **Size:** S · **Depends on:** M1-07, M1-03
+**From:** issue #7
+
+**Why:** `alarm` was 3.4:1 over `paper`, and it carries the two sentences that
+matter most: that a bird cannot be called back, and that something went wrong.
+The edge of every field and button was `chartCoastline`, a chart hairline, at
+2.1:1. WCAG 2.2 AA asks 4.5:1 of text this size (1.4.3) and 3:1 of what marks a
+control (1.4.11).
+
+**Do:**
+- A lighter `alarm`, still muted; a `controlBorder` token of its own, used by
+  every bordered control.
+
+**Do NOT:**
+- No garish red (§5: the app never winks). Leave `chartCoastline` to the chart.
+
+**Acceptance criteria:**
+- [x] every colour text is set in is legible on the screen behind it
+- [x] the edge of a field or a button can be seen
+- [x] every bordered control on compose, the loft picker and invites is drawn in a visible edge
+
+**Touches:** `apps/mobile/src/ui/theme/tokens.ts`,
+`apps/mobile/src/ui/screens/ComposeScreen.tsx`,
+`apps/mobile/src/ui/screens/LoftPicker.tsx`, `apps/mobile/src/ui/theme/` (tests)

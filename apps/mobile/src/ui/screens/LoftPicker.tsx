@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.body,
-    borderColor: COLORS.chartCoastline,
+    borderColor: COLORS.controlBorder,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: SPACING.sm,
