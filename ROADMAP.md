@@ -2812,3 +2812,39 @@ two at once: the first opens the confirmation and gives way to the second. Both
 keep the name, because both are the same act seen from its two sides. The
 screen reader's cursor on a phone, and VoiceOver's scrub, are wired and not
 tested: this container only renders for the web.
+
+---
+
+### [x] M5-07 — A bird that has not left is not "away"
+
+**Status:** done · **Size:** S · **Depends on:** M1-07
+**From:** issue #11 (LOFT-7)
+
+**Why:** the confirmation before a release read "1d away.", which is what the
+flight card says of a bird in the air, and cut a flight of a day and most of an
+hour down to "1d". It is the one line that says how long the wait will be,
+at the last moment it can still be decided against.
+
+**Do:**
+- "Due in about 1 day. This bird cannot be called back once released.", from an
+  engine function that rounds where `formatEta` cuts off.
+- This changes what two `[M1-07]` tests expected, on purpose: they pinned
+  "1d away" and "22h away. …" because the copy said so, and the owner has since
+  filed the copy as the defect. Both still check the previewed time, and as
+  strictly.
+
+**Do NOT:**
+- Leave `formatEta` alone: §6 fixes "1d 2h away" for a bird in flight, and a
+  countdown that rounds up would run ahead of its own clock.
+
+**Acceptance criteria:**
+- [x] rounds to what a preview can promise, instead of cutting the rest off
+- [x] never rounds across a unit into something no one says, and never down to nothing
+- [x] is never further off than half of the step it rounds to
+- [x] before the release nothing says the bird is on its way
+
+**Touches:** `packages/flight-sim/src/format.ts`,
+`apps/mobile/src/ui/copy/strings.ts`, `apps/mobile/src/ui/screens/ComposeScreen.tsx`
+
+**Resolution note:** the issue also mentions the language of the text. The app
+is in English only and this keeps it so; a second language is the owner's call.

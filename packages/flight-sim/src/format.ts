@@ -40,12 +40,29 @@ function plural(count: number, unit: string, shown: string = count.toString()): 
   return `${shown} ${unit}${count === 1 ? '' : 's'}`;
 }
 
+function inWords(parts: readonly EtaPart[]): string {
+  return parts.map(([count, unit]) => plural(count, unit)).join(' ');
+}
+
 /** `formatEta` in whole words, for a screen reader: "1 day 2 hours away",
  * "18 minutes away", "arriving" (M5-04). Read aloud, "6h 40m" is letters. */
 export function formatEtaSpoken(remainingMs: number): string {
   const parts = etaParts(remainingMs);
   if (parts.length === 0) return 'arriving';
-  return `${parts.map(([count, unit]) => plural(count, unit)).join(' ')} away`;
+  return `${inWords(parts)} away`;
+}
+
+/**
+ * How long a flight that has not left yet will take, to put after "about"
+ * (M5-07): "1 day", "6 hours 40 minutes". Rounded, where `formatEta` cuts off:
+ * a countdown may not run ahead of the clock, but an estimate that drops 47
+ * minutes is just wrong. To the hour from a day up, to ten minutes from an
+ * hour up, and to the minute below that — never nothing.
+ */
+export function formatAboutDuration(durationMs: number): string {
+  const step = durationMs >= DAY ? HOUR : durationMs >= HOUR ? 10 * MINUTE : MINUTE;
+  const rounded = Math.max(MINUTE, Math.round(durationMs / step) * step);
+  return inWords(etaParts(rounded));
 }
 
 export const KM_PER_MILE = 1.609344;

@@ -115,7 +115,8 @@ describe('ComposeScreen', () => {
     fireEvent.click(screen.getByText('Release'));
 
     expect(screen.getByText(/This bird cannot be called back once released\./)).toBeTruthy();
-    expect(screen.getByText(/1d away/)).toBeTruthy();
+    // "1d away" until M5-07: it reads as a bird already on its way.
+    expect(screen.getByText(/^Due in about 1 day\. /)).toBeTruthy();
   });
 
   it('[M1-07] "keep writing" returns to the note with nothing released', () => {
@@ -276,5 +277,11 @@ describe('ComposeScreen, deciding to release', () => {
       />,
     );
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('[M5-07] before the release nothing says the bird is on its way', () => {
+    openConfirmation();
+    expect(document.body.textContent).toContain('Due in about 1 day.');
+    expect(document.body.textContent).not.toMatch(/away|\dd|\dh/);
   });
 });

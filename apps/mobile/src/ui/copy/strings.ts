@@ -62,8 +62,9 @@ export type Copy =
   | { key: 'composeReleaseLabel' }
   | { key: 'composeKeepWritingLabel' }
   /** The pre-release confirmation: states the previewed due time and that
-   * the bird cannot be called back. `dueIn` is `formatEta`'s own phrasing
-   * (e.g. "22h away"), not a second, independently-worded duration format. */
+   * the bird cannot be called back. `dueIn` is `formatAboutDuration`'s
+   * ("22 hours"), not `formatEta`'s: "22h away" is what a bird already on its
+   * way reads as (M5-07). */
   | { key: 'composeConfirm'; dueIn: string }
   /** Shown for the ~1.2s release ceremony (`DURATIONS_MS.release`). */
   | { key: 'composeReleasing' }
@@ -152,7 +153,7 @@ export function t(copy: Copy): string {
     case 'composeKeepWritingLabel':
       return 'Keep writing';
     case 'composeConfirm':
-      return `${copy.dueIn}. This bird cannot be called back once released.`;
+      return `Due in about ${copy.dueIn}. This bird cannot be called back once released.`;
     case 'composeReleasing':
       return 'Releasing.';
     case 'composeNotReached':

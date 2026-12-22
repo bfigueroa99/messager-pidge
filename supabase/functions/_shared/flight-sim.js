@@ -499,10 +499,18 @@ function formatEta(remainingMs) {
 function plural(count, unit, shown = count.toString()) {
   return `${shown} ${unit}${count === 1 ? "" : "s"}`;
 }
+function inWords(parts) {
+  return parts.map(([count, unit]) => plural(count, unit)).join(" ");
+}
 function formatEtaSpoken(remainingMs) {
   const parts = etaParts(remainingMs);
   if (parts.length === 0) return "arriving";
-  return `${parts.map(([count, unit]) => plural(count, unit)).join(" ")} away`;
+  return `${inWords(parts)} away`;
+}
+function formatAboutDuration(durationMs2) {
+  const step = durationMs2 >= DAY ? HOUR : durationMs2 >= HOUR ? 10 * MINUTE : MINUTE;
+  const rounded = Math.max(MINUTE, Math.round(durationMs2 / step) * step);
+  return inWords(etaParts(rounded));
 }
 var KM_PER_MILE = 1.609344;
 function withThousands(n) {
@@ -786,6 +794,7 @@ export {
   effectiveSpeedKmh,
   fitUnwrapped,
   flightStateAt,
+  formatAboutDuration,
   formatClockTime,
   formatDistance,
   formatDistanceSpoken,

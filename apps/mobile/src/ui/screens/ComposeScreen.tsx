@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { DEFAULT_CONDITIONS, durationMs, effectiveSpeedKmh, formatEta } from '@pidge/flight-sim';
+import { DEFAULT_CONDITIONS, durationMs, effectiveSpeedKmh, formatAboutDuration } from '@pidge/flight-sim';
 
 import { ReleaseFailure, type ReleaseFailureReason } from '../../data/release-failure';
 import { ALERT } from '../alert';
@@ -76,7 +76,7 @@ function previewDueIn(distanceKm: number): string {
     stormIntensity: DEFAULT_CONDITIONS.stormIntensity,
     distanceKm,
   });
-  return formatEta(durationMs(distanceKm, speedKmh));
+  return formatAboutDuration(durationMs(distanceKm, speedKmh));
 }
 
 /**

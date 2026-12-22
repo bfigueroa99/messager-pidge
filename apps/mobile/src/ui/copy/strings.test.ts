@@ -31,7 +31,7 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   composeNotePlaceholder: { key: 'composeNotePlaceholder' },
   composeReleaseLabel: { key: 'composeReleaseLabel' },
   composeKeepWritingLabel: { key: 'composeKeepWritingLabel' },
-  composeConfirm: { key: 'composeConfirm', dueIn: '22h away' },
+  composeConfirm: { key: 'composeConfirm', dueIn: '22 hours' },
   composeReleasing: { key: 'composeReleasing' },
   composeNotReached: { key: 'composeNotReached' },
   composeRefused: { key: 'composeRefused' },
@@ -111,7 +111,7 @@ describe('the copy catalogue', () => {
 
   it('[M1-07] the compose screen copy states the recipient, the previewed due time and that release cannot be undone', () => {
     expect(t(SAMPLE_COPY.composeTitle)).toBe('To Ana');
-    expect(t(SAMPLE_COPY.composeConfirm)).toBe('22h away. This bird cannot be called back once released.');
+    expect(t(SAMPLE_COPY.composeConfirm)).toBe('Due in about 22 hours. This bird cannot be called back once released.');
     expect(t(SAMPLE_COPY.composeReleasing)).toBe('Releasing.');
   });
 
