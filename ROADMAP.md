@@ -2290,9 +2290,9 @@ is `Q-007`'s and stays out of this item.
 
 ---
 
-### [ ] M3-02 — Open a loft: a profile and three named birds
+### [x] M3-02 — Open a loft: a profile and three named birds
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-05 · **Proposed:** 2026-12-22T11:02:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-05 · **Proposed:** 2026-12-22T11:02:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** §7: "Three named birds." Nothing creates a profile or a bird today —
@@ -2310,10 +2310,11 @@ only the test harness inserts them — so no new person could ever release one.
   PRODUCT.md does not make.
 
 **Acceptance criteria:**
-- [ ] a new user opens a loft and owns exactly three living named birds
-- [ ] a second loft for the same user is refused
-- [ ] a loft with two names, four names or a repeated name is refused
-- [ ] a client cannot insert a bird directly
+- [x] a new user opens a loft and owns exactly three living named birds
+- [x] a second loft for the same user is refused
+- [x] a loft with two names, four names or a repeated name is refused
+- [x] a client cannot insert a bird directly
+- [x] a signed-out visitor cannot open a loft
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
