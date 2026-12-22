@@ -2320,9 +2320,9 @@ only the test harness inserts them — so no new person could ever release one.
 
 ---
 
-### [ ] M3-03 — Who is home: the loft's status from the engine
+### [x] M3-03 — Who is home: the loft's status from the engine
 
-**Status:** proposed · **Size:** S · **Depends on:** M0-04 · **Proposed:** 2026-12-22T11:02:00Z
+**Status:** done · **Size:** S · **Depends on:** M0-04 · **Proposed:** 2026-12-22T11:02:00Z
 **From:** docs/PRODUCT.md §5 (Tone of voice: "Loft empty")
 
 **Why:** §5's row "The loft is empty. Sparrow is due home at 6:20 AM." needs
@@ -2339,9 +2339,9 @@ a rule for which bird is named and when; a component must not compute it.
   of sends left (§5: never "Send limit reached").
 
 **Acceptance criteria:**
-- [ ] a bird whose availability has passed is home
-- [ ] when every bird is away the loft names the one due back first
-- [ ] a dead bird is neither home nor due
+- [x] a bird whose availability has passed is home
+- [x] when every bird is away the loft names the one due back first
+- [x] a dead bird is neither home nor due
 
 **Touches:** `packages/flight-sim/src/` (new file), its tests, `index.ts`
 

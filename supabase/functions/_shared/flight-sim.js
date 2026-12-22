@@ -600,6 +600,33 @@ function dispatches(flight, places, nowMs, options = {}) {
   const endedAtMs = options.endedAtMs ?? Number.POSITIVE_INFINITY;
   return lines.filter((line) => line.atMs <= nowMs && line.atMs < endedAtMs);
 }
+
+// packages/flight-sim/src/loft.ts
+function requireFinite(value, what) {
+  if (!Number.isFinite(value)) throw new RangeError(`loftStatus: ${what} must be a finite epoch ms, got ${value}`);
+}
+function loftStatus(birds, nowMs) {
+  requireFinite(nowMs, "nowMs");
+  const statuses = [];
+  let nextDue = null;
+  for (const bird of birds) {
+    if (!bird.isAlive) continue;
+    const due = bird.availableAtMs;
+    if (due === null) {
+      statuses.push({ name: bird.name, state: "home" });
+      continue;
+    }
+    requireFinite(due, `${bird.name}'s availableAtMs`);
+    if (due <= nowMs) {
+      statuses.push({ name: bird.name, state: "home" });
+      continue;
+    }
+    statuses.push({ name: bird.name, state: "away", dueAtMs: due });
+    if (nextDue === null || due < nextDue.dueAtMs) nextDue = { name: bird.name, dueAtMs: due };
+  }
+  const empty = statuses.every((s) => s.state === "away");
+  return { birds: statuses, empty, nextDue: empty ? nextDue : null };
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -631,6 +658,7 @@ export {
   hashString,
   haversineKm,
   interpolate,
+  loftStatus,
   lostStateAt,
   maxZoomForMinVisibleKm,
   maxZoomForMinVisibleKmWithFit,

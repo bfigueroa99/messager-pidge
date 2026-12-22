@@ -12,3 +12,4 @@ export * from './format';
 export * from './place';
 export * from './atlas';
 export * from './passage';
+export * from './loft';
