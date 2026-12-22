@@ -2077,9 +2077,9 @@ miles, and where it fell. The note is never shown, not even to the sender."
 
 ---
 
-### [ ] M2-04 — The Columbarium screen
+### [x] M2-04 — The Columbarium screen
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-03, M1-22 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M2-03, M1-22 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Columbarium)
 
 **Why:** The list M2-03 returns needs a place to be read, in the canon voice
@@ -2095,9 +2095,9 @@ miles, and where it fell. The note is never shown, not even to the sender."
   into a score.
 
 **Acceptance criteria:**
-- [ ] each lost bird reads as name, years, lifetime distance and where it fell
-- [ ] an empty Columbarium says so plainly, in the canon voice
-- [ ] the screen never renders a message body
+- [x] each lost bird reads as name, years, lifetime distance and where it fell
+- [x] an empty Columbarium says so plainly, in the canon voice
+- [x] the screen never renders a message body
 
 **Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/`
 

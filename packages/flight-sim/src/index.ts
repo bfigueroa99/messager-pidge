@@ -9,3 +9,4 @@ export * from './hazard';
 export * from './plan';
 export * from './state';
 export * from './format';
+export * from './place';

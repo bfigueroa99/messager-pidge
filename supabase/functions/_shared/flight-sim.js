@@ -492,6 +492,30 @@ function withThousands(n) {
 function formatDistance(km, unit) {
   return unit === "imperial" ? `${withThousands(km / KM_PER_MILE)} mi` : `${withThousands(km)} km`;
 }
+
+// packages/flight-sim/src/place.ts
+function deathPointAt(route, diedAtMs) {
+  if (![route.departsAtMs, route.arrivesAtMs, diedAtMs].every(Number.isFinite)) {
+    throw new RangeError("deathPointAt: every time must be a finite epoch ms");
+  }
+  const span = route.arrivesAtMs - route.departsAtMs;
+  if (span <= 0) return route.origin;
+  const fraction = clamp((diedAtMs - route.departsAtMs) / span, 0, 1);
+  if (fraction === 0) return route.origin;
+  return interpolate(route.origin, route.destination, fraction);
+}
+function nearestPlace(places, at) {
+  let best = null;
+  let bestKm = Number.POSITIVE_INFINITY;
+  for (const place of places) {
+    const km = haversineKm(place, at);
+    if (km < bestKm) {
+      best = place;
+      bestKm = km;
+    }
+  }
+  return best;
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -509,6 +533,7 @@ export {
   bearingDeg,
   clamp,
   computeFit,
+  deathPointAt,
   deathProbability,
   densify,
   durationMs,
@@ -523,6 +548,7 @@ export {
   maxZoomForMinVisibleKm,
   maxZoomForMinVisibleKmWithFit,
   mulberry32,
+  nearestPlace,
   pickCause,
   planFlight,
   planHomeLeg,

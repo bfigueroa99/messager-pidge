@@ -46,7 +46,13 @@ export type Copy =
    * (e.g. "22h away"), not a second, independently-worded duration format. */
   | { key: 'composeConfirm'; dueIn: string }
   /** Shown for the ~1.2s release ceremony (`DURATIONS_MS.release`). */
-  | { key: 'composeReleasing' };
+  | { key: 'composeReleasing' }
+  /** The Columbarium (M2-04, PRODUCT.md §7): every bird you have lost, in
+   * the §5 voice. One line per bird; the note is never named. `place` is
+   * `null` when there is no fatal flight on record to place it. */
+  | { key: 'columbariumTitle' }
+  | { key: 'columbariumEntry'; birdName: string; years: string; distance: string; place: string | null }
+  | { key: 'columbariumEmpty' };
 
 export function t(copy: Copy): string {
   switch (copy.key) {
@@ -82,5 +88,13 @@ export function t(copy: Copy): string {
       return `${copy.dueIn}. This bird cannot be called back once released.`;
     case 'composeReleasing':
       return 'Releasing.';
+    case 'columbariumTitle':
+      return 'The Columbarium';
+    case 'columbariumEntry':
+      return copy.place === null
+        ? `${copy.birdName}. ${copy.years}. ${copy.distance}.`
+        : `${copy.birdName}. ${copy.years}. ${copy.distance}. Fell near ${copy.place}.`;
+    case 'columbariumEmpty':
+      return 'No bird has been lost.';
   }
 }
