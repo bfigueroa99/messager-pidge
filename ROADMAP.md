@@ -2020,8 +2020,9 @@ and sending costs nothing.
 
 ### [ ] M2-02 — A bird is unavailable until it has flown home
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** blocked · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
+**Blocked by:** Q-006
 
 **Why:** The engine's home leg (M2-01) only matters if the database honours
 it. Today `release_pigeon` refuses a bird that is in flight, dead or not
@@ -2047,9 +2048,9 @@ yours (M0-09) — but the reaper frees a bird the instant it arrives.
 
 ---
 
-### [ ] M2-03 — The Columbarium: every bird you have lost, from the database
+### [x] M2-03 — The Columbarium: every bird you have lost, from the database
 
-**Status:** proposed · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Columbarium)
 
 **Why:** §7: "a quiet list of every bird you have lost: name, dates, lifetime
@@ -2068,9 +2069,9 @@ miles, and where it fell. The note is never shown, not even to the sender."
   birds.
 
 **Acceptance criteria:**
-- [ ] the owner sees each lost bird with its dates, lifetime distance and fatal flight
-- [ ] another user sees none of them
-- [ ] no column of the result carries the note or anything derived from it
+- [x] the owner sees each lost bird with its dates, lifetime distance and fatal flight
+- [x] another user sees none of them
+- [x] no column of the result carries the note or anything derived from it
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
