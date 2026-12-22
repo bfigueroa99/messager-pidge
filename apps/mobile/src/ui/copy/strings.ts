@@ -55,6 +55,8 @@ export type Copy =
   | { key: 'loftPickerSearchLabel' }
   | { key: 'loftPickerNoResults' }
   | { key: 'loftPickerPrivacyNote' }
+  /** What the tick beside the saved city means, for whoever cannot see it. */
+  | { key: 'loftPickerSaved'; city: string }
   /** Compose screen (M1-07). In-fiction, unlike the loft picker above — this
    * is the release itself, not an account/privacy boundary. */
   | { key: 'composeTitle'; recipientName: string }
@@ -144,6 +146,8 @@ export function t(copy: Copy): string {
       return 'No matching cities.';
     case 'loftPickerPrivacyNote':
       return 'Only the city you select is stored, never your exact location. You can set this to any city, not necessarily where you live.';
+    case 'loftPickerSaved':
+      return `${copy.city}, your home location`;
     case 'composeTitle':
       return `To ${copy.recipientName}`;
     case 'composeNotePlaceholder':

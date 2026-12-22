@@ -2889,3 +2889,36 @@ time left and the distance were all within nine pixels of each other in size.
 named ends. `chartLand` and `chartCoastline` are still unused: coastlines need
 an outline dataset bundled with the app, which is a size and licence decision
 and so an ADR.
+
+---
+
+### [x] M5-09 — Everything that can be touched is big enough to touch
+
+**Status:** done · **Size:** S · **Depends on:** M1-03, M1-07, M5-02
+**From:** issue #11 (LOFT-9)
+
+**Why:** buttons came out about 38 points high and the picker's rows about 36,
+under the 44 of Apple's guidelines and WCAG 2.5.5. The picker's rows were also
+plain text to a screen reader, and the saved city was told apart by a tick,
+which is read as "check mark" or skipped.
+
+**Do:**
+- One `TOUCH_TARGET` token as the least height of every button, field and row.
+- The picker's rows are buttons, and the saved one is named "Springfield, IL,
+  your home location". The tick stays for whoever can see it.
+
+**Do NOT:**
+- No in-fiction words on the picker (§5's exception).
+
+**Acceptance criteria:**
+- [x] on compose, at every step of a release
+- [x] on the loft picker, for the field and for every city in the list
+- [x] on invites, a released bird and the birds in the air
+- [x] the city that was saved says so in words, and is the only one that does
+
+**Touches:** `apps/mobile/src/ui/theme/tokens.ts`, `styles.ts`,
+`apps/mobile/src/ui/screens/LoftPicker.tsx`, `InviteScreen.tsx`,
+`InFlightScreen.tsx`, `apps/mobile/src/ui/copy/strings.ts`
+
+**Resolution note:** measured in Chromium at 390×844: fields, buttons and
+picker rows are 44 pixels high, and the rows of the birds in the air more.

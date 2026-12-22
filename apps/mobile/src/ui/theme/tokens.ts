@@ -46,6 +46,10 @@ export const SPACING = {
 
 export type SpacingToken = keyof typeof SPACING;
 
+/** The least height of anything that can be touched, in points (`M5-09`):
+ * Apple's guideline, and WCAG 2.5.5. */
+export const TOUCH_TARGET = 44;
+
 export const RADII = {
   none: 0,
   sm: 4,

@@ -6,7 +6,7 @@ import { searchCities } from '../../data/city-search';
 import type { City } from '../../data/cities';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
+import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
@@ -89,11 +89,19 @@ export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
       <ScrollView>
         {results.map((city) => {
           const label = cityLabel(city);
+          const isSaved = status.kind === 'saved' && status.cityId === city.id;
           return (
-            <Pressable key={city.id} onPress={() => handleSelect(city)} style={styles.row}>
+            <Pressable
+              key={city.id}
+              accessibilityRole="button"
+              // A tick is read as "check mark", or not at all.
+              accessibilityLabel={isSaved ? t({ key: 'loftPickerSaved', city: label }) : undefined}
+              onPress={() => handleSelect(city)}
+              style={styles.row}
+            >
               <Text style={styles.rowText}>
                 {label}
-                {status.kind === 'saved' && status.cityId === city.id ? ' ✓' : ''}
+                {isSaved ? ' ✓' : ''}
               </Text>
             </Pressable>
           );
@@ -123,6 +131,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.controlBorder,
     borderWidth: 1,
     borderRadius: 8,
+    minHeight: TOUCH_TARGET,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     marginBottom: SPACING.sm,
@@ -134,6 +143,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   row: {
+    minHeight: TOUCH_TARGET,
+    justifyContent: 'center',
     paddingVertical: SPACING.sm,
   },
   rowText: {

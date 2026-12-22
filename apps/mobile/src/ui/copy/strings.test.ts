@@ -27,6 +27,7 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   loftPickerSearchLabel: { key: 'loftPickerSearchLabel' },
   loftPickerNoResults: { key: 'loftPickerNoResults' },
   loftPickerPrivacyNote: { key: 'loftPickerPrivacyNote' },
+  loftPickerSaved: { key: 'loftPickerSaved', city: 'Springfield, IL' },
   composeTitle: { key: 'composeTitle', recipientName: 'Ana' },
   composeNotePlaceholder: { key: 'composeNotePlaceholder' },
   composeReleaseLabel: { key: 'composeReleaseLabel' },
@@ -86,6 +87,7 @@ describe('the copy catalogue', () => {
       t(SAMPLE_COPY.loftPickerSearchLabel),
       t(SAMPLE_COPY.loftPickerNoResults),
       t(SAMPLE_COPY.loftPickerPrivacyNote),
+      t(SAMPLE_COPY.loftPickerSaved),
       t(SAMPLE_COPY.checkConnection),
     ];
 

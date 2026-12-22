@@ -187,4 +187,20 @@ describe('LoftPicker', () => {
       'Check your connection and try again.',
     ]);
   });
+
+  it('[M5-09] the city that was saved says so in words, and is the only one that does', async () => {
+    render(<LoftPicker deps={{ saveLoft: () => Promise.resolve() }} cities={FIXTURE_CITIES} />);
+    fireEvent.change(screen.getByPlaceholderText('Search for a city'), { target: { value: 'Springfield' } });
+    // Named from the text itself until there is something to add to it.
+    expect(screen.getAllByRole('button').map((row) => row.getAttribute('aria-label') ?? row.textContent)).toEqual([
+      'Springfield, MA',
+      'Springfield, IL',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Springfield, IL' }));
+    const saved = await screen.findByRole('button', { name: 'Springfield, IL, your home location' });
+    // Seen as well as heard.
+    expect(saved.textContent).toBe('Springfield, IL ✓');
+    expect(screen.getByRole('button', { name: 'Springfield, MA' })).toBeTruthy();
+  });
 });

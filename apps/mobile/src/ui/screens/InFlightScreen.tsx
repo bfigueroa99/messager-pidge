@@ -7,7 +7,7 @@ import type { InFlightDeps } from '../../data/in-flight-deps';
 import { useInFlight } from '../../data/use-in-flight';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
+import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.body,
   },
   row: {
+    minHeight: TOUCH_TARGET,
     paddingVertical: SPACING.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: COLORS.chartCoastline,

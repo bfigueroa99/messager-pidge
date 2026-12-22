@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, SPACING } from './tokens';
+import { COLORS, SPACING, TOUCH_TARGET } from './tokens';
 import { FONT_FAMILIES, FONT_SIZES } from './typography';
 
 /**
@@ -18,6 +18,8 @@ export const sharedStyles = StyleSheet.create({
   },
   /** A button that is neither the primary one nor the irreversible one. */
   button: {
+    minHeight: TOUCH_TARGET,
+    justifyContent: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
     borderRadius: 8,
