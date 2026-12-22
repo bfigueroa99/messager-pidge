@@ -140,7 +140,9 @@ export function FlightScreen({
         markerPoint={markerPoint}
         maxZoom={maxZoom}
       />
-      <Text style={styles.title}>{APP_NAME}</Text>
+      <Text style={styles.title} testID="flight-title">
+        {APP_NAME}
+      </Text>
       <FlightCard
         flight={flight}
         originName={originName}

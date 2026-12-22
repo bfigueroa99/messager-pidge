@@ -4,6 +4,27 @@ import { join } from 'node:path';
 
 const ROOT = join(__dirname, '..');
 const DIST = join(ROOT, 'apps', 'mobile', 'dist');
+const MEASURE_WEB_SCRIPT = join(__dirname, 'scripts', 'measure-web.mjs');
+
+interface WebView {
+  readonly route: string;
+  readonly width: number;
+  readonly height: number;
+  readonly testIds?: readonly string[];
+}
+
+interface Measured {
+  readonly route: string;
+  readonly title: string;
+  readonly boxes: Record<string, { readonly top: number; readonly bottom: number } | null>;
+}
+
+/** What a real Chromium shows for each exported route. */
+function measure(views: readonly WebView[]): Measured[] {
+  return JSON.parse(
+    execFileSync(process.execPath, [MEASURE_WEB_SCRIPT], { input: JSON.stringify(views), encoding: 'utf8' }),
+  ) as Measured[];
+}
 
 /**
  * The web bundle is not a nice-to-have here: this container has no simulator,
@@ -47,4 +68,32 @@ describe('the app exports for the web', () => {
     // `expo start --web` would break for the next agent who wants to see it.
     expect(existsSync(join(ROOT, 'apps', 'mobile', 'app', '_dev', '[story].tsx'))).toBe(true);
   });
+
+  // Reuses the export above, like the _dev check.
+  it(
+    '[M5-01] the title, the time left and the distance are on the screen, on a phone and on a desktop',
+    () => {
+      const views = [
+        { route: '/flight-demo', width: 390, height: 844, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        { route: '/flight-demo', width: 320, height: 568, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        { route: '/flight-demo', width: 1280, height: 800, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        // A phone on its side, and WCAG 1.4.10's own reflow size.
+        { route: '/flight-demo', width: 844, height: 390, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        { route: '/flight-demo', width: 320, height: 256, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+      ];
+      measure(views).forEach(({ boxes }, i) => {
+        const { width, height } = views[i]!;
+        const size = `${width}x${height}`;
+        const card = boxes['flight-card']!;
+        const title = boxes['flight-title']!;
+        expect(`${size}: card ends at or above ${height}: ${card.bottom <= height}`).toBe(
+          `${size}: card ends at or above ${height}: true`,
+        );
+        expect(`${size}: title starts inside: ${title.top >= 0}`).toBe(`${size}: title starts inside: true`);
+        // The chart gave up the room; it did not slide under the card.
+        expect(boxes['flight-map']!.bottom).toBeLessThanOrEqual(title.top + 0.5);
+      });
+    },
+    120_000,
+  );
 });

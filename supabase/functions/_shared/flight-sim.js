@@ -111,6 +111,10 @@ function durationMs(distanceKm, speedKmh) {
 }
 
 // packages/flight-sim/src/project.ts
+var MIN_CHART_HEIGHT_PX = 48;
+function chartViewport(window, reservedHeight) {
+  return { width: window.width, height: Math.max(window.height - reservedHeight, MIN_CHART_HEIGHT_PX) };
+}
 var MIN_SPAN_DEG = 1e-6;
 function unwrapLongitudes(segments) {
   const unwrapped = [];
@@ -713,6 +717,7 @@ export {
   arcSegments,
   bearingDeg,
   buildInviteLink,
+  chartViewport,
   clamp,
   computeAtlasFit,
   computeFit,

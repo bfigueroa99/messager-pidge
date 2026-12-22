@@ -306,5 +306,8 @@ export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }
 const styles = StyleSheet.create({
   container: {
     overflow: 'hidden',
+    // `[M5-01]` When the window is too short for everything, the chart is
+    // what gives way, never the time left under it.
+    flexShrink: 1,
   },
 });

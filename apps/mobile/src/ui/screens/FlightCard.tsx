@@ -54,7 +54,7 @@ function FlightCardImpl({ flight, originName, destinationName, unit = 'imperial'
   const state = flightStateAt(flight, nowMs);
 
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="flight-card">
       <Text style={styles.route}>
         {originName} → {destinationName}
       </Text>

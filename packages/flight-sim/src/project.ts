@@ -8,6 +8,20 @@ export interface Viewport {
   readonly height: number;
 }
 
+/** The least height a chart is ever given. Below this there is no route left
+ * to read, and at zero `computeFit` would have nothing to fit into. */
+const MIN_CHART_HEIGHT_PX = 48;
+
+/**
+ * What is left of `window` for the chart once `reservedHeight` — everything
+ * that has to stay on screen under it — has been set aside (M5-01). The chart
+ * is the part that gives way: it can be drawn at any size, and the time left
+ * cannot be read if it is off the screen.
+ */
+export function chartViewport(window: Viewport, reservedHeight: number): Viewport {
+  return { width: window.width, height: Math.max(window.height - reservedHeight, MIN_CHART_HEIGHT_PX) };
+}
+
 /** A point in screen space. Origin top-left; y increases downward. */
 export interface ProjectedPoint {
   readonly x: number;

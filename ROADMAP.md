@@ -2534,3 +2534,53 @@ arrived, so a letter read once cannot be found again.
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
 `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+## M5 — What the screens say, and to whom
+
+**Goal:** the screens that exist can be read, reached and understood. The
+owner read the app as a person would and filed what got in the way as issues
+#5 to #11 of the repository; each item below is one of them (#11 is four).
+
+**Milestone gate:** the time left is on the screen at any size, every text is
+legible, a screen reader and a keyboard reach everything, and a person who has
+released a bird can find it again.
+
+---
+
+### [x] M5-01 — The time left is on the screen
+
+**Status:** done · **Size:** S · **Depends on:** M1-16
+**From:** issue #5
+
+**Why:** `/flight-demo` handed `FlightScreen` the whole window as the chart's
+size, so the title and `FlightCard` were laid out below the bottom edge: at
+390×844 the screen showed a route and no time left, and it does not scroll.
+§5's flight card is the screen's whole point.
+
+**Do:**
+- `chartViewport(window, reservedHeight)` in the engine; `useChartViewport`
+  gives a full-window `FlightScreen` the window less the text under it,
+  counting the reader's own font size.
+- The chart gives way in the layout too, so a font taller than expected
+  crops the chart and never the card.
+
+**Do NOT:**
+- Do not change what `FlightScreen`'s `viewport` means: it is still the size
+  the chart is drawn at.
+
+**Acceptance criteria:**
+- [x] the title, the time left and the distance are on the screen, on a phone and on a desktop
+- [x] leaves the card its room: chart and reserved height add up to the window
+- [x] never hands back a chart with no height to fit a route into
+
+**Touches:** `packages/flight-sim/src/project.ts`,
+`apps/mobile/src/ui/screens/use-chart-viewport.ts`,
+`apps/mobile/src/ui/screens/FlightMap.tsx`, `apps/mobile/app/flight-demo.tsx`,
+`apps/mobile/app/_dev/[story].tsx`, `tests/web-export.test.ts`,
+`tests/scripts/measure-web.mjs`
+
+**Resolution note:** jsdom has no layout, so the first criterion is measured in
+a real Chromium over the exported app (`tests/scripts/measure-web.mjs`), at
+390×844, 320×568, 1280×800, 844×390 and 320×256.

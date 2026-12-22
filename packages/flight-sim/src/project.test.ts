@@ -3,6 +3,7 @@ import { LAX, LONDON, NYC, SYDNEY, TOKYO } from './__fixtures__/cities';
 import { planFlight } from './plan';
 import { flightStateAt } from './state';
 import {
+  chartViewport,
   computeFit,
   maxZoomForMinVisibleKm,
   projectPoint,
@@ -335,5 +336,22 @@ describe('unscaledRadius', () => {
 
   it('[M1-18] shrinks the radius in proportion to the zoom factor, so a scaled group renders it back at the base radius', () => {
     expect(unscaledRadius(5, 190)).toBeCloseTo(5 / 190, 10);
+  });
+});
+
+describe('chartViewport', () => {
+  it('[M5-01] leaves the card its room: chart and reserved height add up to the window', () => {
+    expect(chartViewport({ width: 390, height: 844 }, 180)).toEqual({ width: 390, height: 664 });
+    expect(chartViewport({ width: 1280, height: 800 }, 180)).toEqual({ width: 1280, height: 620 });
+  });
+
+  it('[M5-01] never hands back a chart with no height to fit a route into', () => {
+    const tiny = chartViewport({ width: 320, height: 150 }, 180);
+    expect(tiny.width).toBe(320);
+    expect(tiny.height).toBeGreaterThan(0);
+    // A usable fit still comes out of it.
+    const fit = computeFit(arcSegments(LAX, NYC), tiny, 0.1);
+    expect(Number.isFinite(fit.scale)).toBe(true);
+    expect(fit.scale).toBeGreaterThan(0);
   });
 });

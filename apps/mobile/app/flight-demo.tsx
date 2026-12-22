@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { useWindowDimensions } from 'react-native';
 import type { PublicFlight } from '@pidge/flight-sim';
 
 import { FlightScreen } from '../src/ui/screens/FlightScreen';
+import { useChartViewport } from '../src/ui/screens/use-chart-viewport';
 import { createClockDeps } from '../src/data/clock-deps';
 
 // Placeholder demo data, named honestly as a demo — there is no real
@@ -39,7 +39,7 @@ function makeDemoFlight(): PublicFlight {
 }
 
 export default function FlightDemoRoute() {
-  const { width, height } = useWindowDimensions();
+  const viewport = useChartViewport();
   const flight = useMemo(makeDemoFlight, []);
   const clock = useMemo(() => createClockDeps(Date.now()), []);
 
@@ -48,7 +48,7 @@ export default function FlightDemoRoute() {
       flight={flight}
       originName="Los Angeles"
       destinationName="New York"
-      viewport={{ width, height }}
+      viewport={viewport}
       now={clock.now}
     />
   );
