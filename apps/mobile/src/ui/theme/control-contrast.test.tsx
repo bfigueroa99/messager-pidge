@@ -4,14 +4,8 @@ import { createFakeInviteDeps } from '../../data/invite-deps';
 import { ComposeScreen } from '../screens/ComposeScreen';
 import { InviteScreen } from '../screens/InviteScreen';
 import { LoftPicker } from '../screens/LoftPicker';
-import { contrastRatio } from './__fixtures__/contrast';
+import { contrastRatio, toHex } from './__fixtures__/contrast';
 import { COLORS } from './tokens';
-
-/** `rgb(1, 2, 3)` or `rgba(1, 2, 3, 1.00)`, as the DOM reports a colour. */
-function toHex(css: string): string {
-  const channels = css.match(/[\d.]+/g)!.slice(0, 3);
-  return `#${channels.map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`;
-}
 
 function borderRatios(): number[] {
   return [...screen.queryAllByRole('textbox'), ...screen.queryAllByRole('button')]

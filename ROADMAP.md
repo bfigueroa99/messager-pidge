@@ -2703,3 +2703,44 @@ true when the request never went out, so it is what that case says and no
 other. Releasing the same note twice after an unanswered request would still
 make two flights: only an idempotency key on `release_pigeon` can stop that,
 and that is a schema change nobody has asked for yet.
+
+---
+
+### [x] M5-06 — A decision, not a reflex, by eye and by keyboard
+
+**Status:** done · **Size:** S · **Depends on:** M1-07, M5-03
+**From:** issue #10
+
+**Why:** PRODUCT.md's pillar 3 makes releasing a decision, but the confirmation
+drew "Release" and "Keep writing" alike, with the one that cannot be undone
+first. Pressing "Release" dropped the keyboard focus on the page itself, and
+Escape did nothing (WCAG 2.4.3, 3.3.4).
+
+**Do:**
+- "Keep writing" first and filled; "Release" second, outlined in `alarm`.
+- Opening the confirmation moves the focus to its sentence; leaving it, or a
+  release that does not go through, moves it back to the note. Escape, the
+  system back button and VoiceOver's scrub go back to the note.
+
+**Do NOT:**
+- Nothing here touches a bird already released: Escape while it is leaving does
+  nothing (§8, no undo). The screen does not take the focus on arrival.
+
+**Acceptance criteria:**
+- [x] keeping on writing is the button that stands out, and comes first
+- [x] opening the confirmation moves the focus to what it says
+- [x] Escape goes back to the note, with nothing released and the focus in the field
+- [x] "keep writing" puts the focus back in the note
+- [x] Escape does nothing to a bird already on its way out
+- [x] a release that does not go through leaves the focus in the note, not nowhere
+- [x] opening compose does not take the focus by itself
+- [x] the system back button closes the confirmation, and only while it is open
+
+**Touches:** `apps/mobile/src/ui/screens/ComposeScreen.tsx`,
+`apps/mobile/src/ui/use-dismiss.ts`, `apps/mobile/src/ui/move-focus.ts`
+
+**Resolution note:** the issue also reports "Release" twice. There were never
+two at once: the first opens the confirmation and gives way to the second. Both
+keep the name, because both are the same act seen from its two sides. The
+screen reader's cursor on a phone, and VoiceOver's scrub, are wired and not
+tested: this container only renders for the web.

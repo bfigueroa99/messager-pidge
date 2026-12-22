@@ -5,6 +5,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { realComposeDeps } from '../../data/compose-deps';
 import { ReleaseFailure } from '../../data/release-failure';
+import { contrastRatio, toHex } from '../theme/__fixtures__/contrast';
+import { COLORS } from '../theme/tokens';
 import { ComposeScreen, type ComposeDeps, type ComposeReleaseResult } from './ComposeScreen';
 
 function deferred<T>() {
@@ -187,5 +189,88 @@ describe('ComposeScreen, when a release does not go through', () => {
 
   it('[M5-05] until a client is wired in, compose says the bird has not left, because it cannot have', async () => {
     expect(await releaseAgainst(realComposeDeps)).toContain('The bird has not left.');
+  });
+});
+
+describe('ComposeScreen, deciding to release', () => {
+  const NOTE = 'Over Nebraska.';
+  const noteField = () => screen.getByPlaceholderText(NOTE_PLACEHOLDER) as HTMLTextAreaElement;
+  const button = (name: string) => screen.getByRole('button', { name });
+  const escape = () => fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+  function openConfirmation(release: ComposeDeps['release'] = () => new Promise(() => undefined)) {
+    const spy = jest.fn(release);
+    render(<ComposeScreen deps={{ release: spy }} recipientName="Ana" distanceKm={3936} onReleased={() => undefined} />);
+    fireEvent.change(noteField(), { target: { value: NOTE } });
+    fireEvent.click(button('Release'));
+    return spy;
+  }
+
+  it('[M5-06] keeping on writing is the button that stands out, and comes first', () => {
+    openConfirmation();
+    const keep = button('Keep writing');
+    const release = button('Release');
+    expect(keep.compareDocumentPosition(release) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const labelColor = (control: HTMLElement) => toHex(getComputedStyle(control.firstElementChild!).color);
+    const fill = toHex(getComputedStyle(keep).backgroundColor);
+    expect(contrastRatio(fill, COLORS.paper)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(labelColor(keep), fill)).toBeGreaterThanOrEqual(4.5);
+    // Release has no fill of its own, and is set in the irreversible colour.
+    expect(getComputedStyle(release).backgroundColor).toMatch(/^(transparent|rgba\(0, 0, 0, 0(\.0+)?\))$/);
+    expect(labelColor(release)).toBe(COLORS.alarm);
+    expect(toHex(getComputedStyle(release).borderTopColor)).toBe(COLORS.alarm);
+  });
+
+  it('[M5-06] opening the confirmation moves the focus to what it says', () => {
+    openConfirmation();
+    expect(document.activeElement!.textContent).toMatch(/This bird cannot be called back once released\.$/);
+    // Next in order after it is the way out, not the release.
+    expect(
+      document.activeElement!.compareDocumentPosition(button('Keep writing')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('[M5-06] Escape goes back to the note, with nothing released and the focus in the field', () => {
+    const release = openConfirmation();
+    escape();
+    expect(screen.queryByRole('button', { name: 'Keep writing' })).toBeNull();
+    expect(release).not.toHaveBeenCalled();
+    expect(noteField().value).toBe(NOTE);
+    expect(document.activeElement).toBe(noteField());
+  });
+
+  it('[M5-06] "keep writing" puts the focus back in the note', () => {
+    openConfirmation();
+    fireEvent.click(button('Keep writing'));
+    expect(document.activeElement).toBe(noteField());
+  });
+
+  it('[M5-06] Escape does nothing to a bird already on its way out', () => {
+    const release = openConfirmation();
+    fireEvent.click(button('Release'));
+    expect(document.activeElement!.textContent).toBe('Releasing.');
+    escape();
+    expect(screen.getByText('Releasing.')).toBeTruthy();
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it('[M5-06] a release that does not go through leaves the focus in the note, not nowhere', async () => {
+    openConfirmation(() => Promise.reject(new Error('down')));
+    fireEvent.click(button('Release'));
+    await screen.findByRole('alert');
+    expect(document.activeElement).toBe(noteField());
+  });
+
+  it('[M5-06] opening compose does not take the focus by itself', () => {
+    render(
+      <ComposeScreen
+        deps={{ release: () => new Promise(() => undefined) }}
+        recipientName="Ana"
+        distanceKm={3936}
+        onReleased={() => undefined}
+      />,
+    );
+    expect(document.activeElement).toBe(document.body);
   });
 });

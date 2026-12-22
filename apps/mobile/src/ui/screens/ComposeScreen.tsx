@@ -1,13 +1,15 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DEFAULT_CONDITIONS, durationMs, effectiveSpeedKmh, formatEta } from '@pidge/flight-sim';
 
 import { ReleaseFailure, type ReleaseFailureReason } from '../../data/release-failure';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
+import { moveFocus } from '../move-focus';
 import { COLORS, DURATIONS_MS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
+import { useDismiss } from '../use-dismiss';
 
 /**
  * PRODUCT.md §6: "Message length | 280 chars". Mirrored in
@@ -86,6 +88,11 @@ function previewDueIn(distanceKm: number): string {
  * "keep writing" affordance only ever returns to the still-unsent note; it
  * never touches a bird already released, because nothing in this component
  * can — `deps.release` is the one and only call it ever makes.
+ *
+ * `[M5-06]` Because release has no way back, the confirmation is built so that
+ * a reflex lands on the safe side: "keep writing" comes first and is the one
+ * filled button, the focus goes to the sentence and not to a button, and
+ * Escape or the system's back button returns to the note.
  */
 export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: ComposeScreenProps) {
   const [note, setNote] = useState('');
@@ -96,6 +103,19 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
   // real double-tap, not just two taps separated by a render) still only
   // ever let the first one through.
   const releasingRef = useRef(false);
+
+  const noteRef = useRef<TextInput>(null);
+  const statementRef = useRef<View>(null);
+
+  // Each phase takes away the button that was just pressed, and the focus
+  // with it. Put it where the reader now is — but not on arrival: nothing has
+  // been taken away yet, and a screen that grabs the focus is its own problem.
+  const lastPhaseRef = useRef(phase);
+  useEffect(() => {
+    if (lastPhaseRef.current === phase) return;
+    lastPhaseRef.current = phase;
+    moveFocus(phase === 'composing' ? noteRef.current : statementRef.current);
+  }, [phase]);
 
   const remaining = MAX_NOTE_LENGTH - note.length;
   // `distanceKm` never changes for the life of this screen — no need to
@@ -115,6 +135,8 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
   const dismissConfirm = (): void => {
     setPhase('composing');
   };
+
+  useDismiss(phase === 'confirming', dismissConfirm);
 
   const startRelease = (): void => {
     if (releasingRef.current) return;
@@ -149,6 +171,7 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
         </View>
       ) : null}
       <TextInput
+        ref={noteRef}
         style={styles.input}
         value={note}
         onChangeText={handleChangeNote}
@@ -169,18 +192,37 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
           <Text style={styles.buttonLabel}>{t({ key: 'composeReleaseLabel' })}</Text>
         </Pressable>
       ) : null}
-      {phase === 'confirming' ? (
-        <View style={styles.confirm}>
-          <Text style={styles.confirmCopy}>{t({ key: 'composeConfirm', dueIn })}</Text>
-          <Pressable accessibilityRole="button" onPress={startRelease} style={styles.button}>
-            <Text style={styles.buttonLabel}>{t({ key: 'composeReleaseLabel' })}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={dismissConfirm} style={styles.button}>
-            <Text style={styles.buttonLabel}>{t({ key: 'composeKeepWritingLabel' })}</Text>
-          </Pressable>
+      {phase !== 'composing' ? (
+        <View style={styles.confirm} onAccessibilityEscape={phase === 'confirming' ? dismissConfirm : undefined}>
+          <View ref={statementRef} tabIndex={-1} accessible style={styles.statement}>
+            <Text style={styles.confirmCopy}>
+              {phase === 'confirming' ? t({ key: 'composeConfirm', dueIn }) : t({ key: 'composeReleasing' })}
+            </Text>
+          </View>
+          {phase === 'confirming' ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={dismissConfirm}
+                style={[styles.button, styles.buttonPrimary]}
+              >
+                <Text style={[styles.buttonLabel, styles.buttonLabelPrimary]}>
+                  {t({ key: 'composeKeepWritingLabel' })}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={startRelease}
+                style={[styles.button, styles.buttonIrreversible]}
+              >
+                <Text style={[styles.buttonLabel, styles.buttonLabelIrreversible]}>
+                  {t({ key: 'composeReleaseLabel' })}
+                </Text>
+              </Pressable>
+            </>
+          ) : null}
         </View>
       ) : null}
-      {phase === 'releasing' ? <Text style={styles.confirmCopy}>{t({ key: 'composeReleasing' })}</Text> : null}
     </View>
   );
 }
@@ -218,6 +260,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: SPACING.sm,
   },
+  buttonPrimary: {
+    backgroundColor: COLORS.ink,
+    borderColor: COLORS.ink,
+  },
+  buttonIrreversible: {
+    borderColor: COLORS.alarm,
+  },
   buttonDisabled: {
     opacity: 0.5,
   },
@@ -226,13 +275,23 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.body,
   },
+  buttonLabelPrimary: {
+    color: COLORS.paper,
+  },
+  buttonLabelIrreversible: {
+    color: COLORS.alarm,
+  },
   confirm: {
     marginTop: SPACING.md,
+  },
+  // On the box that takes the focus, not on the text inside it, so the ring a
+  // browser draws around it does not run into the button below.
+  statement: {
+    marginBottom: SPACING.md,
   },
   confirmCopy: {
     color: COLORS.alarm,
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.body,
-    marginBottom: SPACING.md,
   },
 });

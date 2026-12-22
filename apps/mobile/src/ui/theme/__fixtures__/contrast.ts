@@ -15,3 +15,9 @@ export function contrastRatio(a: string, b: string): number {
   const [lighter, darker] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
   return (lighter! + 0.05) / (darker! + 0.05);
 }
+
+/** `rgb(1, 2, 3)` or `rgba(1, 2, 3, 1.00)`, as the DOM reports a colour. */
+export function toHex(css: string): string {
+  const channels = css.match(/[\d.]+/g)!.slice(0, 3);
+  return `#${channels.map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`;
+}
