@@ -41,8 +41,8 @@ function readBoxes(ids) {
   for (const id of ids) {
     const element = globalThis.document.querySelector(`[data-testid="${id}"]`);
     if (!isLive(element)) return null;
-    const { top, bottom } = element.getBoundingClientRect();
-    boxes[id] = { top, bottom };
+    const { top, bottom, left, right } = element.getBoundingClientRect();
+    boxes[id] = { top, bottom, left, right };
   }
   return boxes;
 }

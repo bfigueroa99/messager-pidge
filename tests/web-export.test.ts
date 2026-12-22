@@ -16,7 +16,10 @@ interface WebView {
 interface Measured {
   readonly route: string;
   readonly title: string;
-  readonly boxes: Record<string, { readonly top: number; readonly bottom: number }>;
+  readonly boxes: Record<
+    string,
+    { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number }
+  >;
 }
 
 /** What a real Chromium shows for each exported route. */
@@ -93,6 +96,39 @@ describe('the app exports for the web', () => {
         // The chart gave up the room; it did not slide under the card.
         expect(boxes['flight-map']!.bottom).toBeLessThanOrEqual(title.top + 0.5);
       });
+    },
+    120_000,
+  );
+
+  // Reuses the export above. A route from north to south is the one that fills
+  // the chart's height, so it is the one that shows a chart drawn for a taller
+  // box than it was given: its lower end slides out of sight.
+  it(
+    '[M5-01] both ends of a north-south route are on the chart, by name, on a phone and on a desktop',
+    () => {
+      const testIds = ['flight-map', 'flight-map-origin', 'flight-map-destination'];
+      const views = [
+        { route: '/flight-demo?route=south', width: 390, height: 844, testIds },
+        { route: '/flight-demo?route=south', width: 320, height: 568, testIds },
+        { route: '/flight-demo?route=south', width: 1280, height: 800, testIds },
+        // A phone on its side, and a small one.
+        { route: '/flight-demo?route=south', width: 844, height: 390, testIds },
+        { route: '/flight-demo?route=south', width: 568, height: 320, testIds },
+      ];
+      const outside = measure(views).flatMap(({ boxes }, i) => {
+        const chart = boxes['flight-map']!;
+        const origin = boxes['flight-map-origin']!;
+        const destination = boxes['flight-map-destination']!;
+        // It does run from north to south, or this proves nothing.
+        expect(destination.top - origin.bottom).toBeGreaterThan((chart.bottom - chart.top) / 4);
+        return Object.entries({ origin, destination })
+          .filter(
+            ([, end]) =>
+              end.top < chart.top || end.bottom > chart.bottom || end.left < chart.left || end.right > chart.right,
+          )
+          .map(([end]) => `${views[i]!.width}x${views[i]!.height}: ${end}`);
+      });
+      expect(outside).toEqual([]);
     },
     120_000,
   );

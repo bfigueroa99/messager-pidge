@@ -2739,6 +2739,8 @@ size, so the title and `FlightCard` were laid out below the bottom edge: at
 - [x] the title, the time left and the distance are on the screen, on a phone and on a desktop
 - [x] leaves the card its room: chart and reserved height add up to the window
 - [x] never hands back a chart with no height to fit a route into
+- [x] a reader with larger text is left the room that text takes
+- [x] both ends of a north-south route are on the chart, by name, on a phone and on a desktop
 
 **Touches:** `packages/flight-sim/src/project.ts`,
 `apps/mobile/src/ui/screens/use-chart-viewport.ts`,
@@ -2748,7 +2750,9 @@ size, so the title and `FlightCard` were laid out below the bottom edge: at
 
 **Resolution note:** jsdom has no layout, so the first criterion is measured in
 a real Chromium over the exported app (`tests/scripts/measure-web.mjs`), at
-390×844, 320×568, 1280×800, 844×390 and 320×256.
+390×844, 320×568, 1280×800, 844×390 and 320×256. The last one opens
+`/flight-demo?route=south`: a route across the screen fits a chart drawn far
+too tall, and so did not show that `useChartViewport` could reserve nothing.
 
 ---
 
