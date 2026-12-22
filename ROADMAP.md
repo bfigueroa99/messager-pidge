@@ -2435,3 +2435,102 @@ other can open it.
 
 **Touches:** `packages/flight-sim/src/` (new file), `apps/mobile/src/ui/screens/`,
 `apps/mobile/src/data/`, `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+## M4 — Someone to write to
+
+**Goal:** after an invite (M3), a person can see who they can write to, write
+to that person rather than a placeholder, and find the letters that have
+arrived for them. Everything is verifiable here — views and RLS against
+PGlite, the pure engine, screens behind injected deps; nothing waits on
+`Q-002`.
+
+**Demo:** Dana and Eli met by invite. Dana's correspondents read "Eli —
+Lisbon, Portugal". She writes to Eli; the compose screen names Eli and
+previews the real distance between their two lofts. When the bird lands,
+Eli's letters read "A pigeon has arrived from Dana." and open to the note.
+
+---
+
+### [ ] M4-01 — Correspondents: who you can write to, from the database
+
+**Status:** proposed · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
+**From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
+
+**Why:** an invite makes a conversation, but nothing lists them: the compose
+screen still writes to a placeholder. §8 makes the list exactly the people
+you met by invite — no directory.
+
+**Do:**
+- A `security invoker` view (or function) of the caller's conversations with
+  the other person's display name and city label, never their coordinates
+  beyond the snapped loft; someone the caller blocked is left out (§9.5).
+
+**Do NOT:**
+- No presence, last-seen, typing or read state (§8: no chat furniture). No
+  one the caller has not met by invite.
+
+**Acceptance criteria:**
+- [ ] a person sees each correspondent once, by name and city
+- [ ] a stranger never appears, and neither does someone the caller blocked
+- [ ] the list carries no time a correspondent was last seen or active
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M4-02 — Write to a real correspondent
+
+**Status:** proposed · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
+**From:** docs/PRODUCT.md §1 (the real distance between you and the person you are writing to)
+
+**Why:** compose names "Ana" and previews 3,936 km whatever the route
+(`app/compose.tsx`). §1: the bird crosses "the real distance between you and
+the person you are writing to".
+
+**Do:**
+- A correspondents screen behind injected deps; choosing one opens compose
+  with their name and the engine's distance between the two snapped lofts.
+- A correspondent with no loft set reads plainly, and cannot be written to
+  until they set one.
+
+**Do NOT:**
+- Nothing computed in a component; no search or sorting beyond the
+  database's order.
+
+**Acceptance criteria:**
+- [ ] the correspondents screen lists each by name and city
+- [ ] choosing one opens compose with their name and the real distance
+- [ ] a correspondent without a loft cannot be written to, and the screen says why
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+`apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+### [ ] M4-03 — Letters that have arrived for you
+
+**Status:** proposed · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
+**From:** docs/PRODUCT.md §5 (Arrival: "A pigeon has arrived from Ana.")
+
+**Why:** the arrival scene (M1-21) exists, but nothing lists what has
+arrived, so a letter read once cannot be found again.
+
+**Do:**
+- A list behind injected deps of the flights delivered to the caller, newest
+  first, each as §5's arrival line, opening the arrival scene. Built only on
+  what RLS already lets the recipient read once `arrives_at` has passed
+  (INV-5): a bird still in the air, or lost, is not a letter.
+
+**Do NOT:**
+- No unread counts, badges or read receipts (§8). Nothing about a lost bird
+  (§6, `Q-007`).
+
+**Acceptance criteria:**
+- [ ] each arrived letter reads "A pigeon has arrived from …", newest first
+- [ ] a bird still in the air or lost is not listed
+- [ ] the list shows no count, badge or read state
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+`apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
