@@ -2179,9 +2179,9 @@ sender is not told." No table, policy or function implements a block today.
 
 ---
 
-### [ ] M2-08 — Exactly three notifications
+### [x] M2-08 — Exactly three notifications
 
-**Status:** proposed · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
 
 **Why:** Pillar 5: "Three notifications exist: your pigeon arrived, your
@@ -2198,8 +2198,36 @@ two; the third does not exist, and nothing stops a fourth kind being added.
   sender only). No reminders, digests or re-engagement pushes.
 
 **Acceptance criteria:**
-- [ ] the recipient is told a pigeon is arriving, once, whatever its fate
-- [ ] a lost bird notifies only its sender
-- [ ] a fourth notification kind is refused by the database
+- [ ] ~~the recipient is told a pigeon is arriving, once, whatever its fate~~ — moved to M2-09: it contradicts §6 and the `[M0-05]` tests (Q-007)
+- [x] a lost bird notifies only its sender
+- [x] a fourth notification kind is refused by the database
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M2-09 — A pigeon is arriving for you
+
+**Status:** blocked · **Size:** S · **Depends on:** M2-08 · **Proposed:** 2026-12-22T12:00:00Z
+**From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
+**Blocked by:** Q-007
+
+**Why:** Pillar 5's third notification. Split from M2-08 (iteration 54): sent
+at release it tells a recipient that a bird which will die existed, which §6
+forbids and the `[M0-05]` tests pin; sent only for survivors it leaks the
+fate (INV-5). A person decides which promise gives way.
+
+**Do:** whatever Q-007's answer says. If (a): an after-insert trigger on
+`flights` queuing one identical `arriving` push per flight, with
+`data.flight_id` so 0013's block trigger applies, and a unique partial index
+for "once".
+
+**Do NOT:** queue it later than release or only for some flights (INV-5).
+Do not edit the `[M0-05]` tests without the answer saying so.
+
+**Acceptance criteria:**
+- [ ] the recipient is told a pigeon is arriving, once, whatever its fate
+- [ ] a bird from someone the recipient has blocked does not announce itself
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
