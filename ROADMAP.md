@@ -2103,9 +2103,9 @@ miles, and where it fell. The note is never shown, not even to the sender."
 
 ---
 
-### [ ] M2-05 — The Atlas: every route on one chart
+### [x] M2-05 — The Atlas: every route on one chart
 
-**Status:** proposed · **Size:** M · **Depends on:** M1-12 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M1-12 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Atlas)
 
 **Why:** §7: "every route your birds have ever flown, on one chart,
@@ -2120,9 +2120,9 @@ many.
 - Do not compress or straighten long routes (§4 pillar 4).
 
 **Acceptance criteria:**
-- [ ] every point of every route lands inside the viewport
-- [ ] a set that crosses the antimeridian is framed across it, not around the world
-- [ ] adding a route never moves an existing route off the chart
+- [x] every point of every route lands inside the viewport
+- [x] a set that crosses the antimeridian is framed across it, not around the world
+- [x] adding a route never moves an existing route off the chart
 
 **Touches:** `packages/flight-sim/src/project.ts`, `packages/flight-sim/src/project.test.ts`
 

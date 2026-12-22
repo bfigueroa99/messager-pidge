@@ -10,3 +10,4 @@ export * from './plan';
 export * from './state';
 export * from './format';
 export * from './place';
+export * from './atlas';

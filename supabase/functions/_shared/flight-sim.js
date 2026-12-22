@@ -133,7 +133,9 @@ function computeFit(segments, viewport, paddingRatio) {
   if (segments.length === 0) {
     throw new Error("computeFit: segments must be non-empty \u2014 nothing to fit a scale/origin to");
   }
-  const unwrappedLons = unwrapLongitudes(segments);
+  return fitUnwrapped(segments, unwrapLongitudes(segments), viewport, paddingRatio);
+}
+function fitUnwrapped(segments, unwrappedLons, viewport, paddingRatio) {
   const allLats = segments.flatMap((segment) => segment.map((point) => point.lat));
   const allLons = unwrappedLons.flat();
   const minLat = Math.min(...allLats);
@@ -516,6 +518,54 @@ function nearestPlace(places, at) {
   }
   return best;
 }
+
+// packages/flight-sim/src/atlas.ts
+function wrap180(lon) {
+  return ((lon + 180) % 360 + 360) % 360 - 180;
+}
+function placeRoutes(routes) {
+  const pieces = routes.map((route) => {
+    const segments = arcSegments(route.origin, route.destination);
+    const lons = unwrapLongitudes(segments);
+    const flat = lons.flat();
+    return { segments, lons, start: Math.min(...flat), end: Math.max(...flat) };
+  });
+  let bestShifts = [];
+  let bestSpan = Number.POSITIVE_INFINITY;
+  for (const candidate of pieces) {
+    const edge = wrap180(candidate.start);
+    const shifts = pieces.map((piece) => edge + wrap180(piece.start - edge + 180) + 180 - piece.start);
+    const span = Math.max(...pieces.map((piece, i) => piece.end + shifts[i])) - edge;
+    if (span < bestSpan - 1e-9) {
+      bestSpan = span;
+      bestShifts = shifts;
+    }
+  }
+  return pieces.map((piece, i) => ({
+    segments: piece.segments,
+    lons: piece.lons.map((segment) => segment.map((lon) => lon + bestShifts[i]))
+  }));
+}
+function computeAtlasFit(routes, viewport, paddingRatio) {
+  if (routes.length === 0) {
+    throw new Error("computeAtlasFit: routes must be non-empty \u2014 nothing to fit a scale/origin to");
+  }
+  return fitPlaced(placeRoutes(routes), viewport, paddingRatio);
+}
+function fitPlaced(placed, viewport, paddingRatio) {
+  return fitUnwrapped(
+    placed.flatMap((p) => p.segments),
+    placed.flatMap((p) => p.lons),
+    viewport,
+    paddingRatio
+  );
+}
+function projectAtlas(routes, viewport, paddingRatio) {
+  if (routes.length === 0) return [];
+  const placed = placeRoutes(routes);
+  const fit = fitPlaced(placed, viewport, paddingRatio);
+  return placed.map((p) => projectSegmentsWithFit(p.segments, { ...fit, unwrappedLons: p.lons }));
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -532,12 +582,14 @@ export {
   arcSegments,
   bearingDeg,
   clamp,
+  computeAtlasFit,
   computeFit,
   deathPointAt,
   deathProbability,
   densify,
   durationMs,
   effectiveSpeedKmh,
+  fitUnwrapped,
   flightStateAt,
   formatDistance,
   formatEta,
@@ -552,6 +604,7 @@ export {
   pickCause,
   planFlight,
   planHomeLeg,
+  projectAtlas,
   projectPoint,
   projectPointWithFit,
   projectSegments,
@@ -564,5 +617,6 @@ export {
   splitAtAntimeridian,
   splitAtProgress,
   streamFor,
-  unscaledRadius
+  unscaledRadius,
+  unwrapLongitudes
 };

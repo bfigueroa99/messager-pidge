@@ -25,7 +25,7 @@ const MIN_SPAN_DEG = 1e-6;
  * segment's last point and the next segment's first point, which is exactly
  * where this looks for one.
  */
-function unwrapLongitudes(segments: readonly (readonly LatLng[])[]): number[][] {
+export function unwrapLongitudes(segments: readonly (readonly LatLng[])[]): number[][] {
   const unwrapped: number[][] = [];
   let offsetDeg = 0;
   let prevLon: number | undefined;
@@ -72,8 +72,22 @@ export function computeFit(
   if (segments.length === 0) {
     throw new Error('computeFit: segments must be non-empty — nothing to fit a scale/origin to');
   }
+  return fitUnwrapped(segments, unwrapLongitudes(segments), viewport, paddingRatio);
+}
 
-  const unwrappedLons = unwrapLongitudes(segments);
+/**
+ * `computeFit`'s arithmetic over longitudes a caller has already unwrapped —
+ * one per point, aligned with `segments`. `computeFit` unwraps one route's
+ * seam crossings; the Atlas (M2-05) also chooses where each whole route sits
+ * relative to the others, then hands the result here, so both charts share
+ * one scale/origin formula.
+ */
+export function fitUnwrapped(
+  segments: readonly (readonly LatLng[])[],
+  unwrappedLons: readonly (readonly number[])[],
+  viewport: Viewport,
+  paddingRatio: number,
+): Fit {
   const allLats = segments.flatMap((segment) => segment.map((point) => point.lat));
   const allLons = unwrappedLons.flat();
 
