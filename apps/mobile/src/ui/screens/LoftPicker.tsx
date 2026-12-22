@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { CITIES } from '../../data/cities';
 import { searchCities } from '../../data/city-search';
 import type { City } from '../../data/cities';
+import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
@@ -76,7 +77,12 @@ export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
         autoCorrect={false}
         autoCapitalize="none"
       />
-      {status.kind === 'error' ? <Text style={sharedStyles.error}>{t({ key: 'offline' })}</Text> : null}
+      {status.kind === 'error' ? (
+        <View {...ALERT}>
+          <Text style={sharedStyles.error}>{t({ key: 'offline' })}</Text>
+          <Text style={sharedStyles.error}>{t({ key: 'checkConnection' })}</Text>
+        </View>
+      ) : null}
       {query.trim().length > 0 && results.length === 0 ? (
         <Text style={styles.noResults}>{t({ key: 'loftPickerNoResults' })}</Text>
       ) : null}

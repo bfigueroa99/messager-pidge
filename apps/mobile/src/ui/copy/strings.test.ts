@@ -27,6 +27,10 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   composeKeepWritingLabel: { key: 'composeKeepWritingLabel' },
   composeConfirm: { key: 'composeConfirm', dueIn: '22h away' },
   composeReleasing: { key: 'composeReleasing' },
+  composeNotReached: { key: 'composeNotReached' },
+  composeRefused: { key: 'composeRefused' },
+  composeUnanswered: { key: 'composeUnanswered' },
+  checkConnection: { key: 'checkConnection' },
   columbariumTitle: { key: 'columbariumTitle' },
   columbariumEntry: { key: 'columbariumEntry', birdName: 'Wren', years: '2024–2026', distance: '9,114 mi', place: 'Altoona, Pennsylvania' },
   columbariumEmpty: { key: 'columbariumEmpty' },
@@ -76,6 +80,7 @@ describe('the copy catalogue', () => {
       t(SAMPLE_COPY.loftPickerSearchLabel),
       t(SAMPLE_COPY.loftPickerNoResults),
       t(SAMPLE_COPY.loftPickerPrivacyNote),
+      t(SAMPLE_COPY.checkConnection),
     ];
 
     for (const sample of samples) {

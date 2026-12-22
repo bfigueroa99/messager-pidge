@@ -33,6 +33,9 @@ export type Copy =
    * `distance` are `formatEtaSpoken`'s and `formatDistanceSpoken`'s. */
   | { key: 'flightMapLabel'; originName: string; destinationName: string; timeLeft: string }
   | { key: 'flightCardLabel'; originName: string; destinationName: string; timeLeft: string; distance: string }
+  /** Follows `offline` on the loft picker and the invite screen (M5-05): what
+   * to do about it, in the plain English §5 asks of both. */
+  | { key: 'checkConnection' }
   /** Loft picker screen (M1-03). Location is account/privacy-adjacent — the
    * consent-boundary exception in §5 applies, so this and the two variants
    * below are plain, literal English, not in-fiction copy. */
@@ -52,6 +55,13 @@ export type Copy =
   | { key: 'composeConfirm'; dueIn: string }
   /** Shown for the ~1.2s release ceremony (`DURATIONS_MS.release`). */
   | { key: 'composeReleasing' }
+  /** What became of the note and the bird when a release does not go through
+   * (M5-05), and what to do. `composeNotReached` and `composeUnanswered`
+   * follow the `offline` line; `composeRefused` stands alone, because the
+   * loft was reached and its answer was no. */
+  | { key: 'composeNotReached' }
+  | { key: 'composeRefused' }
+  | { key: 'composeUnanswered' }
   /** The Columbarium (M2-04, PRODUCT.md §7): every bird you have lost, in
    * the §5 voice. One line per bird; the note is never named. `place` is
    * `null` when there is no fatal flight on record to place it. */
@@ -95,6 +105,8 @@ export function t(copy: Copy): string {
       return `A pigeon from ${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}.`;
     case 'flightCardLabel':
       return `${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}. ${copy.distance}.`;
+    case 'checkConnection':
+      return 'Check your connection and try again.';
     case 'loftPickerTitle':
       return 'Set your home location';
     case 'loftPickerSearchLabel':
@@ -115,6 +127,12 @@ export function t(copy: Copy): string {
       return `${copy.dueIn}. This bird cannot be called back once released.`;
     case 'composeReleasing':
       return 'Releasing.';
+    case 'composeNotReached':
+      return 'Your note is safe. The bird has not left. Try again.';
+    case 'composeRefused':
+      return 'The loft did not release the bird. Your note is safe. Try again later.';
+    case 'composeUnanswered':
+      return 'Your note is safe. The bird may already have left.';
     case 'columbariumTitle':
       return 'The Columbarium';
     case 'columbariumEntry':

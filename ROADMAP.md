@@ -1958,6 +1958,9 @@ this same gap.
   precisely once written; it may itself be too large for one item.
 - Replace `apps/mobile/src/data/loft-picker-deps.ts`'s placeholder with a real
   `saveLoft` that upserts `profiles.home_lat`/`home_lon`.
+- Replace `compose-deps.ts`'s placeholder too, and tell its failures apart with
+  `ReleaseFailure` (M5-05): `notReached` only when the request never went out,
+  `refused` for a 4xx, and nothing for a request that went unanswered.
 
 **Do NOT:**
 - Do not stub a fake Supabase client that "succeeds" without a real project —
@@ -2657,3 +2660,46 @@ no live regions: VoiceOver reads the current time left when the card is
 focused, but does not announce a change by itself. Saying it there would take
 `AccessibilityInfo.announceForAccessibility` once a minute, which interrupts
 whatever is being read; left out on purpose.
+
+---
+
+### [x] M5-05 — When something does not work, say what became of it
+
+**Status:** done · **Size:** S · **Depends on:** M1-07, M3-06, M1-03
+**From:** issue #9
+
+**Why:** a release that did not go through read "The loft cannot be reached."
+and nothing else: not whether the note was kept, whether the bird had left, or
+what to do; the same words whatever the reason; and never announced (WCAG
+3.3.1, 4.1.3).
+
+**Do:**
+- §5's offline line stays word for word; a second line says what became of the
+  note and the bird. `ReleaseFailure` tells a loft never reached from one that
+  refused; anything else is a request nobody answered.
+- The loft picker and the invite screen add what to do, in their plain English.
+- Every notice of this kind is an alert.
+
+**Do NOT:**
+- Never say "the bird has not left" when nobody knows: a second release would
+  put a second bird in the air. No "failed", "error" or "retry" (§5).
+
+**Acceptance criteria:**
+- [x] a loft never reached says the note is safe, the bird is home and what to do
+- [x] a release the loft refused does not blame the connection
+- [x] an answer that never came does not claim the bird is still home
+- [x] until a client is wired in, compose says the bird has not left, because it cannot have
+- [x] a city that could not be saved is announced, with what to do about it
+- [x] every notice is announced, and an unreachable loft says what to do about it
+- [x] a loft that cannot be reached is announced
+- [x] an unreachable loft is announced
+
+**Touches:** `apps/mobile/src/data/release-failure.ts`,
+`apps/mobile/src/data/compose-deps.ts`, `apps/mobile/src/ui/alert.ts`,
+`apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/strings.ts`
+
+**Resolution note:** the issue's own wording ("the bird has not left") is only
+true when the request never went out, so it is what that case says and no
+other. Releasing the same note twice after an unanswered request would still
+make two flights: only an idempotency key on `release_pigeon` can stop that,
+and that is a schema change nobody has asked for yet.

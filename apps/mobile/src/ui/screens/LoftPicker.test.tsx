@@ -176,4 +176,15 @@ describe('LoftPicker', () => {
       global.fetch = originalFetch;
     }
   });
+
+  it('[M5-05] a city that could not be saved is announced, with what to do about it', async () => {
+    render(<LoftPicker deps={{ saveLoft: () => Promise.reject(new Error('down')) }} cities={FIXTURE_CITIES} />);
+    fireEvent.change(screen.getByPlaceholderText('Search for a city'), { target: { value: 'Springfield' } });
+    fireEvent.click(screen.getByText('Springfield, IL'));
+    const alert = await screen.findByRole('alert');
+    expect(Array.from(alert.children).map((line) => line.textContent)).toEqual([
+      'The loft cannot be reached.',
+      'Check your connection and try again.',
+    ]);
+  });
 });

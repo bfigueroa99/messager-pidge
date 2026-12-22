@@ -72,4 +72,9 @@ describe('LoftScreen', () => {
     render(<LoftScreen deps={createFakeLoftDeps(rows)} now={now} offsetMinutesAt={() => 9 * 60} />);
     await waitFor(() => expect(screen.getByText('The loft is empty. Wren is due home at 1:00 AM tomorrow.')).toBeTruthy());
   });
+
+  it('[M5-05] a loft that cannot be reached is announced', async () => {
+    render(<LoftScreen deps={createFakeLoftDeps(new Error('down'))} now={now} offsetMinutesAt={utc} />);
+    expect((await screen.findByRole('alert')).textContent).toBe('The loft cannot be reached.');
+  });
 });

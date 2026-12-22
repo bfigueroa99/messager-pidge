@@ -3,6 +3,8 @@ import { join } from 'path';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+import { realComposeDeps } from '../../data/compose-deps';
+import { ReleaseFailure } from '../../data/release-failure';
 import { ComposeScreen, type ComposeDeps, type ComposeReleaseResult } from './ComposeScreen';
 
 function deferred<T>() {
@@ -145,5 +147,45 @@ describe('ComposeScreen', () => {
         expect(forbidden.test(name)).toBe(false);
       }
     }
+  });
+});
+
+describe('ComposeScreen, when a release does not go through', () => {
+  /** Writes a note, releases it, and hands back what is announced. */
+  async function releaseAgainst(deps: ComposeDeps): Promise<string> {
+    render(<ComposeScreen deps={deps} recipientName="Ana" distanceKm={3936} onReleased={() => undefined} />);
+    fireEvent.change(screen.getByPlaceholderText(NOTE_PLACEHOLDER), { target: { value: 'Over Nebraska.' } });
+    fireEvent.click(screen.getByText('Release'));
+    fireEvent.click(screen.getByText('Release'));
+    const alert = await screen.findByRole('alert');
+    // Whatever happened, the note is still there.
+    expect((screen.getByPlaceholderText(NOTE_PLACEHOLDER) as HTMLTextAreaElement).value).toBe('Over Nebraska.');
+    return Array.from(alert.children).map((line) => line.textContent).join(' ');
+  }
+
+  const rejecting = (error: unknown): ComposeDeps => ({ release: () => Promise.reject(error) });
+
+  it('[M5-05] a loft never reached says the note is safe, the bird is home and what to do', async () => {
+    expect(await releaseAgainst(rejecting(new ReleaseFailure('notReached', 'no route')))).toBe(
+      'The loft cannot be reached. Your note is safe. The bird has not left. Try again.',
+    );
+  });
+
+  it('[M5-05] a release the loft refused does not blame the connection', async () => {
+    expect(await releaseAgainst(rejecting(new ReleaseFailure('refused', '422')))).toBe(
+      'The loft did not release the bird. Your note is safe. Try again later.',
+    );
+  });
+
+  it('[M5-05] an answer that never came does not claim the bird is still home', async () => {
+    // The request went out and nothing came back: the flight may exist, and
+    // releasing again could put a second bird in the air with the same note.
+    const announced = await releaseAgainst(rejecting(new Error('socket closed')));
+    expect(announced).toBe('The loft cannot be reached. Your note is safe. The bird may already have left.');
+    expect(announced).not.toMatch(/has not left|try again/i);
+  });
+
+  it('[M5-05] until a client is wired in, compose says the bird has not left, because it cannot have', async () => {
+    expect(await releaseAgainst(realComposeDeps)).toContain('The bird has not left.');
   });
 });

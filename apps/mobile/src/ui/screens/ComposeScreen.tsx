@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DEFAULT_CONDITIONS, durationMs, effectiveSpeedKmh, formatEta } from '@pidge/flight-sim';
 
+import { ReleaseFailure, type ReleaseFailureReason } from '../../data/release-failure';
+import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { COLORS, DURATIONS_MS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
@@ -25,7 +27,8 @@ export interface ComposeDeps {
    * Calls the release Edge Function (`M1-02`) with the note's text. Every
    * other field the handler needs — conversation, sender, recipient — is
    * the caller's own closure over this contract, not something this screen
-   * ever decides or sends.
+   * ever decides or sends. Rejects with a `ReleaseFailure` when it knows the
+   * bird did not leave; with anything else, this screen says it may have.
    */
   release(body: string): Promise<ComposeReleaseResult>;
 }
@@ -52,6 +55,9 @@ export interface ComposeScreenProps {
 }
 
 type Phase = 'composing' | 'confirming' | 'releasing';
+
+/** What to tell the writer after a release that did not go through. */
+type Failure = ReleaseFailureReason | 'unanswered';
 
 /** Preview only — see `ComposeScreenProps.distanceKm`. Conditions default to
  * `DEFAULT_CONDITIONS` because no wind/storm roll exists for a flight that
@@ -84,7 +90,7 @@ function previewDueIn(distanceKm: number): string {
 export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: ComposeScreenProps) {
   const [note, setNote] = useState('');
   const [phase, setPhase] = useState<Phase>('composing');
-  const [offline, setOffline] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
   // A plain ref, not state: the guard must take effect synchronously, before
   // any re-render, so two taps arriving in the same event-handling pass (a
   // real double-tap, not just two taps separated by a render) still only
@@ -102,7 +108,7 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
   };
 
   const openConfirm = (): void => {
-    setOffline(false);
+    setFailure(null);
     setPhase('confirming');
   };
 
@@ -118,9 +124,9 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
     const ceremony = new Promise<void>((resolve) => setTimeout(resolve, DURATIONS_MS.release));
     Promise.all([deps.release(note), ceremony])
       .then(([result]) => onReleased(result))
-      .catch(() => {
+      .catch((error: unknown) => {
         releasingRef.current = false;
-        setOffline(true);
+        setFailure(error instanceof ReleaseFailure ? error.reason : 'unanswered');
         setPhase('composing');
       });
   };
@@ -128,7 +134,20 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
   return (
     <View style={sharedStyles.screen}>
       <Text style={styles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
-      {offline ? <Text style={sharedStyles.error}>{t({ key: 'offline' })}</Text> : null}
+      {failure !== null ? (
+        <View {...ALERT}>
+          {failure === 'refused' ? (
+            <Text style={sharedStyles.error}>{t({ key: 'composeRefused' })}</Text>
+          ) : (
+            <>
+              <Text style={sharedStyles.error}>{t({ key: 'offline' })}</Text>
+              <Text style={sharedStyles.error}>
+                {t({ key: failure === 'notReached' ? 'composeNotReached' : 'composeUnanswered' })}
+              </Text>
+            </>
+          )}
+        </View>
+      ) : null}
       <TextInput
         style={styles.input}
         value={note}
