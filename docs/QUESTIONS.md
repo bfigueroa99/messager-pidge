@@ -179,3 +179,36 @@ you veto items. `M1-11` stays blocked on `Q-002`.
 spend, so it never degrades to a default; until it is answered nothing fires.
 
 **Answer:**
+
+## Q-006 — [open] — iteration 47 — item M2-02
+**Question:** How long does a bird rest at the destination before it flies
+home? PRODUCT.md §7 says "on arrival it rests, then flies home the same
+distance" and gives no duration. `planHomeLeg` (M2-01) takes it as `restMs`;
+M2-02 needs one value for the release handler to plan the home leg.
+
+**Why blocking:** it is a product number a user feels on every send (how long
+a bird is gone), and CLAUDE.md and M2-01's item both say not to invent it.
+
+**Options:** (a) no rest at all — it turns straight round (the home leg alone
+already doubles the time a bird is away); (b) a fixed rest, e.g. 1 hour or
+until the next local morning at the destination; (c) rest proportional to the
+outbound flight time.
+
+**My recommendation if you do not answer:** (b) a fixed 1 hour, as a named
+constant in `packages/flight-sim/src/constants.ts` ("changing it is a product
+decision"), because it is the simplest value that still reads as a rest and is
+trivially changed later. Safe to take after 24 hours: it changes no data that
+already exists.
+
+**Answer:**
+
+## Q-007 — [open] — iteration 54 — item M2-09
+**Question:** Should the recipient be told "a pigeon is arriving for you" when the bird will die on the way?
+
+**Why blocking:** PRODUCT.md §4 pillar 5 lists the notice; §6 says death visibility is sender only — "the recipient never learns the message existed" — and the `[M0-05]` tests pin that. Announcing every bird at release tells the recipient a lost message existed; announcing only the ones that will live leaks the fate before it happens (INV-5). No timing satisfies both.
+
+**Options:** (a) announce every bird at release, and relax §6 to "the recipient never learns *what it said* or *how it died*" (the `[M0-05]` push test would change, by a person's decision); (b) never announce — drop the third notification from PRODUCT.md; (c) announce only once the bird has landed, i.e. the existing "arrived" push already is the notice, and pillar 5's third notification means that one.
+
+**My recommendation if you do not answer:** none the loop can take — every option edits PRODUCT.md or an existing test, both a person's call. Until answered, M2-09 stays blocked and nothing queues `arriving`.
+
+**Answer:**

@@ -10,9 +10,11 @@
  * implementation") and ADR-010 (this bundling decision).
  *
  * The output is committed. `supabase/functions/release-pigeon/index.ts`
- * imports it directly; nothing regenerates it at deploy time. CI regenerates
- * it and fails on `git diff`, so the committed file can never drift silently
- * from `packages/flight-sim/src`.
+ * imports it directly; nothing regenerates it at deploy time. CI was meant to
+ * regenerate it and fail on `git diff`, but CI does not run (Q-003), and
+ * M2-01 changed the engine without the bundle following. So
+ * `tests/build-engine.test.ts` now rebuilds it in memory and compares, and
+ * `pnpm run verify` fails the moment the committed file is stale.
  */
 import { build } from 'esbuild';
 import { dirname, join } from 'node:path';
@@ -20,12 +22,19 @@ import { fileURLToPath } from 'node:url';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function buildEngineBundle() {
+export const BUNDLE_PATH = join(rootDir, 'supabase/functions/_shared/flight-sim.js');
+
+/**
+ * `write: false` builds in memory and returns the text in
+ * `result.outputFiles` — how `tests/build-engine.test.ts` checks the
+ * committed bundle is current without touching it.
+ */
+export async function buildEngineBundle({ write = true } = {}) {
   const result = await build({
     entryPoints: [join(rootDir, 'packages/flight-sim/src/index.ts')],
-    outfile: join(rootDir, 'supabase/functions/_shared/flight-sim.js'),
+    outfile: BUNDLE_PATH,
     bundle: true,
-    write: true,
+    write,
     format: 'esm',
     platform: 'neutral',
     target: 'es2022',

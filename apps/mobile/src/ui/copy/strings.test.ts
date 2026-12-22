@@ -25,6 +25,20 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   composeKeepWritingLabel: { key: 'composeKeepWritingLabel' },
   composeConfirm: { key: 'composeConfirm', dueIn: '22h away' },
   composeReleasing: { key: 'composeReleasing' },
+  columbariumTitle: { key: 'columbariumTitle' },
+  columbariumEntry: { key: 'columbariumEntry', birdName: 'Wren', years: '2024–2026', distance: '9,114 mi', place: 'Altoona, Pennsylvania' },
+  columbariumEmpty: { key: 'columbariumEmpty' },
+  loftTitle: { key: 'loftTitle' },
+  loftBirdHome: { key: 'loftBirdHome', birdName: 'Wren' },
+  loftBirdAway: { key: 'loftBirdAway', birdName: 'Wren', dueAt: '6:20 AM tomorrow' },
+  loftEmptyNoneDue: { key: 'loftEmptyNoneDue' },
+  inviteTitle: { key: 'inviteTitle' },
+  inviteMakeLabel: { key: 'inviteMakeLabel' },
+  inviteLinkNote: { key: 'inviteLinkNote' },
+  inviteAcceptPlaceholder: { key: 'inviteAcceptPlaceholder' },
+  inviteAcceptLabel: { key: 'inviteAcceptLabel' },
+  inviteNotALink: { key: 'inviteNotALink' },
+  inviteCannotBeUsed: { key: 'inviteCannotBeUsed' },
 };
 
 /**
@@ -96,5 +110,17 @@ describe('the copy catalogue', () => {
     const senderName = 'Ana';
     const rendered = t({ key: 'arrival', senderName });
     expect(rendered).toContain(senderName);
+  });
+});
+
+describe('the Columbarium copy', () => {
+  it('[M2-04] each lost bird reads as name, years, lifetime distance and where it fell', () => {
+    expect(t(SAMPLE_COPY.columbariumEntry)).toBe('Wren. 2024–2026. 9,114 mi. Fell near Altoona, Pennsylvania.');
+    expect(t({ ...SAMPLE_COPY.columbariumEntry, place: null })).toBe('Wren. 2024–2026. 9,114 mi.');
+  });
+
+  it('[M2-04] an empty Columbarium says so plainly, in the canon voice', () => {
+    expect(t(SAMPLE_COPY.columbariumEmpty)).toBe('No bird has been lost.');
+    expect(t(SAMPLE_COPY.columbariumTitle)).toBe('The Columbarium');
   });
 });

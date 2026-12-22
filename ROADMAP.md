@@ -2143,9 +2143,9 @@ Altoona, Pennsylvania." Open the Atlas and see both routes on one chart.
 
 ---
 
-### [ ] M2-01 — The flight home: plan the unladen return leg in the engine
+### [x] M2-01 — The flight home: plan the unladen return leg in the engine
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-03 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-03 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** §7 makes the return leg canon — "on arrival it rests, then flies home
@@ -2168,10 +2168,10 @@ and sending costs nothing.
   outbound leg had it.
 
 **Acceptance criteria:**
-- [ ] the home leg departs exactly restMs after arrival and covers the same distance
-- [ ] the home leg flies the reversed route, correct across the antimeridian
-- [ ] the home leg's death probability is half the outbound leg's for the same distance
-- [ ] the same seed always plans the same home leg
+- [x] the home leg departs exactly restMs after arrival and covers the same distance
+- [x] the home leg flies the reversed route, correct across the antimeridian
+- [x] the home leg's death probability is half the outbound leg's for the same distance
+- [x] the same seed always plans the same home leg
 
 **Touches:** `packages/flight-sim/src/plan.ts`, `packages/flight-sim/src/hazard.ts`,
 `packages/flight-sim/src/types.ts`, `packages/flight-sim/src/plan.test.ts`
@@ -2180,8 +2180,9 @@ and sending costs nothing.
 
 ### [ ] M2-02 — A bird is unavailable until it has flown home
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** blocked · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
+**Blocked by:** Q-006
 
 **Why:** The engine's home leg (M2-01) only matters if the database honours
 it. Today `release_pigeon` refuses a bird that is in flight, dead or not
@@ -2207,9 +2208,9 @@ yours (M0-09) — but the reaper frees a bird the instant it arrives.
 
 ---
 
-### [ ] M2-03 — The Columbarium: every bird you have lost, from the database
+### [x] M2-03 — The Columbarium: every bird you have lost, from the database
 
-**Status:** proposed · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Columbarium)
 
 **Why:** §7: "a quiet list of every bird you have lost: name, dates, lifetime
@@ -2228,17 +2229,17 @@ miles, and where it fell. The note is never shown, not even to the sender."
   birds.
 
 **Acceptance criteria:**
-- [ ] the owner sees each lost bird with its dates, lifetime distance and fatal flight
-- [ ] another user sees none of them
-- [ ] no column of the result carries the note or anything derived from it
+- [x] the owner sees each lost bird with its dates, lifetime distance and fatal flight
+- [x] another user sees none of them
+- [x] no column of the result carries the note or anything derived from it
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
 ---
 
-### [ ] M2-04 — The Columbarium screen
+### [x] M2-04 — The Columbarium screen
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-03, M1-22 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M2-03, M1-22 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Columbarium)
 
 **Why:** The list M2-03 returns needs a place to be read, in the canon voice
@@ -2254,17 +2255,17 @@ miles, and where it fell. The note is never shown, not even to the sender."
   into a score.
 
 **Acceptance criteria:**
-- [ ] each lost bird reads as name, years, lifetime distance and where it fell
-- [ ] an empty Columbarium says so plainly, in the canon voice
-- [ ] the screen never renders a message body
+- [x] each lost bird reads as name, years, lifetime distance and where it fell
+- [x] an empty Columbarium says so plainly, in the canon voice
+- [x] the screen never renders a message body
 
 **Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/`
 
 ---
 
-### [ ] M2-05 — The Atlas: every route on one chart
+### [x] M2-05 — The Atlas: every route on one chart
 
-**Status:** proposed · **Size:** M · **Depends on:** M1-12 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M1-12 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Atlas)
 
 **Why:** §7: "every route your birds have ever flown, on one chart,
@@ -2279,17 +2280,17 @@ many.
 - Do not compress or straighten long routes (§4 pillar 4).
 
 **Acceptance criteria:**
-- [ ] every point of every route lands inside the viewport
-- [ ] a set that crosses the antimeridian is framed across it, not around the world
-- [ ] adding a route never moves an existing route off the chart
+- [x] every point of every route lands inside the viewport
+- [x] a set that crosses the antimeridian is framed across it, not around the world
+- [x] adding a route never moves an existing route off the chart
 
 **Touches:** `packages/flight-sim/src/project.ts`, `packages/flight-sim/src/project.test.ts`
 
 ---
 
-### [ ] M2-06 — Passage: the dispatch feed
+### [x] M2-06 — Passage: the dispatch feed
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-04, M1-03 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-04, M1-03 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (Passage)
 
 **Why:** §7: a dispatch feed — `07:55 — headwind over the Front Range,
@@ -2305,17 +2306,17 @@ and wind; nothing turns it into lines.
   fate before it happens (INV-5). No percentages, no progress (§6).
 
 **Acceptance criteria:**
-- [ ] a line is emitted only once its moment has passed
-- [ ] no line before the resolution reveals whether the bird survives
-- [ ] lines name a real nearby place and use no exclamation points or percentages
+- [x] a line is emitted only once its moment has passed
+- [x] no line before the resolution reveals whether the bird survives
+- [x] lines name a real nearby place and use no exclamation points or percentages
 
 **Touches:** `packages/flight-sim/src/` (new module and test), `packages/flight-sim/src/index.ts`
 
 ---
 
-### [ ] M2-07 — Block is immediate and silent
+### [x] M2-07 — Block is immediate and silent
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-10 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-10 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §9 (5. Block is immediate and silent)
 
 **Why:** §9.5: "Blocked senders' birds are simply never seen again, and the
@@ -2330,17 +2331,17 @@ sender is not told." No table, policy or function implements a block today.
 - Do not notify the blocked sender in any way, and do not destroy their birds.
 
 **Acceptance criteria:**
-- [ ] after a block the blocker sees none of the blocked sender's flights or notes
-- [ ] the blocked sender sees exactly what they saw before
-- [ ] nobody can read or write someone else's block
+- [x] after a block the blocker sees none of the blocked sender's flights or notes
+- [x] the blocked sender sees exactly what they saw before
+- [x] nobody can read or write someone else's block
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
 ---
 
-### [ ] M2-08 — Exactly three notifications
+### [x] M2-08 — Exactly three notifications
 
-**Status:** proposed · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** S · **Depends on:** M0-05 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
 
 **Why:** Pillar 5: "Three notifications exist: your pigeon arrived, your
@@ -2357,8 +2358,339 @@ two; the third does not exist, and nothing stops a fourth kind being added.
   sender only). No reminders, digests or re-engagement pushes.
 
 **Acceptance criteria:**
-- [ ] the recipient is told a pigeon is arriving, once, whatever its fate
-- [ ] a lost bird notifies only its sender
-- [ ] a fourth notification kind is refused by the database
+- [ ] ~~the recipient is told a pigeon is arriving, once, whatever its fate~~ — moved to M2-09: it contradicts §6 and the `[M0-05]` tests (Q-007)
+- [x] a lost bird notifies only its sender
+- [x] a fourth notification kind is refused by the database
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M2-09 — A pigeon is arriving for you
+
+**Status:** blocked · **Size:** S · **Depends on:** M2-08 · **Proposed:** 2026-12-22T12:00:00Z
+**From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
+**Blocked by:** Q-007
+
+**Why:** Pillar 5's third notification. Split from M2-08 (iteration 54): sent
+at release it tells a recipient that a bird which will die existed, which §6
+forbids and the `[M0-05]` tests pin; sent only for survivors it leaks the
+fate (INV-5). A person decides which promise gives way.
+
+**Do:** whatever Q-007's answer says. If (a): an after-insert trigger on
+`flights` queuing one identical `arriving` push per flight, with
+`data.flight_id` so 0013's block trigger applies, and a unique partial index
+for "once".
+
+**Do NOT:** queue it later than release or only for some flights (INV-5).
+Do not edit the `[M0-05]` tests without the answer saying so.
+
+**Acceptance criteria:**
+- [ ] the recipient is told a pigeon is arriving, once, whatever its fate
+- [ ] a bird from someone the recipient has blocked does not announce itself
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+
+---
+
+## M3 — A loft of your own
+
+**Goal:** what stands between a stranger and their first letter, short of a
+live backend: a new person opens a loft with three named birds, sees who is
+home, and reaches one other person by an invite link — the only way in
+(§8: no strangers). Plus the half of the recipient's view of a lost bird that
+§6 forbids under every answer to `Q-007`: when, and so where, it fell.
+Everything here is verifiable in this container — migrations and RLS against
+PGlite, the pure engine, screens behind injected deps; nothing waits on
+`Q-002`.
+
+**Demo:** a new user opens a loft — Wren, Sparrow and Ash — and the loft
+reads all three home. They make an invite link; a second user redeems it and
+the two share one conversation. Wren is released; the loft reads Wren away
+and due back at her arrival. A lost bird's flight, read as the recipient,
+carries no time of death.
+
+---
+
+### [x] M3-01 — A lost bird's time of death is the sender's alone
+
+**Status:** done · **Size:** S · **Depends on:** M0-22 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §6 (Death visibility: sender only)
+
+**Why:** M0-22 kept the `death` event from the recipient, but the reaper also
+writes the moment of death to `flights.landed_at` and `messages.lost_at`,
+both readable by the recipient (0010's column grant, 0003's
+`messages_select`). Position is a pure function of route and time (INV-3), so
+that moment tells the recipient exactly where the bird fell. Every answer to
+`Q-007` forbids that; whether the recipient may see `outcome = 'lost'` at all
+is `Q-007`'s and stays out of this item.
+
+**Do:**
+- A forward-only migration so the reaper stamps `landed_at` only on a
+  delivered bird (a dead one never landed) and no longer writes
+  `messages.lost_at`; clear rows already stamped. The sender keeps the moment
+  in `pigeons.died_at`, owner-only.
+- *Changed while building (iteration 56):* the proposal said to revoke the two
+  columns, but `[M0-21]` reads `landed_at` as both parties, and nothing writes
+  `death` events yet, so the sender's source is `pigeons.died_at` instead.
+
+**Do NOT:**
+- Do not hide `outcome`, `status` or the row itself (that is `Q-007`), nor the
+  minute the reaper flips them. Do not change when `landed_at` is set from.
+
+**Acceptance criteria:**
+- [x] the recipient of a lost bird cannot read when it fell
+- [x] a lost bird keeps no time of death that anyone in the conversation can read
+- [x] the sender still reads when its bird fell, from its own loft
+- [x] a delivered bird's arrival time stays readable to both
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
+`packages/flight-sim/src/passage.ts` (a doc comment)
+
+---
+
+### [x] M3-02 — Open a loft: a profile and three named birds
+
+**Status:** done · **Size:** M · **Depends on:** M0-05 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** §7: "Three named birds." Nothing creates a profile or a bird today —
+only the test harness inserts them — so no new person could ever release one.
+
+**Do:**
+- A `security definer` function `open_loft(handle, display_name, bird_names)`
+  that creates the caller's profile and exactly three living birds with the
+  names given; names 1–24 characters and distinct.
+- Clients still cannot insert birds directly.
+
+**Do NOT:**
+- No breeds, stats, rarities or purchasable birds (§8). No fourth bird, no
+  second loft, no replacing a lost bird here — that is a product decision
+  PRODUCT.md does not make.
+
+**Acceptance criteria:**
+- [x] a new user opens a loft and owns exactly three living named birds
+- [x] a second loft for the same user is refused
+- [x] a loft with two names, four names or a repeated name is refused
+- [x] a client cannot insert a bird directly
+- [x] a signed-out visitor cannot open a loft
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [x] M3-03 — Who is home: the loft's status from the engine
+
+**Status:** done · **Size:** S · **Depends on:** M0-04 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §5 (Tone of voice: "Loft empty")
+
+**Why:** §5's row "The loft is empty. Sparrow is due home at 6:20 AM." needs
+a rule for which bird is named and when; a component must not compute it.
+
+**Do:**
+- A pure `loftStatus(birds, nowMs)` in `packages/flight-sim`: each living
+  bird is home or away until an `availableAtMs` the caller supplies (today the
+  outbound arrival; M2-02 will make it the landing at home), and when none is
+  home, the one due back first.
+
+**Do NOT:**
+- Do not plan a rest or a home leg here (`Q-006`). No percentages, no counts
+  of sends left (§5: never "Send limit reached").
+
+**Acceptance criteria:**
+- [x] a bird whose availability has passed is home
+- [x] when every bird is away the loft names the one due back first
+- [x] a dead bird is neither home nor due
+
+**Touches:** `packages/flight-sim/src/` (new file), its tests, `index.ts`
+
+---
+
+### [x] M3-04 — The loft screen
+
+**Status:** done · **Size:** M · **Depends on:** M3-03, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** a person needs to see their three birds before choosing one to
+release; today there is no screen that lists them.
+
+**Do:**
+- `LoftScreen` behind injected deps (as `ColumbariumScreen`): each bird by
+  name, home or due back at a time; the §5 "loft is empty" line when none is
+  home; the copy through the strings module.
+
+**Do NOT:**
+- No progress bars or percentages (§6). Nothing computed in the component.
+
+**Acceptance criteria:**
+- [x] the loft lists each bird by name, home or due back
+- [x] an empty loft reads "The loft is empty. Sparrow is due home at …"
+- [x] a loft that cannot be reached says so in-fiction
+- [x] a loft whose birds are all lost says only that it is empty
+- [x] times are the viewer's local times
+
+**Touches:** `packages/flight-sim/src/due-at.ts` (added while building: the day a bird is due), `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+`apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+### [x] M3-05 — Invite links: the only way two people meet
+
+**Status:** done · **Size:** M · **Depends on:** M3-02 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
+
+**Why:** §8: "Invite-link only. No directory, no discovery, no nearby."
+Nothing creates a conversation today except the test harness.
+
+**Do:**
+- A forward-only migration: `create_invite()` returns an unguessable token;
+  `redeem_invite(token)` makes the redeemer and the inviter one conversation
+  (the existing `dm_key`), once. RLS: nobody lists or reads someone else's
+  invites.
+
+**Do NOT:**
+- No search by handle, no suggestions, no directory (§8). Redeeming reveals
+  nothing about the inviter beyond what a conversation already shows.
+
+**Acceptance criteria:**
+- [x] redeeming an invite joins the two people in one conversation
+- [x] an invite redeems once, and never by its own maker
+- [x] nobody can list or read another person's invites
+- [x] a second invite between the same two people reuses their conversation
+- [x] a person with no loft can neither make nor redeem an invite
+- [x] tokens are unguessable: no two invites share one
+- [x] a block either way makes an invite unusable, says nothing more, and does not spend it
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [x] M3-06 — Share and accept an invite
+
+**Status:** done · **Size:** M · **Depends on:** M3-05, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
+
+**Why:** an invite token is useless until a person can hand it over and the
+other can open it.
+
+**Do:**
+- A pure invite-link format in `packages/flight-sim` (build and parse; a
+  malformed link is refused, never guessed at), and a screen behind injected
+  deps to show your link and accept one.
+
+**Do NOT:**
+- No contact-book upload, no handle search (§8). No new runtime dependency
+  without an ADR.
+
+**Acceptance criteria:**
+- [x] a link built from a token parses back to the same token
+- [x] a malformed or foreign link is refused
+- [x] accepting an invite hands back the conversation it made (the app goes to compose: no conversation list exists yet)
+- [x] a pasted link with stray whitespace or upper-case hex still parses
+- [x] a token that is not one is never built into a link
+- [x] a link handed to the screen fills it in but never accepts it by itself
+- [x] a second press while the first is in the air does nothing
+- [x] a notice clears as soon as the link is edited
+
+**Touches:** `packages/flight-sim/src/` (new file), `apps/mobile/src/ui/screens/`,
+`apps/mobile/src/data/`, `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+## M4 — Someone to write to
+
+**Goal:** after an invite (M3), a person can see who they can write to, write
+to that person rather than a placeholder, and find the letters that have
+arrived for them. Everything is verifiable here — views and RLS against
+PGlite, the pure engine, screens behind injected deps; nothing waits on
+`Q-002`.
+
+**Demo:** Dana and Eli met by invite. Dana's correspondents read "Eli —
+Lisbon, Portugal". She writes to Eli; the compose screen names Eli and
+previews the real distance between their two lofts. When the bird lands,
+Eli's letters read "A pigeon has arrived from Dana." and open to the note.
+
+---
+
+### [ ] M4-01 — Correspondents: who you can write to, from the database
+
+**Status:** proposed · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
+**From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
+
+**Why:** an invite makes a conversation, but nothing lists them: the compose
+screen still writes to a placeholder. §8 makes the list exactly the people
+you met by invite — no directory.
+
+**Do:**
+- A `security invoker` view (or function) of the caller's conversations with
+  the other person's display name and city label, never their coordinates
+  beyond the snapped loft; someone the caller blocked is left out (§9.5).
+
+**Do NOT:**
+- No presence, last-seen, typing or read state (§8: no chat furniture). No
+  one the caller has not met by invite.
+
+**Acceptance criteria:**
+- [ ] a person sees each correspondent once, by name and city
+- [ ] a stranger never appears, and neither does someone the caller blocked
+- [ ] the list carries no time a correspondent was last seen or active
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M4-02 — Write to a real correspondent
+
+**Status:** proposed · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
+**From:** docs/PRODUCT.md §1 (the real distance between you and the person you are writing to)
+
+**Why:** compose names "Ana" and previews 3,936 km whatever the route
+(`app/compose.tsx`). §1: the bird crosses "the real distance between you and
+the person you are writing to".
+
+**Do:**
+- A correspondents screen behind injected deps; choosing one opens compose
+  with their name and the engine's distance between the two snapped lofts.
+- A correspondent with no loft set reads plainly, and cannot be written to
+  until they set one.
+
+**Do NOT:**
+- Nothing computed in a component; no search or sorting beyond the
+  database's order.
+
+**Acceptance criteria:**
+- [ ] the correspondents screen lists each by name and city
+- [ ] choosing one opens compose with their name and the real distance
+- [ ] a correspondent without a loft cannot be written to, and the screen says why
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+`apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+### [ ] M4-03 — Letters that have arrived for you
+
+**Status:** proposed · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
+**From:** docs/PRODUCT.md §5 (Arrival: "A pigeon has arrived from Ana.")
+
+**Why:** the arrival scene (M1-21) exists, but nothing lists what has
+arrived, so a letter read once cannot be found again.
+
+**Do:**
+- A list behind injected deps of the flights delivered to the caller, newest
+  first, each as §5's arrival line, opening the arrival scene. Built only on
+  what RLS already lets the recipient read once `arrives_at` has passed
+  (INV-5): a bird still in the air, or lost, is not a letter.
+
+**Do NOT:**
+- No unread counts, badges or read receipts (§8). Nothing about a lost bird
+  (§6, `Q-007`).
+
+**Acceptance criteria:**
+- [ ] each arrived letter reads "A pigeon has arrived from …", newest first
+- [ ] a bird still in the air or lost is not listed
+- [ ] the list shows no count, badge or read state
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+`apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`

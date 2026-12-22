@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { freshDb } from '../harness';
+import { asUser, freshDb } from '../harness';
 
 /**
  * `snap_profile_location()` is the single enforcement point for INV-7 (we
@@ -111,6 +111,66 @@ describe('the loft snap picks the nearest city by ground distance', () => {
     expect(rows[0]!.city_label).toBeNull();
     expect(rows[0]!.home_lat).toBeNull();
     expect(rows[0]!.home_lon).toBeNull();
+  });
+
+  it('[M0-11] half a coordinate is refused, so a precise latitude or longitude is never stored alone', async () => {
+    await db.query(
+      `insert into cities (id, name, admin1, country_code, lat, lon, population)
+       values ('la', 'Los Angeles', 'CA', 'US', 34.0522, -118.2437, 3898747)`,
+    );
+    const id = await mkUser('half@example.test');
+    await expect(
+      db.query(
+        `insert into profiles (id, handle, display_name, home_lat, home_lon) values ($1, 'half', 'Half', 34.0123456, null)`,
+        [id],
+      ),
+    ).rejects.toThrow(/both/i);
+
+    await db.query(`insert into profiles (id, handle, display_name) values ($1, 'half', 'Half')`, [id]);
+    await expect(
+      db.query(`update profiles set home_lat = 34.0123456 where id = $1`, [id]),
+    ).rejects.toThrow(/both/i);
+    await expect(
+      db.query(`update profiles set home_lon = -118.2412345 where id = $1`, [id]),
+    ).rejects.toThrow(/both/i);
+
+    // Snapped, then half-cleared: refused too, rather than leaving a city label
+    // on a loft that no longer has one.
+    await db.query(`update profiles set home_lat = 34.05, home_lon = -118.24 where id = $1`, [id]);
+    await expect(db.query(`update profiles set home_lon = null where id = $1`, [id])).rejects.toThrow(/both/i);
+
+    const { rows } = await db.query<{ home_lat: number; home_lon: number }>(
+      `select home_lat, home_lon from profiles where id = $1`,
+      [id],
+    );
+    expect(rows[0]).toEqual({ home_lat: 34.0522, home_lon: -118.2437 });
+  });
+
+  it('[M0-11] a client cannot write its own city label or id, only coordinates the database snaps', async () => {
+    await db.query(
+      `insert into cities (id, name, admin1, country_code, lat, lon, population)
+       values ('la', 'Los Angeles', 'CA', 'US', 34.0522, -118.2437, 3898747)`,
+    );
+    const id = await mkUser('labeller@example.test');
+    await db.query(`insert into profiles (id, handle, display_name) values ($1, 'labeller', 'Labeller')`, [id]);
+
+    for (const sql of [
+      `update profiles set city_label = '1600 Example Ave, 34.0123456 -118.2412345' where id = $1`,
+      `update profiles set city_id = 'la' where id = $1`,
+      `update profiles set location_updated_at = now() - interval '1 year' where id = $1`,
+      `update profiles set created_at = now() - interval '9 years' where id = $1`,
+      `update profiles set id = gen_random_uuid() where id = $1`,
+    ]) {
+      await expect(asUser(db, id, sql, [id])).rejects.toThrow(/permission denied/i);
+    }
+
+    // What a person may change still works, and the snap still runs.
+    await asUser(db, id, `update profiles set display_name = 'L', home_lat = 34.05, home_lon = -118.24, location_consent_at = now() where id = $1`, [id]);
+    const { rows } = await db.query<{ city_id: string; city_label: string; home_lat: number; display_name: string }>(
+      `select city_id, city_label, home_lat, display_name from profiles where id = $1`,
+      [id],
+    );
+    expect(rows[0]).toEqual({ city_id: 'la', city_label: 'Los Angeles, CA', home_lat: 34.0522, display_name: 'L' });
   });
 
   it('[M0-11] the trigger raises rather than silently nulling a coordinate when no city matches', async () => {

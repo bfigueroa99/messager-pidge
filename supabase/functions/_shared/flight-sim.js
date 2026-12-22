@@ -133,7 +133,9 @@ function computeFit(segments, viewport, paddingRatio) {
   if (segments.length === 0) {
     throw new Error("computeFit: segments must be non-empty \u2014 nothing to fit a scale/origin to");
   }
-  const unwrappedLons = unwrapLongitudes(segments);
+  return fitUnwrapped(segments, unwrapLongitudes(segments), viewport, paddingRatio);
+}
+function fitUnwrapped(segments, unwrappedLons, viewport, paddingRatio) {
   const allLats = segments.flatMap((segment) => segment.map((point) => point.lat));
   const allLons = unwrappedLons.flat();
   const minLat = Math.min(...allLats);
@@ -179,6 +181,9 @@ function projectSegments(segments, viewport, paddingRatio) {
   return projectSegmentsWithFit(segments, computeFit(segments, viewport, paddingRatio));
 }
 function projectPointWithFit(point, fit) {
+  if (fit.maxLon - fit.minLon >= 360) {
+    throw new RangeError("projectPointWithFit: the fit spans 360\xB0 or more, so a single point has no one place on it");
+  }
   return toScreenPoint(fit, unwrapLonToFit(point.lon, fit), point.lat);
 }
 function projectPoint(point, segments, viewport, paddingRatio) {
@@ -301,10 +306,11 @@ function streamFor(seed, ns) {
 }
 
 // packages/flight-sim/src/hazard.ts
+var HOME_LEG_HAZARD_FACTOR = 0.5;
 function deathProbability(i) {
   if (i.isFirstEverFlight) return 0;
   if (i.distanceKm <= 0) return 0;
-  const lambda = BASE_HAZARD_PER_KM * (1 + 1.5 * clamp(i.stormIntensity, 0, 1)) * (1 + 1 * clamp(i.predatorPressure, 0, 1));
+  const lambda = BASE_HAZARD_PER_KM * (1 + 1.5 * clamp(i.stormIntensity, 0, 1)) * (1 + 1 * clamp(i.predatorPressure, 0, 1)) * (i.hazardFactor ?? 1);
   return Math.min(MAX_DEATH_PROBABILITY, 1 - Math.exp(-lambda * i.distanceKm));
 }
 function sampleDeathFraction(rand) {
@@ -339,6 +345,28 @@ function pickCause(rand, at, isOverWater) {
 
 // packages/flight-sim/src/plan.ts
 function planFlight(input) {
+  return planLeg(input, 1);
+}
+function planHomeLeg(input) {
+  if (!Number.isFinite(input.restMs) || input.restMs < 0) {
+    throw new RangeError(`restMs must be a finite, non-negative number of ms, got ${input.restMs}`);
+  }
+  const { outbound } = input;
+  if (outbound.secret.outcome !== "delivered") return null;
+  const leg = {
+    origin: outbound.pub.destination,
+    destination: outbound.pub.origin,
+    departsAtMs: outbound.pub.arrivesAtMs + input.restMs,
+    // Salted, so a caller that reuses the outbound seed still gets a fresh
+    // roll: the outbound survival draw already cleared a higher bar, and
+    // reusing it would make every such home leg survive.
+    seed: (input.seed ^ hashString("home")) >>> 0,
+    isFirstEverFlight: input.isFirstEverFlight === true,
+    ...input.conditions === void 0 ? {} : { conditions: input.conditions }
+  };
+  return planLeg(leg, HOME_LEG_HAZARD_FACTOR);
+}
+function planLeg(input, hazardFactor) {
   const conditions = { ...DEFAULT_CONDITIONS, ...input.conditions };
   const distanceKm = haversineKm(input.origin, input.destination);
   const speedKmh = effectiveSpeedKmh({
@@ -362,7 +390,8 @@ function planFlight(input) {
     distanceKm,
     stormIntensity: conditions.stormIntensity,
     predatorPressure: conditions.predatorPressure,
-    isFirstEverFlight: input.isFirstEverFlight === true
+    isFirstEverFlight: input.isFirstEverFlight === true,
+    hazardFactor
   });
   const survives = streamFor(input.seed, "survival")() >= pDeath;
   if (survives) {
@@ -468,11 +497,212 @@ function withThousands(n) {
 function formatDistance(km, unit) {
   return unit === "imperial" ? `${withThousands(km / KM_PER_MILE)} mi` : `${withThousands(km)} km`;
 }
+
+// packages/flight-sim/src/place.ts
+function deathPointAt(route, diedAtMs) {
+  if (![route.departsAtMs, route.arrivesAtMs, diedAtMs].every(Number.isFinite)) {
+    throw new RangeError("deathPointAt: every time must be a finite epoch ms");
+  }
+  const span = route.arrivesAtMs - route.departsAtMs;
+  if (span <= 0) return route.origin;
+  const fraction = clamp((diedAtMs - route.departsAtMs) / span, 0, 1);
+  if (fraction === 0) return route.origin;
+  return interpolate(route.origin, route.destination, fraction);
+}
+function nearestPlace(places, at) {
+  let best = null;
+  let bestKm = Number.POSITIVE_INFINITY;
+  for (const place of places) {
+    const km = haversineKm(place, at);
+    if (km < bestKm) {
+      best = place;
+      bestKm = km;
+    }
+  }
+  return best;
+}
+
+// packages/flight-sim/src/atlas.ts
+function wrap180(lon) {
+  return ((lon + 180) % 360 + 360) % 360 - 180;
+}
+function placeRoutes(routes) {
+  const pieces = routes.map((route) => {
+    const segments = arcSegments(route.origin, route.destination);
+    const lons = unwrapLongitudes(segments);
+    const flat = lons.flat();
+    return { segments, lons, start: Math.min(...flat), end: Math.max(...flat) };
+  });
+  let bestShifts = [];
+  let bestSpan = Number.POSITIVE_INFINITY;
+  for (const candidate of pieces) {
+    const edge = wrap180(candidate.start);
+    const shifts = pieces.map((piece) => edge + wrap180(piece.start - edge + 180) + 180 - piece.start);
+    const span = Math.max(...pieces.map((piece, i) => piece.end + shifts[i])) - edge;
+    if (span < bestSpan - 1e-9) {
+      bestSpan = span;
+      bestShifts = shifts;
+    }
+  }
+  return pieces.map((piece, i) => ({
+    segments: piece.segments,
+    lons: piece.lons.map((segment) => segment.map((lon) => lon + bestShifts[i]))
+  }));
+}
+function computeAtlasFit(routes, viewport, paddingRatio) {
+  if (routes.length === 0) {
+    throw new Error("computeAtlasFit: routes must be non-empty \u2014 nothing to fit a scale/origin to");
+  }
+  return fitPlaced(placeRoutes(routes), viewport, paddingRatio);
+}
+function fitPlaced(placed, viewport, paddingRatio) {
+  return fitUnwrapped(
+    placed.flatMap((p) => p.segments),
+    placed.flatMap((p) => p.lons),
+    viewport,
+    paddingRatio
+  );
+}
+function projectAtlas(routes, viewport, paddingRatio) {
+  if (routes.length === 0) return [];
+  const placed = placeRoutes(routes);
+  const fit = fitPlaced(placed, viewport, paddingRatio);
+  return placed.map((p) => projectSegmentsWithFit(p.segments, { ...fit, unwrappedLons: p.lons }));
+}
+
+// packages/flight-sim/src/passage.ts
+var REPORTS = 5;
+var NOTABLE_WIND_KMH = 5;
+var NOTABLE_STORM = 0.5;
+function dispatches(flight, places, nowMs, options = {}) {
+  const weather = options.weather ?? {};
+  const origin = nearestPlace(places, flight.origin);
+  if (origin === null) return [];
+  const lines = [{ atMs: flight.departsAtMs, text: `Released from ${origin.label}.` }];
+  const span = flight.arrivesAtMs - flight.departsAtMs;
+  const wind = weather.windComponentKmh ?? 0;
+  const storm = weather.stormIntensity ?? 0;
+  const stormReport = Math.ceil(REPORTS / 2);
+  let lastPlace = origin;
+  for (let k = 1; k <= REPORTS; k++) {
+    const atMs = flight.departsAtMs + Math.floor(span * k / (REPORTS + 1));
+    if (atMs <= lines[lines.length - 1].atMs) continue;
+    const over = nearestPlace(places, flightStateAt(flight, atMs).position);
+    if (over === null) continue;
+    if (over === lastPlace) continue;
+    lastPlace = over;
+    let text = `Over ${over.label}.`;
+    if (k === 1 && wind <= -NOTABLE_WIND_KMH) text += " Holding against a headwind.";
+    if (k === 1 && wind >= NOTABLE_WIND_KMH) text += " Riding a tailwind.";
+    if (k === stormReport && storm >= NOTABLE_STORM) text += " Weather closing in.";
+    lines.push({ atMs, text });
+  }
+  const endedAtMs = options.endedAtMs ?? Number.POSITIVE_INFINITY;
+  return lines.filter((line) => line.atMs <= nowMs && line.atMs < endedAtMs);
+}
+
+// packages/flight-sim/src/loft.ts
+function requireFinite(value, what) {
+  if (!Number.isFinite(value)) throw new RangeError(`loftStatus: ${what} must be a finite epoch ms, got ${value}`);
+}
+function loftStatus(birds, nowMs) {
+  requireFinite(nowMs, "nowMs");
+  const statuses = [];
+  let nextDue = null;
+  for (const bird of birds) {
+    if (!bird.isAlive) continue;
+    const due = bird.availableAtMs;
+    if (due === null) {
+      statuses.push({ name: bird.name, state: "home" });
+      continue;
+    }
+    requireFinite(due, `${bird.name}'s availableAtMs`);
+    if (due <= nowMs) {
+      statuses.push({ name: bird.name, state: "home" });
+      continue;
+    }
+    statuses.push({ name: bird.name, state: "away", dueAtMs: due });
+    if (nextDue === null || due < nextDue.dueAtMs) nextDue = { name: bird.name, dueAtMs: due };
+  }
+  const empty = statuses.every((s) => s.state === "away");
+  return { birds: statuses, empty, nextDue: empty ? nextDue : null };
+}
+
+// packages/flight-sim/src/due-at.ts
+var MIN = 6e4;
+var DAY2 = 24 * 60 * MIN;
+var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+];
+function finite(value, what) {
+  if (!Number.isFinite(value)) throw new RangeError(`formatDueAt: ${what} must be finite, got ${value}`);
+}
+function civil(days) {
+  const z = days + 719468;
+  const era = Math.floor(z / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  return { month: mp < 10 ? mp + 2 : mp - 10, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
+}
+function formatDueAt(dueAtMs, nowMs, offsetMinutesAt) {
+  finite(dueAtMs, "dueAtMs");
+  finite(nowMs, "nowMs");
+  if (dueAtMs < nowMs) throw new RangeError("formatDueAt: dueAtMs is already past");
+  const dueOffset = offsetMinutesAt(dueAtMs);
+  const nowOffset = offsetMinutesAt(nowMs);
+  finite(dueOffset, "offset at dueAtMs");
+  finite(nowOffset, "offset at nowMs");
+  const dueLocalMs = dueAtMs + dueOffset * MIN;
+  const dueDay = Math.floor(dueLocalMs / DAY2);
+  const nowDay = Math.floor((nowMs + nowOffset * MIN) / DAY2);
+  const minuteOfDay = Math.floor((dueLocalMs - dueDay * DAY2) / MIN);
+  const hours24 = Math.floor(minuteOfDay / 60);
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  const minutes = (minuteOfDay % 60).toString().padStart(2, "0");
+  const time = `${hours12}:${minutes} ${hours24 < 12 ? "AM" : "PM"}`;
+  const days = dueDay - nowDay;
+  if (days === 0) return time;
+  if (days === 1) return `${time} tomorrow`;
+  if (days < 7) return `${time} ${WEEKDAYS[((dueDay + 4) % 7 + 7) % 7]}`;
+  const { month, day } = civil(dueDay);
+  return `${time}, ${MONTHS[month]} ${day}`;
+}
+
+// packages/flight-sim/src/invite-link.ts
+var TOKEN = /^[0-9a-f]{64}$/;
+var SCHEME = /^[a-z][a-z0-9+.-]*$/;
+function buildInviteLink(scheme, token) {
+  if (!SCHEME.test(scheme)) throw new RangeError(`buildInviteLink: not a URL scheme: ${scheme}`);
+  if (!TOKEN.test(token)) throw new RangeError("buildInviteLink: not an invite token");
+  return `${scheme}://invite/${token}`;
+}
+function parseInviteLink(scheme, link) {
+  const prefix = `${scheme.toLowerCase()}://invite/`;
+  const trimmed = link.trim().toLowerCase();
+  if (!trimmed.startsWith(prefix)) return null;
+  const token = trimmed.slice(prefix.length);
+  return TOKEN.test(token) ? token : null;
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
   BASE_SPEED_MPH,
   DEFAULT_CONDITIONS,
+  HOME_LEG_HAZARD_FACTOR,
   MAX_DEATH_PROBABILITY,
   MAX_FLIGHT_MS,
   MAX_WIND_COMPONENT_KMH,
@@ -482,24 +712,35 @@ export {
   SIM_VERSION,
   arcSegments,
   bearingDeg,
+  buildInviteLink,
   clamp,
+  computeAtlasFit,
   computeFit,
+  deathPointAt,
   deathProbability,
   densify,
+  dispatches,
   durationMs,
   effectiveSpeedKmh,
+  fitUnwrapped,
   flightStateAt,
   formatDistance,
+  formatDueAt,
   formatEta,
   hashString,
   haversineKm,
   interpolate,
+  loftStatus,
   lostStateAt,
   maxZoomForMinVisibleKm,
   maxZoomForMinVisibleKmWithFit,
   mulberry32,
+  nearestPlace,
+  parseInviteLink,
   pickCause,
   planFlight,
+  planHomeLeg,
+  projectAtlas,
   projectPoint,
   projectPointWithFit,
   projectSegments,
@@ -512,5 +753,6 @@ export {
   splitAtAntimeridian,
   splitAtProgress,
   streamFor,
-  unscaledRadius
+  unscaledRadius,
+  unwrapLongitudes
 };

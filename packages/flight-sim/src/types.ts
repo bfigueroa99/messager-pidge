@@ -43,6 +43,26 @@ export interface PlanInput {
 }
 
 /**
+ * The unladen flight home (PRODUCT.md §7, The Loft): on arrival the bird rests,
+ * then flies the same distance back, unavailable until it lands.
+ */
+export interface HomeLegInput {
+  /** The outbound leg, as `planFlight` returned it. */
+  readonly outbound: FlightPlan;
+  /**
+   * How long the bird rests at the destination before setting off, in ms.
+   * A parameter: PRODUCT.md does not fix its value.
+   */
+  readonly restMs: number;
+  /** The home leg's own seed. Its fate is drawn independently of the outbound leg's. */
+  readonly seed: number;
+  /** Weather on the way home. Calm air by default, like `PlanInput`. */
+  readonly conditions?: Partial<RouteConditions>;
+  /** Only true when the outbound leg was itself a first-ever flight. */
+  readonly isFirstEverFlight?: boolean;
+}
+
+/**
  * The half of the plan that is safe to hand to a client the moment the bird
  * is released. Deliberately contains no hint of the outcome.
  */

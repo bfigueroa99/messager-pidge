@@ -46,7 +46,31 @@ export type Copy =
    * (e.g. "22h away"), not a second, independently-worded duration format. */
   | { key: 'composeConfirm'; dueIn: string }
   /** Shown for the ~1.2s release ceremony (`DURATIONS_MS.release`). */
-  | { key: 'composeReleasing' };
+  | { key: 'composeReleasing' }
+  /** The Columbarium (M2-04, PRODUCT.md §7): every bird you have lost, in
+   * the §5 voice. One line per bird; the note is never named. `place` is
+   * `null` when there is no fatal flight on record to place it. */
+  | { key: 'columbariumTitle' }
+  | { key: 'columbariumEntry'; birdName: string; years: string; distance: string; place: string | null }
+  | { key: 'columbariumEmpty' }
+  /** The loft (M3-04, PRODUCT.md §7): each living bird home or due back.
+   * `loftEmpty` above is §5's row for when none is home; `loftEmptyNoneDue`
+   * is a loft whose birds are all lost — §5 has no row for it, so it says
+   * only the first half of that row and invents nothing. */
+  | { key: 'loftTitle' }
+  | { key: 'loftBirdHome'; birdName: string }
+  | { key: 'loftBirdAway'; birdName: string; dueAt: string }
+  | { key: 'loftEmptyNoneDue' }
+  /** Invites (M3-06, PRODUCT.md §8: invite-link only). Who can reach you is
+   * a permission boundary, so §5's exception applies: plain, literal
+   * English, saying exactly what the link does. */
+  | { key: 'inviteTitle' }
+  | { key: 'inviteMakeLabel' }
+  | { key: 'inviteLinkNote' }
+  | { key: 'inviteAcceptPlaceholder' }
+  | { key: 'inviteAcceptLabel' }
+  | { key: 'inviteNotALink' }
+  | { key: 'inviteCannotBeUsed' };
 
 export function t(copy: Copy): string {
   switch (copy.key) {
@@ -82,5 +106,35 @@ export function t(copy: Copy): string {
       return `${copy.dueIn}. This bird cannot be called back once released.`;
     case 'composeReleasing':
       return 'Releasing.';
+    case 'columbariumTitle':
+      return 'The Columbarium';
+    case 'columbariumEntry':
+      return copy.place === null
+        ? `${copy.birdName}. ${copy.years}. ${copy.distance}.`
+        : `${copy.birdName}. ${copy.years}. ${copy.distance}. Fell near ${copy.place}.`;
+    case 'columbariumEmpty':
+      return 'No bird has been lost.';
+    case 'loftTitle':
+      return 'The loft';
+    case 'loftBirdHome':
+      return `${copy.birdName} is in the loft.`;
+    case 'loftBirdAway':
+      return `${copy.birdName} is due home at ${copy.dueAt}.`;
+    case 'loftEmptyNoneDue':
+      return 'The loft is empty.';
+    case 'inviteTitle':
+      return 'Invite someone';
+    case 'inviteMakeLabel':
+      return 'Make an invite link';
+    case 'inviteLinkNote':
+      return 'The first person to accept this link can write to you, and you to them. It works once. Send it only to the person you mean.';
+    case 'inviteAcceptPlaceholder':
+      return 'Paste an invite link';
+    case 'inviteAcceptLabel':
+      return 'Accept invite';
+    case 'inviteNotALink':
+      return 'That is not an invite link.';
+    case 'inviteCannotBeUsed':
+      return 'This invite cannot be used.';
   }
 }

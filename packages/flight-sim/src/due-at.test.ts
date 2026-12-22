@@ -1,0 +1,56 @@
+import { formatDueAt } from './due-at';
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+// Tuesday 22 December 2026, 09:00 UTC.
+const NOW = Date.UTC(2026, 11, 22, 9, 0);
+const utc = () => 0;
+
+describe('formatDueAt', () => {
+  it('[M3-04] a bird due later today reads as a bare time', () => {
+    expect(formatDueAt(Date.UTC(2026, 11, 22, 18, 20), NOW, utc)).toBe('6:20 PM');
+    expect(formatDueAt(Date.UTC(2026, 11, 22, 9, 5), NOW, utc)).toBe('9:05 AM');
+  });
+
+  it('[M3-04] noon and midnight read as 12, never 0', () => {
+    expect(formatDueAt(Date.UTC(2026, 11, 22, 12, 0), NOW, utc)).toBe('12:00 PM');
+    expect(formatDueAt(Date.UTC(2026, 11, 23, 0, 0), NOW, utc)).toBe('12:00 AM tomorrow');
+  });
+
+  it('[M3-04] a bird due tomorrow, within the week, or later says which day', () => {
+    expect(formatDueAt(Date.UTC(2026, 11, 23, 6, 20), NOW, utc)).toBe('6:20 AM tomorrow');
+    expect(formatDueAt(Date.UTC(2026, 11, 24, 6, 20), NOW, utc)).toBe('6:20 AM Thursday');
+    expect(formatDueAt(Date.UTC(2026, 11, 28, 6, 20), NOW, utc)).toBe('6:20 AM Monday');
+    // Seven days on is the same weekday as today: it names the date instead.
+    expect(formatDueAt(Date.UTC(2026, 11, 29, 6, 20), NOW, utc)).toBe('6:20 AM, December 29');
+  });
+
+  it('[M3-04] the date is right across a new year and a leap day', () => {
+    expect(formatDueAt(Date.UTC(2027, 0, 1, 6, 20), Date.UTC(2026, 11, 27, 6, 0), utc)).toBe('6:20 AM Friday');
+    expect(formatDueAt(Date.UTC(2027, 0, 3, 6, 20), Date.UTC(2026, 11, 27, 6, 0), utc)).toBe('6:20 AM, January 3');
+    expect(formatDueAt(Date.UTC(2028, 1, 29, 6, 20), Date.UTC(2028, 1, 21, 6, 0), utc)).toBe('6:20 AM, February 29');
+    expect(formatDueAt(Date.UTC(2028, 2, 1, 6, 20), Date.UTC(2028, 1, 21, 6, 0), utc)).toBe('6:20 AM, March 1');
+    expect(formatDueAt(Date.UTC(1969, 11, 31, 23, 59), Date.UTC(1969, 11, 22, 0, 0), utc)).toBe('11:59 PM, December 31');
+  });
+
+  it('[M3-04] the day is the viewer\'s local day, from the offset at each instant', () => {
+    // UTC−8: 09:00 UTC on the 22nd is 1:00 AM local on the 22nd; 07:00 UTC on
+    // the 23rd is 11:00 PM local on the 22nd — still today.
+    const la = () => -8 * 60;
+    expect(formatDueAt(Date.UTC(2026, 11, 23, 7, 0), NOW, la)).toBe('11:00 PM');
+    // UTC+9: 16:00 UTC on the 22nd is 1:00 AM on the 23rd local — tomorrow.
+    const tokyo = () => 9 * 60;
+    expect(formatDueAt(Date.UTC(2026, 11, 22, 16, 0), NOW, tokyo)).toBe('1:00 AM tomorrow');
+    // A clock change between now and the due time uses the due time's offset.
+    const dst = (ms: number) => (ms < NOW + DAY ? 0 : 60);
+    expect(formatDueAt(Date.UTC(2026, 11, 24, 5, 20), NOW, dst)).toBe('6:20 AM Thursday');
+  });
+
+  it('[M3-04] a time already past, or not a time at all, is refused', () => {
+    expect(() => formatDueAt(NOW - 1, NOW, utc)).toThrow(RangeError);
+    expect(() => formatDueAt(Number.NaN, NOW, utc)).toThrow(RangeError);
+    expect(() => formatDueAt(NOW + HOUR, Number.POSITIVE_INFINITY, utc)).toThrow(RangeError);
+    expect(() => formatDueAt(NOW + HOUR, NOW, () => Number.NaN)).toThrow(RangeError);
+  });
+});
