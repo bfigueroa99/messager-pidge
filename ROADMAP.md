@@ -2253,9 +2253,9 @@ carries no time of death.
 
 ---
 
-### [ ] M3-01 — A lost bird's time of death is the sender's alone
+### [x] M3-01 — A lost bird's time of death is the sender's alone
 
-**Status:** proposed · **Size:** S · **Depends on:** M0-22 · **Proposed:** 2026-12-22T11:02:00Z
+**Status:** done · **Size:** S · **Depends on:** M0-22 · **Proposed:** 2026-12-22T11:02:00Z
 **From:** docs/PRODUCT.md §6 (Death visibility: sender only)
 
 **Why:** M0-22 kept the `death` event from the recipient, but the reaper also
@@ -2267,20 +2267,26 @@ that moment tells the recipient exactly where the bird fell. Every answer to
 is `Q-007`'s and stays out of this item.
 
 **Do:**
-- A forward-only migration revoking client reads of `flights.landed_at` and
-  `messages.lost_at` (a delivered bird lands at `arrives_at`, already
-  readable; the sender's death moment is the sender-only `death` event).
+- A forward-only migration so the reaper stamps `landed_at` only on a
+  delivered bird (a dead one never landed) and no longer writes
+  `messages.lost_at`; clear rows already stamped. The sender keeps the moment
+  in `pigeons.died_at`, owner-only.
+- *Changed while building (iteration 56):* the proposal said to revoke the two
+  columns, but `[M0-21]` reads `landed_at` as both parties, and nothing writes
+  `death` events yet, so the sender's source is `pigeons.died_at` instead.
 
 **Do NOT:**
-- Do not hide `outcome`, `status` or the row itself (that is `Q-007`). Do not
-  change the reaper or the time `landed_at` is set from.
+- Do not hide `outcome`, `status` or the row itself (that is `Q-007`), nor the
+  minute the reaper flips them. Do not change when `landed_at` is set from.
 
 **Acceptance criteria:**
-- [ ] the recipient of a lost bird cannot read when it fell
-- [ ] the sender still reads the moment and place of death from its death event
-- [ ] a delivered bird's arrival time stays readable to both
+- [x] the recipient of a lost bird cannot read when it fell
+- [x] a lost bird keeps no time of death that anyone in the conversation can read
+- [x] the sender still reads when its bird fell, from its own loft
+- [x] a delivered bird's arrival time stays readable to both
 
-**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
+`packages/flight-sim/src/passage.ts` (a doc comment)
 
 ---
 

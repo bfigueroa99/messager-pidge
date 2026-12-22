@@ -20,8 +20,9 @@ export type DispatchWeather = Partial<Pick<RouteConditions, 'windComponentKmh' |
 export interface DispatchOptions {
   readonly weather?: DispatchWeather;
   /**
-   * When the flight resolved, once the client knows it has (the public
-   * `landed_at`). A lost bird's feed ends there: no line at or after it, so
+   * When the flight resolved, once the client knows it has (`landed_at` for
+   * a delivered bird; for a lost one, the sender's own `pigeons.died_at` —
+   * since M3-01 nothing a recipient reads holds it). A lost bird's feed ends there: no line at or after it, so
    * the sender never reads that a dead bird flew on. Before resolution the
    * client cannot know, and must not — that is INV-5.
    */
