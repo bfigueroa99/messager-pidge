@@ -1,3 +1,5 @@
+import type { DispatchPlace } from '@pidge/flight-sim';
+
 import rawCities from './cities.json';
 
 /**
@@ -46,3 +48,13 @@ export const CITIES: readonly City[] = (rawCities as RawCity[]).map(
     population,
   }),
 );
+
+/** "Altoona, Pennsylvania", or "Singapore, SG" where there is no region. */
+export function cityLabel(city: City): string {
+  return `${city.name}, ${city.admin1 ?? city.countryCode}`;
+}
+
+/** Cities as the engine takes them: points it may name (`whereabouts`). */
+export function toPlaces(cities: readonly City[]): readonly DispatchPlace[] {
+  return cities.map((city) => ({ lat: city.lat, lon: city.lon, label: cityLabel(city) }));
+}

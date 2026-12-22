@@ -1,6 +1,6 @@
 import { deathPointAt, formatDistance, nearestPlace } from '@pidge/flight-sim';
 
-import type { City } from './cities';
+import { cityLabel, type City } from './cities';
 
 /**
  * One row of `public.columbarium` (`supabase/migrations/0012_columbarium.sql`,
@@ -91,6 +91,5 @@ function placeOfDeath(row: ColumbariumRow, cities: readonly City[]): string | nu
     diedAtMs,
   );
   const city = nearestPlace(cities, point);
-  if (city === null) return null;
-  return `${city.name}, ${city.admin1 ?? city.countryCode}`;
+  return city === null ? null : cityLabel(city);
 }

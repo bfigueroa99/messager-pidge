@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { arcSegments, maxZoomForMinVisibleKm, projectSegments, type PublicFlight, type Viewport } from '@pidge/flight-sim';
 
 import { APP_NAME } from '../../src/config/app-name';
+import { CITIES, toPlaces } from '../../src/data/cities';
 import { FlightMap } from '../../src/ui/screens/FlightMap';
 import { FlightScreen, MIN_VISIBLE_KM } from '../../src/ui/screens/FlightScreen';
 import { useChartViewport } from '../../src/ui/screens/use-chart-viewport';
@@ -80,6 +81,8 @@ const FLIGHT_SCREEN_DEMO_FLIGHT: PublicFlight = {
   simVersion: 1,
 };
 
+const PLACES = toPlaces(CITIES);
+
 function FlightScreenStory({ frozenAtMs }: StoryProps) {
   const nowMs = frozenAtMs ?? FLIGHT_SCREEN_DEFAULT_NOW_MS;
   const viewport = useChartViewport();
@@ -89,6 +92,7 @@ function FlightScreenStory({ frozenAtMs }: StoryProps) {
         flight={FLIGHT_SCREEN_DEMO_FLIGHT}
         originName="Los Angeles"
         destinationName="New York"
+        places={PLACES}
         viewport={viewport}
         now={() => nowMs}
       />

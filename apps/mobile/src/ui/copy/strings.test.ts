@@ -17,6 +17,12 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   offline: { key: 'offline' },
   flightMapLabel: { key: 'flightMapLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: '6 hours 40 minutes away' },
   flightCardLabel: { key: 'flightCardLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: 'arriving', distance: '2,446 miles' },
+  seeInFlight: { key: 'seeInFlight' },
+  inFlightTitle: { key: 'inFlightTitle' },
+  inFlightBird: { key: 'inFlightBird', birdName: 'Wren', recipientName: 'Ana' },
+  inFlightBirdLabel: { key: 'inFlightBirdLabel', birdName: null, recipientName: 'Ana', timeLeft: 'arriving' },
+  inFlightEmpty: { key: 'inFlightEmpty' },
+  inFlightGone: { key: 'inFlightGone' },
   loftPickerTitle: { key: 'loftPickerTitle' },
   loftPickerSearchLabel: { key: 'loftPickerSearchLabel' },
   loftPickerNoResults: { key: 'loftPickerNoResults' },
@@ -129,5 +135,11 @@ describe('the Columbarium copy', () => {
   it('[M2-04] an empty Columbarium says so plainly, in the canon voice', () => {
     expect(t(SAMPLE_COPY.columbariumEmpty)).toBe('No bird has been lost.');
     expect(t(SAMPLE_COPY.columbariumTitle)).toBe('The Columbarium');
+  });
+});
+
+describe('the in-flight copy', () => {
+  it('[M5-02] the in-flight line stands without a weather half when there is no weather to report', () => {
+    expect(t({ ...SAMPLE_COPY.inFlight, weatherNote: null })).toBe('Over Nebraska.');
   });
 });

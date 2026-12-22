@@ -202,4 +202,16 @@ describe('handleRelease', () => {
 
     expect(result.status).toBe(400);
   });
+
+  it('[M5-02] a release answers with when the bird left and when it is due, and nothing about its fate', async () => {
+    const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps());
+
+    expect(result.status).toBe(200);
+    expect(result.body).toEqual({
+      flightId: 'flight-1',
+      departsAtMs: SERVER_NOW_MS,
+      arrivesAtMs: SERVER_NOW_MS + 1_000,
+      distanceKm: 3936,
+    });
+  });
 });

@@ -155,6 +155,11 @@ export async function handleRelease(
 
   return {
     status: 200,
-    body: { flightId, arrivesAtMs: plan.pub.arrivesAtMs, distanceKm: plan.pub.distanceKm },
+    body: {
+      flightId,
+      departsAtMs: plan.pub.departsAtMs,
+      arrivesAtMs: plan.pub.arrivesAtMs,
+      distanceKm: plan.pub.distanceKm,
+    },
   };
 }

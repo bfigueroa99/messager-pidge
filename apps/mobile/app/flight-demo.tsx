@@ -3,6 +3,7 @@ import type { PublicFlight } from '@pidge/flight-sim';
 
 import { FlightScreen } from '../src/ui/screens/FlightScreen';
 import { useChartViewport } from '../src/ui/screens/use-chart-viewport';
+import { CITIES, toPlaces } from '../src/data/cities';
 import { createClockDeps } from '../src/data/clock-deps';
 
 // Placeholder demo data, named honestly as a demo — there is no real
@@ -20,6 +21,8 @@ import { createClockDeps } from '../src/data/clock-deps';
 // keeps compounding a non-1 scale for as long as the process lives, so a
 // screen opened long after launch would read as already finished.
 const DURATION_MS = 79_380_000; // LA-NYC, matching FlightCard's own fixture
+
+const PLACES = toPlaces(CITIES);
 
 function makeDemoFlight(): PublicFlight {
   // Anchored to the moment this route mounts, 40% through the flight, so
@@ -48,6 +51,7 @@ export default function FlightDemoRoute() {
       flight={flight}
       originName="Los Angeles"
       destinationName="New York"
+      places={PLACES}
       viewport={viewport}
       now={clock.now}
     />

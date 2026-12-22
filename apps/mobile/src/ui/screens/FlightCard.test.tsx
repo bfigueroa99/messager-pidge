@@ -157,3 +157,26 @@ describe('FlightCard, read aloud', () => {
     }
   });
 });
+
+describe('FlightCard, with places it can name', () => {
+  const now = T0 + (FLIGHT.arrivesAtMs - FLIGHT.departsAtMs) * 0.4;
+  const DENVER = { lat: 39.7392, lon: -104.9903, label: 'Denver, Colorado' };
+
+  it('[M5-02] says where the bird is, in the product\'s own in-flight line, and reads it out with the rest', () => {
+    render(
+      <FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" places={[DENVER]} now={() => now} />,
+    );
+    const note = screen.getByText(/Denver, Colorado\.$/).textContent!;
+    expect(note).toMatch(/^(Over|About \d+ mi from) Denver, Colorado\.$/);
+    expect(screen.getByTestId('flight-card').getAttribute('aria-label')).toBe(
+      `Los Angeles to New York, 13 hours 13 minutes away. 2,446 miles. ${note}`,
+    );
+  });
+
+  it('[M5-02] claims no weather, because none is on record for the flight', () => {
+    render(
+      <FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" places={[DENVER]} now={() => now} />,
+    );
+    expect(document.body.textContent).not.toMatch(/wind|weather|storm|null|undefined/i);
+  });
+});

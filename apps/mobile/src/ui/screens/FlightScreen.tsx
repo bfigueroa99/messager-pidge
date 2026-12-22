@@ -8,6 +8,7 @@ import {
   maxZoomForMinVisibleKmWithFit,
   projectPointWithFit,
   projectSegmentsWithFit,
+  type DispatchPlace,
   type PublicFlight,
   type Viewport,
 } from '@pidge/flight-sim';
@@ -38,6 +39,10 @@ export interface FlightScreenProps {
   readonly destinationName: string;
   readonly viewport: Viewport;
   readonly unit?: 'imperial' | 'metric';
+  /** Places the in-flight line may name — see `FlightCard`. Keep the array the
+   * same between renders: this screen draws up to 60 times a second, and a new
+   * one each time would make the card do so too. */
+  readonly places?: readonly DispatchPlace[];
   /** The current time, in epoch ms — the server-corrected clock, never
    * `Date.now()` read from inside this component. Same contract as
    * `FlightCard`'s own required `now` prop. */
@@ -71,6 +76,7 @@ export function FlightScreen({
   destinationName,
   viewport,
   unit = 'imperial',
+  places,
   now,
   reducedMotion: reducedMotionProp,
 }: FlightScreenProps) {
@@ -160,6 +166,7 @@ export function FlightScreen({
         originName={originName}
         destinationName={destinationName}
         unit={unit}
+        places={places}
         now={now}
       />
     </View>

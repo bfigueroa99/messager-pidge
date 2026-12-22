@@ -19,7 +19,11 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-const RESULT: ComposeReleaseResult = { flightId: 'flight-1', arrivesAtMs: 1_700_000_000_000 };
+const RESULT: ComposeReleaseResult = {
+  flightId: 'flight-1',
+  departsAtMs: 1_699_920_000_000,
+  arrivesAtMs: 1_700_000_000_000,
+};
 const NOTE_PLACEHOLDER = 'Write your note.';
 
 describe('ComposeScreen', () => {

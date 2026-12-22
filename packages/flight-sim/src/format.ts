@@ -48,7 +48,7 @@ export function formatEtaSpoken(remainingMs: number): string {
   return `${parts.map(([count, unit]) => plural(count, unit)).join(' ')} away`;
 }
 
-const KM_PER_MILE = 1.609344;
+export const KM_PER_MILE = 1.609344;
 
 function withThousands(n: number): string {
   return Math.round(n)

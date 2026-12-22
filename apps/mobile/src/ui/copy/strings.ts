@@ -18,7 +18,9 @@ export type Copy =
   /** Tone-of-voice table row: "Send confirmed". */
   | { key: 'sendConfirmed'; releasedAt: string; dueAt: string }
   /** Tone-of-voice table row: "In flight". */
-  | { key: 'inFlight'; locationNote: string; weatherNote: string }
+  /** `weatherNote` is `null` while no weather is on record for the flight
+   * (M5-02): the line says where the bird is and leaves the rest unsaid. */
+  | { key: 'inFlight'; locationNote: string; weatherNote: string | null }
   /** Tone-of-voice table row: "Arrival". */
   | { key: 'arrival'; senderName: string }
   /** Tone-of-voice table row: "Death". The note itself is never named or
@@ -33,6 +35,16 @@ export type Copy =
    * `distance` are `formatEtaSpoken`'s and `formatDistanceSpoken`'s. */
   | { key: 'flightMapLabel'; originName: string; destinationName: string; timeLeft: string }
   | { key: 'flightCardLabel'; originName: string; destinationName: string; timeLeft: string; distance: string }
+  /** The birds a person has in the air (M5-02). `birdName` is `null` for a
+   * flight released without naming a bird; the label is the line and its time
+   * as a screen reader says them. `inFlightGone` gives no reason on purpose:
+   * arriving and falling are told elsewhere, by scenes of their own. */
+  | { key: 'seeInFlight' }
+  | { key: 'inFlightTitle' }
+  | { key: 'inFlightBird'; birdName: string | null; recipientName: string }
+  | { key: 'inFlightBirdLabel'; birdName: string | null; recipientName: string; timeLeft: string }
+  | { key: 'inFlightEmpty' }
+  | { key: 'inFlightGone' }
   /** Follows `offline` on the loft picker and the invite screen (M5-05): what
    * to do about it, in the plain English §5 asks of both. */
   | { key: 'checkConnection' }
@@ -87,12 +99,16 @@ export type Copy =
   | { key: 'inviteNotALink' }
   | { key: 'inviteCannotBeUsed' };
 
+function birdAndRecipient({ birdName, recipientName }: { birdName: string | null; recipientName: string }): string {
+  return birdName === null ? `To ${recipientName}` : `${birdName}, to ${recipientName}`;
+}
+
 export function t(copy: Copy): string {
   switch (copy.key) {
     case 'sendConfirmed':
       return `Released ${copy.releasedAt}. Due ${copy.dueAt}.`;
     case 'inFlight':
-      return `${copy.locationNote}. ${copy.weatherNote}.`;
+      return copy.weatherNote === null ? `${copy.locationNote}.` : `${copy.locationNote}. ${copy.weatherNote}.`;
     case 'arrival':
       return `A pigeon has arrived from ${copy.senderName}.`;
     case 'death':
@@ -105,6 +121,18 @@ export function t(copy: Copy): string {
       return `A pigeon from ${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}.`;
     case 'flightCardLabel':
       return `${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}. ${copy.distance}.`;
+    case 'seeInFlight':
+      return 'See the birds in the air';
+    case 'inFlightTitle':
+      return 'In the air';
+    case 'inFlightBird':
+      return birdAndRecipient(copy);
+    case 'inFlightBirdLabel':
+      return `${birdAndRecipient(copy)}, ${copy.timeLeft}.`;
+    case 'inFlightEmpty':
+      return 'No bird is in the air.';
+    case 'inFlightGone':
+      return 'This bird is no longer in the air.';
     case 'checkConnection':
       return 'Check your connection and try again.';
     case 'loftPickerTitle':

@@ -21,6 +21,8 @@ const MAX_NOTE_LENGTH = 280;
 
 export interface ComposeReleaseResult {
   readonly flightId: string;
+  /** Both from the server's own clock, never the device's. */
+  readonly departsAtMs: number;
   readonly arrivesAtMs: number;
 }
 
@@ -49,11 +51,15 @@ export interface ComposeScreenProps {
   readonly distanceKm: number;
   /**
    * Called once release has actually succeeded and the ~1.2s ceremony has
-   * finished — the caller's cue for the "optimistic navigation to the
-   * flight screen" this item's own "Do" line asks for. Never called on
-   * failure.
+   * finished — the caller's cue to show what it came to (`ReleasedScreen`).
+   * Never called on failure.
    */
   readonly onReleased: (result: ComposeReleaseResult) => void;
+  /**
+   * `[M5-02]` Offered when a release went unanswered and nobody knows whether
+   * the bird left: the one place to find out before releasing it again.
+   */
+  readonly onSeeInFlight?: () => void;
 }
 
 type Phase = 'composing' | 'confirming' | 'releasing';
@@ -94,7 +100,7 @@ function previewDueIn(distanceKm: number): string {
  * filled button, the focus goes to the sentence and not to a button, and
  * Escape or the system's back button returns to the note.
  */
-export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: ComposeScreenProps) {
+export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onSeeInFlight }: ComposeScreenProps) {
   const [note, setNote] = useState('');
   const [phase, setPhase] = useState<Phase>('composing');
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -170,6 +176,11 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
           )}
         </View>
       ) : null}
+      {failure === 'unanswered' && onSeeInFlight !== undefined ? (
+        <Pressable accessibilityRole="button" onPress={onSeeInFlight} style={sharedStyles.button}>
+          <Text style={sharedStyles.buttonLabel}>{t({ key: 'seeInFlight' })}</Text>
+        </Pressable>
+      ) : null}
       <TextInput
         ref={noteRef}
         style={styles.input}
@@ -187,9 +198,9 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
           accessibilityRole="button"
           disabled={!canRelease}
           onPress={openConfirm}
-          style={[styles.button, !canRelease && styles.buttonDisabled]}
+          style={[sharedStyles.button, !canRelease && styles.buttonDisabled]}
         >
-          <Text style={styles.buttonLabel}>{t({ key: 'composeReleaseLabel' })}</Text>
+          <Text style={sharedStyles.buttonLabel}>{t({ key: 'composeReleaseLabel' })}</Text>
         </Pressable>
       ) : null}
       {phase !== 'composing' ? (
@@ -204,18 +215,18 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased }: C
               <Pressable
                 accessibilityRole="button"
                 onPress={dismissConfirm}
-                style={[styles.button, styles.buttonPrimary]}
+                style={[sharedStyles.button, styles.buttonPrimary]}
               >
-                <Text style={[styles.buttonLabel, styles.buttonLabelPrimary]}>
+                <Text style={[sharedStyles.buttonLabel, styles.buttonLabelPrimary]}>
                   {t({ key: 'composeKeepWritingLabel' })}
                 </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={startRelease}
-                style={[styles.button, styles.buttonIrreversible]}
+                style={[sharedStyles.button, styles.buttonIrreversible]}
               >
-                <Text style={[styles.buttonLabel, styles.buttonLabelIrreversible]}>
+                <Text style={[sharedStyles.buttonLabel, styles.buttonLabelIrreversible]}>
                   {t({ key: 'composeReleaseLabel' })}
                 </Text>
               </Pressable>
@@ -251,15 +262,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     marginBottom: SPACING.md,
   },
-  button: {
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: 8,
-    borderColor: COLORS.controlBorder,
-    borderWidth: 1,
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
-  },
   buttonPrimary: {
     backgroundColor: COLORS.ink,
     borderColor: COLORS.ink,
@@ -269,11 +271,6 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.5,
-  },
-  buttonLabel: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
   },
   buttonLabelPrimary: {
     color: COLORS.paper,

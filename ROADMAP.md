@@ -1961,6 +1961,8 @@ this same gap.
 - Replace `compose-deps.ts`'s placeholder too, and tell its failures apart with
   `ReleaseFailure` (M5-05): `notReached` only when the request never went out,
   `refused` for a 4xx, and nothing for a request that went unanswered.
+- Replace `in-flight-deps.ts`'s placeholder with the query
+  `supabase/tests/rls/in-flight.test.ts` already runs (M5-02).
 
 **Do NOT:**
 - Do not stub a fake Supabase client that "succeeds" without a real project —
@@ -2587,6 +2589,72 @@ size, so the title and `FlightCard` were laid out below the bottom edge: at
 **Resolution note:** jsdom has no layout, so the first criterion is measured in
 a real Chromium over the exported app (`tests/scripts/measure-web.mjs`), at
 390×844, 320×568, 1280×800, 844×390 and 320×256.
+
+---
+
+### [x] M5-02 — A bird released can be found again
+
+**Status:** done · **Size:** M · **Depends on:** M1-07, M3-04, M5-01
+**From:** issue #6
+
+**Why:** §5 has a line for a confirmed release, one for a bird in flight and
+one for an empty loft; the first two were in the catalogue and on no screen.
+Releasing a bird led to a demonstration flight, and there was no way back to
+one already released.
+
+**Do:**
+- `ReleasedScreen`: "Released 4:12 PM. Due tomorrow, 2:14 PM.", and the way to
+  the birds in the air. The release function now answers with when the bird
+  left, by the server's clock.
+- `InFlightScreen` (`/in-flight`): the caller's own birds, each with who it is
+  for and the time it has left, the next to land first; opening one shows its
+  flight (`/flight/[id]`).
+- §5's in-flight line on the flight card: over which place the bird is, or how
+  far the nearest one is.
+- After a release nobody answered, compose offers the list: the one place to
+  find out whether the bird left.
+
+**Do NOT:**
+- No bird on its way *to* the caller (§6, `Q-007`). No reason given for a bird
+  no longer in the air: arriving and falling have scenes of their own. No
+  counts, percentages, speeds or undo (§6, §8). No weather nobody recorded.
+
+**Acceptance criteria:**
+- [x] confirms a release in the words the product promised
+- [x] a release leads to its confirmation and then to the birds in the air, never to a demonstration
+- [x] lists every bird the person has in the air, who it is for and the time it has left
+- [x] a bird the loft no longer lists leaves within a minute, and a missed look does not empty the list
+- [x] a released bird can be found again: its route, its time left and where it is
+- [x] a bird that is not in the air says only that, whatever became of it
+- [x] says over which place the bird is only when it really is over it
+- [x] claims no weather, because none is on record for the flight
+- [x] the sender reads each bird by its name and who it is for, the next to land first
+- [x] a bird on its way to someone is not in their list, nor in a stranger's
+- [x] a doomed bird reads exactly like any other until it falls, and then is gone
+- [x] the sender's list does not change when the recipient blocks them
+- [x] when nobody knows if the bird left, the way to find out is on the screen and keeps the note
+
+**Touches:** `packages/flight-sim/src/in-flight.ts`,
+`packages/flight-sim/src/due-at.ts`, `apps/mobile/src/data/in-flight.ts`,
+`apps/mobile/src/data/in-flight-deps.ts`, `apps/mobile/src/data/use-in-flight.ts`,
+`apps/mobile/src/ui/screens/`, `apps/mobile/app/`,
+`supabase/functions/release-pigeon/handler.ts`,
+`supabase/tests/rls/in-flight.test.ts`
+
+**Resolution note:** no schema change. The list is one query over what the
+policies and the column grant of 0010 already let a sender read;
+`supabase/tests/rls/in-flight.test.ts` runs it. `flights.origin_label` and
+`dest_label` are never written, so both ends are named after the nearest
+bundled city, which is where a loft is snapped to anyway.
+
+The second half of §5's line ("Holding against a headwind.") cannot be said
+yet. Every bird is released into still air (`DEFAULT_CONDITIONS`), and no
+column keeps what the air was: that needs a source of weather, a migration and
+a change to `release_pigeon`. `inFlight` takes `weatherNote: null` until then.
+
+§5's empty loft was already on the loft screen (M3-04). Compose does not say it,
+because it does not know which birds are home: that comes with choosing a
+correspondent and a bird (M4-02).
 
 ---
 

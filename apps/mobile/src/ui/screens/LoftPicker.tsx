@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { CITIES } from '../../data/cities';
+import { CITIES, cityLabel } from '../../data/cities';
 import { searchCities } from '../../data/city-search';
 import type { City } from '../../data/cities';
 import { ALERT } from '../alert';
@@ -88,7 +88,7 @@ export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
       ) : null}
       <ScrollView>
         {results.map((city) => {
-          const label = city.admin1 !== null ? `${city.name}, ${city.admin1}` : `${city.name}, ${city.countryCode}`;
+          const label = cityLabel(city);
           return (
             <Pressable key={city.id} onPress={() => handleSelect(city)} style={styles.row}>
               <Text style={styles.rowText}>
