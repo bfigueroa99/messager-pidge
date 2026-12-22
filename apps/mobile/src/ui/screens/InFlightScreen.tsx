@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import type { City } from '../../data/cities';
@@ -11,8 +10,6 @@ import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
-const TICK_MS = 1000;
-
 export interface InFlightScreenProps {
   readonly deps: InFlightDeps;
   readonly cities: readonly City[];
@@ -24,24 +21,13 @@ export interface InFlightScreenProps {
 /**
  * `[M5-02]` The birds this person has released and that are still in the air,
  * each with who it is for and the time it has left; opening one shows its
- * flight. Which birds, in what order and the words for the time all come from
- * `toInFlightEntries`; this only draws. No counts, percentages or progress
- * bars (§6).
+ * flight. Which birds and in what order come from `useInFlight`, the words for
+ * the time from `toInFlightEntries`; this only draws. No counts, percentages
+ * or progress bars (§6).
  */
 export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProps) {
-  const load = useInFlight(deps, cities);
-  const [nowMs, setNowMs] = useState(() => now());
-
-  // Read through a ref, as `FlightCard` does, so an inline `now` never
-  // restarts the interval before it has ticked.
-  const nowRef = useRef(now);
-  nowRef.current = now;
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(nowRef.current()), TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-
-  const entries = load.state === 'ready' ? toInFlightEntries(load.birds, nowMs) : [];
+  const load = useInFlight(deps, cities, now);
+  const entries = load.state === 'ready' ? toInFlightEntries(load.birds, load.nowMs) : [];
 
   return (
     <ScrollView style={sharedStyles.screen} testID="in-flight-screen">

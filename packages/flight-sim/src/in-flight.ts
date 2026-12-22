@@ -5,18 +5,34 @@ import { nearestPlace } from './place';
 import { flightStateAt } from './state';
 import type { PublicFlight } from './types';
 
+/** How long the loft's word that a bird is in the air holds once this clock
+ * has it landed. Whoever asks the loft again should do so twice in this time,
+ * so that one missed answer changes nothing. */
+export const LISTING_HOLDS_MS = 2 * 60_000;
+
 /**
- * The birds still in the air at `nowMs`, the next to land first (M5-02). Goes
- * by arrival time alone: a bird that fell is only known to have fallen once
- * the database stops listing it (INV-5).
+ * Which of the birds the loft listed at `listedAtMs` are still in the air at
+ * `nowMs`, the next to land first (M5-02). Both are this device's clock, which
+ * may be minutes off, so it never overrules the loft: a bird is in the air
+ * until its arrival or for `LISTING_HOLDS_MS` after the loft last said so,
+ * whichever is later. In between it is arriving. After that, with no word from
+ * the loft, its time has passed and it is taken to have landed.
+ *
+ * Goes by arrival time alone: a bird that fell is only known to have fallen
+ * once the database stops listing it (INV-5).
  */
-export function inFlight<T extends { readonly arrivesAtMs: number }>(birds: readonly T[], nowMs: number): T[] {
+export function inFlight<T extends { readonly arrivesAtMs: number }>(
+  birds: readonly T[],
+  { listedAtMs, nowMs }: { readonly listedAtMs: number; readonly nowMs: number },
+): T[] {
   for (const bird of birds) {
     if (!Number.isFinite(bird.arrivesAtMs)) {
       throw new RangeError(`inFlight: arrivesAtMs must be a finite epoch ms, got ${bird.arrivesAtMs}`);
     }
   }
-  return birds.filter((bird) => bird.arrivesAtMs > nowMs).sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
+  return birds
+    .filter((bird) => nowMs < Math.max(bird.arrivesAtMs, listedAtMs + LISTING_HOLDS_MS))
+    .sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
 }
 
 /** Within this of a city's centre, "over" it is true enough to say. */

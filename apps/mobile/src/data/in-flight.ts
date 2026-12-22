@@ -1,4 +1,4 @@
-import { formatEta, formatEtaSpoken, inFlight, nearestPlace, type LatLng, type PublicFlight } from '@pidge/flight-sim';
+import { formatEta, formatEtaSpoken, nearestPlace, type LatLng, type PublicFlight } from '@pidge/flight-sim';
 
 import type { City } from './cities';
 
@@ -83,9 +83,10 @@ export function toInFlightBird(row: InFlightRow, cities: readonly City[]): InFli
   };
 }
 
-/** Who is still up, in what order, and for how long all come from the engine. */
+/** The words for birds already known to be in the air, in the order given:
+ * which ones those are is `useInFlight`'s to say. */
 export function toInFlightEntries(birds: readonly InFlightBird[], nowMs: number): InFlightEntry[] {
-  return inFlight(birds, nowMs).map(({ id, birdName, recipientName, arrivesAtMs }) => ({
+  return birds.map(({ id, birdName, recipientName, arrivesAtMs }) => ({
     id,
     birdName,
     recipientName,

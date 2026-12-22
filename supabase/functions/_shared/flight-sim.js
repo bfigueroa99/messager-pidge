@@ -794,13 +794,14 @@ function formatDueDayFirst(dueAtMs, nowMs, offsetMinutesAt) {
 }
 
 // packages/flight-sim/src/in-flight.ts
-function inFlight(birds, nowMs) {
+var LISTING_HOLDS_MS = 2 * 6e4;
+function inFlight(birds, { listedAtMs, nowMs }) {
   for (const bird of birds) {
     if (!Number.isFinite(bird.arrivesAtMs)) {
       throw new RangeError(`inFlight: arrivesAtMs must be a finite epoch ms, got ${bird.arrivesAtMs}`);
     }
   }
-  return birds.filter((bird) => bird.arrivesAtMs > nowMs).sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
+  return birds.filter((bird) => nowMs < Math.max(bird.arrivesAtMs, listedAtMs + LISTING_HOLDS_MS)).sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
 }
 var OVER_KM = 100;
 var ROUNDED_TO = 10;
@@ -842,6 +843,7 @@ export {
   DEFAULT_CONDITIONS,
   HOME_LEG_HAZARD_FACTOR,
   KM_PER_MILE,
+  LISTING_HOLDS_MS,
   MAX_DEATH_PROBABILITY,
   MAX_FLIGHT_MS,
   MAX_WIND_COMPONENT_KMH,

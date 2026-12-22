@@ -24,10 +24,11 @@ export interface SentFlightScreenProps {
 /**
  * `[M5-02]` One of the caller's own birds, found again from the list. A bird
  * that is no longer in the air says only that: whether it arrived or fell is
- * told by the scenes made for it (M1-21, M1-22), not guessed at here.
+ * told by the scenes made for it (M1-21, M1-22), not guessed at here. When it
+ * stops being in the air is `useInFlight`'s to say, for this and for the list.
  */
 export function SentFlightScreen({ deps, flightId, cities, now, viewport }: SentFlightScreenProps) {
-  const load = useInFlight(deps, cities);
+  const load = useInFlight(deps, cities, now);
   const places = useMemo(() => toPlaces(cities), [cities]);
   const bird = load.state === 'ready' ? load.birds.find(({ id }) => id === flightId) : undefined;
 

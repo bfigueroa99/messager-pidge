@@ -2788,6 +2788,12 @@ one already released.
 - [x] a release leads to its confirmation and then to the birds in the air, never to a demonstration
 - [x] lists every bird the person has in the air, who it is for and the time it has left
 - [x] a bird the loft no longer lists leaves within a minute, and a missed look does not empty the list
+- [x] a bird the loft has just listed is in the air, however late this clock says it is
+- [x] once its time has passed, a listing is believed until the next two looks have had their chance
+- [x] say the same of a bird on a clock that is right, fast or slow
+- [x] neither says "arriving" for ever when the loft stops answering
+- [x] an answer that comes late does not put back a bird a newer one had let go
+- [x] the bird pressed in the list is the one its page shows
 - [x] a released bird can be found again: its route, its time left and where it is
 - [x] a bird that is not in the air says only that, whatever became of it
 - [x] says over which place the bird is only when it really is over it
@@ -2815,6 +2821,13 @@ The second half of §5's line ("Holding against a headwind.") cannot be said
 yet. Every bird is released into still air (`DEFAULT_CONDITIONS`), and no
 column keeps what the air was: that needs a source of weather, a migration and
 a change to `release_pigeon`. `inFlight` takes `weatherNote: null` until then.
+
+Whether a bird is still in the air is decided once, by the engine's `inFlight`,
+and reaches both screens through `useInFlight`. The phone's clock may be minutes
+off, so it never overrules the loft: a listed bird is in the air until its
+arrival, or for two looks after the loft last listed it, whichever is later, and
+reads "arriving" in between. The first version went by the phone's clock in the
+list and by the loft in the page, so they contradicted each other.
 
 §5's empty loft was already on the loft screen (M3-04). Compose does not say it,
 because it does not know which birds are home: that comes with choosing a

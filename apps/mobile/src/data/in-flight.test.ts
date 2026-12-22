@@ -1,3 +1,5 @@
+import { inFlight } from '@pidge/flight-sim';
+
 import { RELEASED_AT, UNNAMED_TO_ELI, WREN_TO_ANA } from './__fixtures__/in-flight';
 import { CITIES } from './cities';
 import { toInFlightBird, toInFlightEntries } from './in-flight';
@@ -28,11 +30,12 @@ describe('the birds in the air, in words', () => {
 
   it('[M5-02] each bird has the time it has left, the next to land first, and a landed one is not listed', () => {
     const birds = [WREN_TO_ANA, UNNAMED_TO_ELI].map((row) => toInFlightBird(row, CITIES));
-    expect(toInFlightEntries(birds, RELEASED_AT + HOUR)).toEqual([
+    const entriesAt = (nowMs: number) => toInFlightEntries(inFlight(birds, { listedAtMs: RELEASED_AT, nowMs }), nowMs);
+    expect(entriesAt(RELEASED_AT + HOUR)).toEqual([
       { id: 'flight-eli', birdName: null, recipientName: 'Eli', timeLeft: '15h away', timeLeftSpoken: '15 hours away' },
       { id: 'flight-wren', birdName: 'Wren', recipientName: 'Ana', timeLeft: '21h away', timeLeftSpoken: '21 hours away' },
     ]);
-    expect(toInFlightEntries(birds, RELEASED_AT + 17 * HOUR).map((entry) => entry.id)).toEqual(['flight-wren']);
+    expect(entriesAt(RELEASED_AT + 17 * HOUR).map((entry) => entry.id)).toEqual(['flight-wren']);
   });
 
   it('[M5-02] a correspondent whose name cannot be read is named by where the bird is going', () => {

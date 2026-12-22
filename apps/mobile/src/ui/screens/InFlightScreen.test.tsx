@@ -80,6 +80,40 @@ describe('InFlightScreen', () => {
     expect(screen.getByText('To Eli')).toBeTruthy();
   });
 
+  it('[M5-02] on a phone whose clock runs fast, a bird the loft still lists is arriving, not gone', async () => {
+    nowMs = RELEASED_AT + 22 * HOUR + 2 * MINUTE;
+    const list = jest.fn<ReturnType<InFlightDeps['list']>, []>().mockResolvedValue([WREN_TO_ANA]);
+    await open({ list });
+    expect(screen.getByRole('button', { name: 'Wren, to Ana, arriving.' }).textContent).toBe('Wren, to Anaarriving');
+    expect(screen.queryByText('No bird is in the air.')).toBeNull();
+
+    // For as long as the loft says so, and no longer.
+    await pass(3 * MINUTE);
+    expect(screen.getByText('arriving')).toBeTruthy();
+    list.mockResolvedValue([]);
+    await pass(MINUTE);
+    expect(screen.getByText('No bird is in the air.')).toBeTruthy();
+  });
+
+  it('[M5-02] an answer that comes late does not put back a bird a newer one had let go', async () => {
+    let answerLate!: (rows: Awaited<ReturnType<InFlightDeps['list']>>) => void;
+    const list = jest
+      .fn<ReturnType<InFlightDeps['list']>, []>()
+      .mockResolvedValueOnce([WREN_TO_ANA, UNNAMED_TO_ELI])
+      .mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)))
+      .mockResolvedValue([UNNAMED_TO_ELI]);
+    await open({ list });
+    await pass(MINUTE);
+    await pass(MINUTE);
+    expect(list).toHaveBeenCalledTimes(3);
+    expect(screen.queryByText('Wren, to Ana')).toBeNull();
+
+    answerLate([WREN_TO_ANA, UNNAMED_TO_ELI]);
+    await pass(0);
+    expect(screen.queryByText('Wren, to Ana')).toBeNull();
+    expect(screen.getByText('To Eli')).toBeTruthy();
+  });
+
   it('[M5-02] with nothing in the air it says so, and an unreachable loft never reads as that', async () => {
     const empty = await open(createFakeInFlightDeps([]));
     expect(screen.getByText('No bird is in the air.')).toBeTruthy();

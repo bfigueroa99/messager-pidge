@@ -1,6 +1,6 @@
 import { LAX, NYC, TOKYO } from './__fixtures__/cities';
 import { formatEta } from './format';
-import { inFlight, whereabouts } from './in-flight';
+import { inFlight, LISTING_HOLDS_MS, whereabouts } from './in-flight';
 import type { DispatchPlace } from './passage';
 import type { PublicFlight } from './types';
 
@@ -27,7 +27,7 @@ describe('inFlight', () => {
       { id: 'landing now', arrivesAtMs: T0 },
       { id: 'soon', arrivesAtMs: T0 + HOUR },
     ];
-    expect(inFlight(birds, T0).map((bird) => bird.id)).toEqual(['soon', 'late']);
+    expect(inFlight(birds, { listedAtMs: T0 - HOUR, nowMs: T0 }).map((bird) => bird.id)).toEqual(['soon', 'late']);
     // The caller's own list is left as it was.
     expect(birds[0]!.id).toBe('late');
   });
@@ -37,8 +37,28 @@ describe('inFlight', () => {
       { id: 'a', arrivesAtMs: T0 + HOUR },
       { id: 'b', arrivesAtMs: T0 + HOUR },
     ];
-    expect(inFlight(tied, T0).map((bird) => bird.id)).toEqual(['a', 'b']);
-    expect(() => inFlight([{ arrivesAtMs: Number.NaN }], T0)).toThrow(RangeError);
+    expect(inFlight(tied, { listedAtMs: T0, nowMs: T0 }).map((bird) => bird.id)).toEqual(['a', 'b']);
+    expect(() => inFlight([{ arrivesAtMs: Number.NaN }], { listedAtMs: T0, nowMs: T0 })).toThrow(RangeError);
+  });
+});
+
+describe('inFlight, when this clock and the loft disagree', () => {
+  const bird = { arrivesAtMs: T0 };
+  const isUp = (listedAtMs: number, nowMs: number) => inFlight([bird], { listedAtMs, nowMs }).length === 1;
+
+  it('[M5-02] a bird the loft has just listed is in the air, however late this clock says it is', () => {
+    expect(isUp(T0 + 2 * 60_000, T0 + 2 * 60_000)).toBe(true);
+    expect(isUp(T0 + 5 * HOUR, T0 + 5 * HOUR)).toBe(true);
+  });
+
+  it('[M5-02] once its time has passed, a listing is believed until the next two looks have had their chance', () => {
+    const listedAtMs = T0 - 1000;
+    expect(isUp(listedAtMs, listedAtMs + LISTING_HOLDS_MS - 1)).toBe(true);
+    expect(isUp(listedAtMs, listedAtMs + LISTING_HOLDS_MS)).toBe(false);
+  });
+
+  it('[M5-02] before its time, a bird stays in the air however old the listing', () => {
+    expect(isUp(T0 - 20 * HOUR, T0 - 1)).toBe(true);
   });
 });
 
@@ -49,6 +69,14 @@ describe('whereabouts', () => {
 
   it('[M5-02] says over which place the bird is only when it really is over it', () => {
     expect(whereabouts(flight(), [LOS_ANGELES, DENVER], T0 + 60_000, 'imperial')).toBe('Over Los Angeles, California');
+  });
+
+  it('[M5-02] a hundred kilometres is as far as "over" goes', () => {
+    // Due north of the bird, at the release: a degree is 111.2 km.
+    const north = (km: number): DispatchPlace => ({ lat: LAX.lat + km / 111.195, lon: LAX.lon, label: 'Bakersfield, CA' });
+    expect(whereabouts(flight(), [north(95)], T0, 'metric')).toBe('Over Bakersfield, CA');
+    expect(whereabouts(flight(), [north(106)], T0, 'metric')).toBe('About 110 km from Bakersfield, CA');
+    expect(whereabouts(flight(), [north(800)], T0, 'metric')).toBe('About 800 km from Bakersfield, CA');
   });
 
   it('[M5-02] away from every place it knows, says how far the nearest one is, never that it is there', () => {
