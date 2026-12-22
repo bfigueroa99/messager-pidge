@@ -79,26 +79,22 @@ the internet.
 Do not assume a working directory. Containers differ between firings.
 
 ```bash
-# 1. locate the checkout
-for d in /home/user/messager-pidge /workspace/messager-pidge "$PWD"; do
-  [ -d "$d/.git" ] && cd "$d" && break
-done
-
-# 2. if none of those had it, find it
-[ -d .git ] || cd "$(dirname "$(find / -maxdepth 6 -type d -name .git \
-     -path '*messager-pidge*' 2>/dev/null | head -1)")"
-
-# 3. if it still is not here, clone it fresh — do NOT give up
-[ -d .git ] || { git clone https://github.com/bfigueroa99/messager-pidge.git \
-     /home/user/messager-pidge && cd /home/user/messager-pidge; }
+# 1. find the checkout: a directory whose `origin` is this repository, never
+#    just any git repository (a rotation session starts inside another one)
+for d in "$PWD" /home/user/messager-pidge /workspace/messager-pidge; do git -C "$d" remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "$d" && break; done
+git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' || for g in $(find / -maxdepth 6 -type d -name .git -path '*messager-pidge*' 2>/dev/null); do git -C "${g%/.git}" remote get-url origin | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "${g%/.git}" && break; done
+# 2. if it still is not here, clone it fresh — do NOT give up
+git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' || { git clone https://github.com/bfigueroa99/messager-pidge.git /home/user/messager-pidge && cd /home/user/messager-pidge; }
+# each line stands alone: a session that splits the block keeps working
+git remote get-url origin 2>/dev/null | grep -Eiq '[/:]bfigueroa99/messager-pidge(\.git)?/?$' && cd "$(git rev-parse --show-toplevel)" || echo 'NO CHECKOUT of bfigueroa99/messager-pidge: report it'
 
 git fetch origin
 git checkout -B claude/app-development-loop-szg7yj origin/claude/app-development-loop-szg7yj
 git reset --hard origin/claude/app-development-loop-szg7yj
 git log --oneline -1     # confirm you are actually on the branch before continuing
 
-# 4. install dependencies — node_modules does NOT survive into a new container
-pnpm install             # ~2 seconds warm registry; required before anything else
+# 3. install dependencies — node_modules does NOT survive into a new container
+pnpm install             # required before anything else
 ```
 
 **`pnpm install` is not optional and it is not cached.** A fresh container
@@ -106,18 +102,26 @@ arrives with `node_modules` absent, so `tsc`, `eslint` and `jest` are all
 missing until you run it. Skipping this makes `pnpm run verify` fail for a
 reason that has nothing to do with your work.
 
-Timing, so you do not mistake slowness for a hang: `pnpm install` takes about
-2 seconds, and `pnpm run verify` takes about **60 seconds** — roughly 50 of
-which are the PGlite suite compiling Postgres to WASM. It is working, not stuck.
-Do not kill it and do not run it twice in parallel.
+Timing, so you do not mistake slowness for a hang: `pnpm run verify` is the
+slow step, most of it the PGlite suite compiling Postgres to WASM, and on a
+machine shared with other sessions it takes many times longer than on a quiet
+one. Give the call the longest timeout your shell allows; it is working, not
+stuck. Do not kill it and do not run it twice in parallel. (It used to say
+"about 60 seconds"; on 2026-12-21, beside other loops' gates, it took minutes.)
 
 Until 2026-08-20 the environment's configured source revision was
 `refs/heads/master`, a branch that **does not exist** in this repository
 (`Q-004`), and firings arrived with an empty, detached or missing checkout.
 The Routine now names its source explicitly, but containers still differ
-between firings, so steps 1–3 stay. A missing checkout is not a reason to stop.
+between firings, so steps 1–2 stay. A missing checkout is not a reason to stop.
 
-If after all three steps you still have no repository, stop and report that as
+Step 1 matches on `origin`, not on "a `.git` is here" (M0-24): a session that
+the turnos-loops rotation opens starts in the rotation's own checkout, and the
+old test took that as this repository whenever this one was cloned anywhere
+but `/home/user` or `/workspace`. `.claude/loop.md` carries the same lines,
+and `tests/repo-contract.test.ts` keeps the two identical.
+
+If after both steps you still have no repository, stop and report that as
 the finding (see the rule above) — but say so loudly, do not just end.
 
 ### The loop's branch is `claude/app-development-loop-szg7yj`, whatever your session says
@@ -144,12 +148,16 @@ next firing's orphan check (below) will find the work.
 node scripts/loop-orphans.mjs
 ```
 
-It lists remote branches holding an iteration's claim commit that the loop's
+It fetches every branch of `origin` itself (a clone made with `--branch` or
+`--depth` holds only one, and the script used to answer "none" from it), then
+lists remote branches holding an iteration's claim commit that the loop's
 branch lacks. A branch without a claim commit (a person's, or a review's) is
-never listed, so nothing here adopts unreviewed work.
+never listed, so nothing here adopts unreviewed work. **Exit 2 is "not
+checked"**: the fetch failed. Say so in your final message, never "none".
 
 - **`unfinished`** — the loop's branch has not moved, but the orphan still
-  holds a claim: that session died mid-item, or is still working. Leave it
+  holds a claim (a file under `.loop/claims/` it added, or the old
+  `current_item`): that session died mid-item, or is still working. Leave it
   alone; its item is still `todo` here and will be built from this branch.
 - **`adoptable`** — the loop's branch has not moved since, and the orphan's
   claim was released. That iteration is finished work:
@@ -169,8 +177,10 @@ never listed, so nothing here adopts unreviewed work.
 node scripts/loop-next.mjs
 ```
 
-It reads `.loop/state.json`, `ROADMAP.md`, `docs/QUESTIONS.md` and
-`docs/PRODUCT.md`, and answers with one action — `stop`, `wait`,
+It reads `.loop/state.json`, `ROADMAP.md`, `docs/QUESTIONS.md`,
+`docs/PRODUCT.md` and the owner's open GitHub issues (`gh api`; an issue no
+item names on an `**Issue:** #N` line goes in the list below, because the loop
+builds only ROADMAP.md — M0-27), and answers with one action — `stop`, `wait`,
 `hardening`, `audit`, `split`, `item` or `plan` — plus the list of things only
 a person can unblock. It is this section and §2 as code, with tests
 (`tests/loop-next.test.ts`). If its answer and your own reading of this file
@@ -209,7 +219,12 @@ Read in this order:
 3. `.loop/state.json`
 4. The **last 5** journal blocks (not the whole file): the newest files in
    `docs/journal/` by name, then the end of `docs/JOURNAL.md`
-5. `ROADMAP.md`
+5. Your item in `ROADMAP.md`: the block `node scripts/loop-next.mjs` prints
+   under its decision, or `node scripts/loop-next.mjs --show <ID>` for any
+   other item (a dependency, a parent). **Do not read `ROADMAP.md` whole**: it
+   outgrew one read, and the newest milestone, the one the loop builds next,
+   sits past the first page (M0-26). Search it when a mode needs more (Grep
+   for `**Status:**`, an ID, a PRODUCT.md section).
 6. `docs/QUESTIONS.md` — is anything answered that was blocking?
 
 Then check CI on the previous commit, **if you have GitHub tools at all** —
@@ -446,11 +461,18 @@ condition is re-checked on every firing, so a firing that finds the loop
 stopped costs a minute and says why; a `paused` the loop set for itself is a
 stop nobody remembers to undo.
 
-When the stop is the budget or three failures, you may also disable the
-Routine with `mcp__claude-code-remote__update_trigger` (`enabled: false`; it is
-usually deferred — load it with ToolSearch). **Never delete it**: a person may
-want to resume. If the tool is not there, that is fine: the next firings stop
-on their own. Either way, the final message carries the `needs a human` list.
+**The loop never creates, changes, disables or deletes a scheduled task** —
+not its own Routine, and above all not the turnos-loops rotation that may have
+started this session, whose one task opens the sessions of every project in
+the account. Until 2026-12-21 this section let a firing that met a spent budget
+disable "the Routine" itself; by then the budget had been spent for three
+months, the loop's own Routine no longer existed (`Q-005`), and the only task
+a rotation session could have found was the rotation's (M0-23). A stopped loop
+costs a minute per firing and says why: every stop condition is re-checked on
+every firing, and the final message carries the `needs a human` list.
+`.claude/settings.json` denies the tools that would do it, but only a session
+that starts in this repository loads that file: a rotation session does not,
+so for it this sentence is the guard.
 
 ## 10. When you cannot get to green
 
@@ -543,7 +565,9 @@ never raises it.
   landing is rebased onto whatever landed before it and numbered then, so two
   iterations never both become iteration N. Journal blocks are one file each
   under `docs/journal/`.
-- **The Routine fires one session every 12 hours.** Running N at once also
-  needs N firings: a person adds Routines or fires them by hand. Raising
-  `max_parallel` alone changes nothing about how often the loop runs.
+- **Running N at once also needs N firings.** Raising `max_parallel` alone
+  changes nothing about how often the loop runs: whatever fires the loop (a
+  Routine, or the turnos-loops rotation, where this project's `paralelo` in
+  its `rotacion.json` says how many sessions it may hold at once) has to
+  open N sessions. A person changes that, never an iteration.
 

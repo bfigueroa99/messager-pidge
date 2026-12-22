@@ -808,6 +808,166 @@ themselves the same iteration.
 
 ---
 
+### [x] M0-23 — A firing never touches a scheduled task
+
+**Status:** done · **Size:** S · **Depends on:** M0-17
+**Found by:** a review of the loop, 2026-12-21 (outside the loop, owner's request)
+
+**Why:** `docs/LOOP.md` §9 let a firing that met a spent budget disable "the
+Routine" with the trigger tool. The budget has been spent since 2026-09-15,
+the loop's own Routine no longer exists (`Q-005`), and the turnos-loops
+rotation is about to open sessions here: the only task such a session could
+find is the rotation's, which fires every project of the account.
+
+**Do:**
+- `docs/LOOP.md` §9 and `.claude/loop.md`: never create, change, disable or
+  delete a scheduled task.
+- `.claude/settings.json`: deny the trigger tools. That guards only a session
+  that starts in this repository: a rotation session loads the settings of
+  the turnos-loops checkout it starts in, so for it the guard is the prose
+  (`.claude/loop.md` step 6, §9) and the rotation's own rule. A deny there is
+  turnos-loops' change, for a person.
+
+**Do NOT:**
+- Do not touch `paused` or `budget`: they stay a person's switches.
+
+**Acceptance criteria:**
+- [x] neither the prompt nor the protocol tells a firing to touch a scheduled
+  task, and the settings deny the tools that do
+
+**Touches:** `docs/LOOP.md`, `.claude/loop.md`, `.claude/settings.json`,
+`tests/repo-contract.test.ts`
+
+---
+
+### [x] M0-24 — Find the checkout by its origin, wherever the session starts
+
+**Status:** done · **Size:** S · **Depends on:** M0-18
+**Found by:** a review of the loop, 2026-12-21 (outside the loop, owner's request)
+
+**Why:** §0 took the first directory holding a `.git` as this repository, and
+tried `$PWD` before searching. A session opened by the turnos-loops rotation
+starts in the rotation's own checkout, so with this repository cloned anywhere
+but `/home/user` or `/workspace` it would have synced the wrong repository.
+`.claude/loop.md` said "enter the repo" without saying how, and it is the whole
+prompt such a session reads.
+
+**Do:**
+- One set of locate lines that matches on `origin`, in `docs/LOOP.md` §0 and in
+  `.claude/loop.md` step 1, kept identical by a test.
+
+**Do NOT:**
+- Do not move or rename `.claude/loop.md`: the rotation names it.
+
+**Acceptance criteria:**
+- [x] the prompt and the protocol carry the same locate lines, and the prompt
+  stays under 2,500 bytes
+- [x] from inside another repository, a clone elsewhere is found by its origin,
+  a fork at the usual path is passed over, and the other repository is left
+  alone
+- [x] with no checkout anywhere, a fresh clone is made where the protocol
+  expects it
+
+**Touches:** `docs/LOOP.md`, `.claude/loop.md`, `tests/repo-contract.test.ts`
+
+---
+
+### [x] M0-25 — Orphans are looked for on every branch, never in one
+
+**Status:** done · **Size:** S · **Depends on:** M0-18, M0-19
+**Found by:** a review of the loop, 2026-12-21 (outside the loop, owner's request)
+
+**Why:** `loop-orphans.mjs` listed `refs/remotes/origin/` as it found it. In a
+clone made with `--branch` or `--depth` that holds the loop's branch alone, so
+it answered "none" with `claude/tender-thompson-jralin` still on the remote.
+And since M0-19 a claim is a file under `.loop/claims/`, which the script never
+read: an orphan holding a live claim was called adoptable.
+
+**Do:**
+- `scripts/loop-orphans.mjs`: fetch every branch (and the whole history, if the
+  clone is shallow) before classifying; a fetch that fails is "not checked",
+  exit 2; a claim file the orphan added (not one it inherited from the loop's
+  branch) makes it unfinished.
+
+**Do NOT:**
+- Do not adopt, delete or push anything from the script: it only reports.
+
+**Acceptance criteria:**
+- [x] a one-branch, shallow clone still finds the orphan: the script fetches
+  every branch and the whole history itself
+- [x] a remote that cannot be read is reported as not checked, with exit 2,
+  never as none
+- [x] a claim file the orphan inherited from the loop branch is not its own: a
+  finished orphan stays adoptable
+- [x] an orphan that still holds a claim file (M0-19) is unfinished, never
+  adoptable
+
+**Touches:** `scripts/loop-orphans.mjs`, `tests/loop-orphans.test.ts`,
+`docs/LOOP.md`
+
+---
+
+### [x] M0-26 — The selector prints the item, so nobody reads ROADMAP.md whole
+
+**Status:** done · **Size:** S · **Depends on:** M0-16
+**Found by:** a review of the loop, 2026-12-21 (outside the loop, owner's request)
+
+**Why:** §1 told every iteration to read `ROADMAP.md`, which has outgrown one
+read; the newest milestone, which the loop builds next, sits past the first
+page. Each iteration paid for the whole file to find one item.
+
+**Do:**
+- `scripts/loop-next.mjs`: the selected item's block in the decision
+  (`item_block`) and in the plain output; `--show <ID>` for any other item.
+- `docs/LOOP.md` §1: read that block, search the file for anything else.
+
+**Do NOT:**
+- Do not change what the selector selects.
+
+**Acceptance criteria:**
+- [x] the selected item carries its own block, from its heading to its closing
+  rule, and nothing after it
+- [x] the plain output prints the block before the needs-a-human list
+- [x] --show prints any one item, and an unknown ID exits 2
+- [x] a mode answer carries no item block
+
+**Touches:** `scripts/loop-next.mjs`, `scripts/lib/roadmap.mjs`,
+`tests/loop-next.test.ts`, `docs/LOOP.md`
+
+---
+
+### [x] M0-27 — Say which of the owner's GitHub issues no item tracks
+
+**Status:** done · **Size:** S · **Depends on:** M0-17
+**Found by:** a review of the loop, 2026-12-21 (outside the loop, owner's request)
+
+**Why:** the loop builds ROADMAP.md and nothing in it looked at GitHub. On
+2026-12-17 the owner filed #5–#11 here from a UX study, one marked critical;
+four days later no item named any of them and no firing would have said so.
+
+**Do:**
+- `scripts/lib/issues.mjs`: the owner's open issues (OWNER, MEMBER or
+  COLLABORATOR; others only counted) that no item names on an `**Issue:**`
+  line and that are not labelled `loop:ignorar`; a failed or doubtful read is
+  "not checked".
+- `scripts/loop-next.mjs`: one `needs a human` line with them.
+
+**Do NOT:**
+- Do not turn an issue into an item on the loop's own say: whether the loop
+  builds them is the owner's call.
+- Do not quote an issue from an account the owner does not trust.
+
+**Acceptance criteria:**
+- [x] an owner issue on no item is named; one an item tracks, one labelled
+  loop:ignorar and a stranger's are not
+- [x] a read that failed is "not checked", and with every issue tracked nothing
+  is said
+
+**Touches:** `scripts/lib/issues.mjs`, `scripts/loop-next.mjs`,
+`scripts/loop-claim.mjs`, `tests/loop-next.test.ts`, `docs/LOOP.md`
+
+---
+
 ## M1 — The magic moment
 
 **Goal:** one pigeon, one route, one arrival — and it feels like a real object
@@ -2460,7 +2620,7 @@ Eli's letters read "A pigeon has arrived from Dana." and open to the note.
 
 ### [ ] M4-01 — Correspondents: who you can write to, from the database
 
-**Status:** proposed · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** todo · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
 
 **Why:** an invite makes a conversation, but nothing lists them: the compose
@@ -2487,7 +2647,7 @@ you met by invite — no directory.
 
 ### [ ] M4-02 — Write to a real correspondent
 
-**Status:** proposed · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** todo · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §1 (the real distance between you and the person you are writing to)
 
 **Why:** compose names "Ana" and previews 3,936 km whatever the route
@@ -2516,7 +2676,7 @@ the person you are writing to".
 
 ### [ ] M4-03 — Letters that have arrived for you
 
-**Status:** proposed · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** todo · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §5 (Arrival: "A pigeon has arrived from Ana.")
 
 **Why:** the arrival scene (M1-21) exists, but nothing lists what has

@@ -101,6 +101,18 @@ export function parseRoadmap(text) {
 }
 
 /**
+ * One item as ROADMAP.md writes it — its heading and body, up to the `---`
+ * rule or the next heading — so an iteration reads the item it builds and
+ * not the whole file (M0-26). ROADMAP.md outgrew one read: past the first
+ * page sit the newest milestones, which are exactly what the loop builds next.
+ */
+export function itemBlock(item) {
+  const end = item.body.search(/^(?:---\s*$|#{1,3} )/m);
+  const body = (end === -1 ? item.body : item.body.slice(0, end)).trim();
+  return `### [${item.box}] ${item.id} — ${item.title}\n\n${body}`;
+}
+
+/**
  * `## Q-002 — [open] — iteration 0 — item M1-08` → `{ id, state, question }`.
  * `state` is lowercased and anything after its first word is dropped, so a
  * person who writes `[Answered]` or `[answered 2026-10-26]` is still heard.

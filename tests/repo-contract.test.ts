@@ -1,4 +1,6 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ROOT = join(__dirname, '..');
@@ -155,6 +157,146 @@ describe('the protocol points at things that exist', () => {
       for (const [, target] of read(file).matchAll(/git push origin HEAD:([\w./-]+)/g)) {
         expect(target).toBe(branch);
       }
+    }
+  });
+});
+
+describe('a firing never touches a scheduled task', () => {
+  it('[M0-23] neither the prompt nor the protocol tells a firing to touch a scheduled task, and the settings deny the tools that do', () => {
+    // Until 2026-12-21 docs/LOOP.md §9 let a firing that met a spent budget
+    // disable "the Routine". The budget had been spent since 2026-09-15, and
+    // in a session opened by the turnos-loops rotation the only task in reach
+    // is the rotation's, which fires every project of the account.
+    for (const file of ['docs/LOOP.md', '.claude/loop.md']) {
+      const hits = read(file).match(/\w*_trigger\b|send_later|Cron(?:Create|Delete)|enabled: false/g);
+      expect(`${file}: ${hits === null ? 'clean' : hits.join(', ')}`).toBe(`${file}: clean`);
+    }
+    expect(read('docs/LOOP.md')).toContain('**The loop never creates, changes, disables or deletes a scheduled task**');
+    expect(read('.claude/loop.md')).toContain('Never create, change, disable or delete a scheduled task');
+
+    const deny = JSON.parse(read('.claude/settings.json')).permissions.deny as string[];
+    for (const tool of ['create_trigger', 'update_trigger', 'delete_trigger', 'send_later']) {
+      expect(deny).toContain(`mcp__claude-code-remote__${tool}`);
+    }
+  });
+});
+
+describe('a firing finds this checkout by its origin, wherever the session starts', () => {
+  const GIT_ENV = { ...process.env, GIT_ALLOW_PROTOCOL: 'file', GIT_TERMINAL_PROMPT: '0' };
+  const gitIn = (cwd: string, ...args: string[]): string =>
+    execFileSync(
+      'git',
+      ['-c', 'user.name=loop', '-c', 'user.email=loop@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main', '-C', cwd, ...args],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: GIT_ENV },
+    ).trim();
+
+  /** The locate lines of a file: from `for d in "$PWD"` to the `--show-toplevel` line, unindented. */
+  const locate = (file: string): string => {
+    const lines = read(file).split('\n');
+    const start = lines.findIndex((l) => l.trimStart().startsWith('for d in "$PWD"'));
+    const end = lines.findIndex((l, i) => i > start && l.includes('rev-parse --show-toplevel'));
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    return lines
+      .slice(start, end + 1)
+      .filter((l) => !l.trimStart().startsWith('#'))
+      .map((l) => l.trim())
+      .join('\n');
+  };
+
+  /** The snippet with its fixed paths moved into a sandbox, so the test never reads this machine. */
+  const sandboxed = (sb: string): string => {
+    let script = locate('docs/LOOP.md');
+    for (const [literal, replacement] of [
+      ['https://github.com/bfigueroa99/messager-pidge.git', `file://${sb}/remote/bfigueroa99/messager-pidge.git`],
+      ['/home/user/messager-pidge', `${sb}/home/user/messager-pidge`],
+      ['/workspace/messager-pidge', `${sb}/workspace/messager-pidge`],
+      ['find / ', `find ${sb} `],
+    ]) {
+      expect(script).toContain(literal);
+      script = script.split(literal!).join(replacement!);
+    }
+    return script;
+  };
+
+  /**
+   * Where the lines leave the session. `perLine` runs each in a shell of its
+   * own, keeping only the directory, as a session does that splits a block
+   * after a denial (the rule at the top of docs/LOOP.md).
+   */
+  const runFrom = (sb: string, cwd: string, perLine = false): string => {
+    const shells = perLine ? sandboxed(sb).split('\n') : [sandboxed(sb)];
+    let here = cwd;
+    for (const script of shells) {
+      const r = spawnSync('bash', ['-c', `${script}\npwd`], { cwd: here, env: { ...GIT_ENV, PWD: here }, encoding: 'utf8' });
+      expect(r.status).toBe(0);
+      here = r.stdout.trim().split('\n').pop()!;
+    }
+    return here;
+  };
+
+  /** A bare origin named like this repository, and the rotation's own checkout as a decoy. */
+  function setup(): { sb: string; remote: string; decoy: string } {
+    // realpath: `pwd` and `git rev-parse --show-toplevel` print the resolved path.
+    const sb = realpathSync(mkdtempSync(join(tmpdir(), 'loop-locate-')));
+    const remote = join(sb, 'remote', 'bfigueroa99', 'messager-pidge.git');
+    mkdirSync(remote, { recursive: true });
+    gitIn(remote, 'init', '--bare', '-q');
+    const seed = join(sb, 'seed');
+    gitIn(sb, 'clone', '-q', remote, seed);
+    writeFileSync(join(seed, 'README.md'), 'loft\n');
+    gitIn(seed, 'add', '-A');
+    gitIn(seed, 'commit', '-q', '-m', 'M0-01: seed');
+    gitIn(seed, 'push', '-q', 'origin', 'HEAD:main');
+    rmSync(seed, { recursive: true, force: true });
+
+    const decoy = join(sb, 'rotation', 'turnos-loops');
+    mkdirSync(decoy, { recursive: true });
+    gitIn(decoy, 'init', '-q');
+    gitIn(decoy, 'commit', '-q', '--allow-empty', '-m', 'the rotation');
+    gitIn(decoy, 'remote', 'add', 'origin', 'https://github.com/bfigueroa99/turnos-loops');
+    return { sb, remote, decoy };
+  }
+
+  it('[M0-24] the prompt and the protocol carry the same locate lines, and the prompt stays under 2,500 bytes', () => {
+    expect(locate('.claude/loop.md')).toBe(locate('docs/LOOP.md'));
+    expect(Buffer.byteLength(read('.claude/loop.md'))).toBeLessThanOrEqual(2500);
+  });
+
+  it('[M0-24] from inside another repository, a clone elsewhere is found by its origin, a fork at the usual path is passed over, and the other repository is left alone', () => {
+    const { sb, remote, decoy } = setup();
+    try {
+      const clone = join(sb, 'deep', 'checkouts', 'messager-pidge');
+      gitIn(sb, 'clone', '-q', remote, clone);
+      mkdirSync(join(clone, 'docs'));
+      // A fork sitting where the protocol looks first.
+      const fork = join(sb, 'home', 'user', 'messager-pidge');
+      mkdirSync(fork, { recursive: true });
+      gitIn(fork, 'init', '-q');
+      gitIn(fork, 'remote', 'add', 'origin', 'https://github.com/someone/messager-pidge-fork.git');
+      const decoyHead = gitIn(decoy, 'rev-parse', 'HEAD');
+
+      expect(runFrom(sb, decoy)).toBe(clone);
+      expect(runFrom(sb, decoy, true)).toBe(clone);
+      expect(runFrom(sb, join(clone, 'docs'))).toBe(clone);
+      expect(gitIn(decoy, 'rev-parse', 'HEAD')).toBe(decoyHead);
+      expect(gitIn(decoy, 'remote', 'get-url', 'origin')).toBe('https://github.com/bfigueroa99/turnos-loops');
+    } finally {
+      rmSync(sb, { recursive: true, force: true });
+    }
+  });
+
+  it('[M0-24] with no checkout anywhere, a fresh clone is made where the protocol expects it', () => {
+    const { sb, decoy } = setup();
+    try {
+      const expected = join(sb, 'home', 'user', 'messager-pidge');
+
+      expect(runFrom(sb, decoy, true)).toBe(expected);
+      expect(existsSync(join(expected, 'README.md'))).toBe(true);
+      // Once cloned, the next firing finds that clone instead of cloning again.
+      expect(runFrom(sb, decoy)).toBe(expected);
+    } finally {
+      rmSync(sb, { recursive: true, force: true });
     }
   });
 });
