@@ -123,3 +123,60 @@ describe('FlightCard', () => {
     }
   });
 });
+
+describe('FlightCard, read aloud', () => {
+  it('[M5-04] the card is one element that says the route, the time left and the distance in words', () => {
+    const now = T0 + (FLIGHT.arrivesAtMs - FLIGHT.departsAtMs) * 0.4;
+    render(<FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" now={() => now} />);
+
+    expect(
+      screen.getByRole('group', { name: 'Los Angeles to New York, 13 hours 13 minutes away. 2,446 miles.' }),
+    ).toBe(screen.getByTestId('flight-card'));
+  });
+
+  it('[M5-04] a change in the time left is announced politely, once a minute and not once a second', () => {
+    jest.useFakeTimers();
+    try {
+      let currentMs = FLIGHT.arrivesAtMs - 10 * 60_000;
+      render(<FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" now={() => currentMs} />);
+      const card = screen.getByTestId('flight-card');
+      expect(card.getAttribute('aria-live')).toBe('polite');
+
+      const heard = new Set<string>();
+      for (let second = 0; second < 120; second++) {
+        currentMs += 1000;
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+        heard.add(`${card.getAttribute('aria-label')}|${card.textContent}`);
+      }
+      // 9 minutes and a bit, then 8 and a bit, then 8 exactly.
+      expect([...heard].map((entry) => /(\d+) minutes away/.exec(entry)![1])).toEqual(['9', '8']);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe('FlightCard, with places it can name', () => {
+  const now = T0 + (FLIGHT.arrivesAtMs - FLIGHT.departsAtMs) * 0.4;
+  const DENVER = { lat: 39.7392, lon: -104.9903, label: 'Denver, Colorado' };
+
+  it('[M5-02] says where the bird is, in the product\'s own in-flight line, and reads it out with the rest', () => {
+    render(
+      <FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" places={[DENVER]} now={() => now} />,
+    );
+    const note = screen.getByText(/Denver, Colorado\.$/).textContent!;
+    expect(note).toMatch(/^(Over|About \d+ mi from) Denver, Colorado\.$/);
+    expect(screen.getByTestId('flight-card').getAttribute('aria-label')).toBe(
+      `Los Angeles to New York, 13 hours 13 minutes away. 2,446 miles. ${note}`,
+    );
+  });
+
+  it('[M5-02] claims no weather, because none is on record for the flight', () => {
+    render(
+      <FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" places={[DENVER]} now={() => now} />,
+    );
+    expect(document.body.textContent).not.toMatch(/wind|weather|storm|null|undefined/i);
+  });
+});

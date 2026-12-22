@@ -1,0 +1,24 @@
+import { APP_NAME } from '../config/app-name';
+import { t, type Copy } from './copy/strings';
+
+/** What each route shows, keyed as `useSegments().join('/')` names it. A new
+ * file under `app/` needs a line here; `route-title.test.ts` reads the folder
+ * and says so. */
+const PAGE_TITLES: ReadonlyMap<string, Copy> = new Map<string, Copy>([
+  ['columbarium', { key: 'columbariumTitle' }],
+  ['compose', { key: 'composePageTitle' }],
+  ['flight-demo', { key: 'flightDemoPageTitle' }],
+  ['flight/[id]', { key: 'flightPageTitle' }],
+  ['in-flight', { key: 'inFlightTitle' }],
+  ['invite', { key: 'inviteTitle' }],
+  ['invite/[token]', { key: 'inviteTitle' }],
+  ['loft', { key: 'loftTitle' }],
+  ['loft-picker', { key: 'loftPickerTitle' }],
+]);
+
+/** `[M5-10]` A page's title: what is on it, then whose it is, so that a row of
+ * tabs can be told apart by their first words. The index is the app itself. */
+export function routeTitle(route: string): string {
+  const page = PAGE_TITLES.get(route);
+  return page === undefined ? APP_NAME : `${t(page)} · ${APP_NAME}`;
+}

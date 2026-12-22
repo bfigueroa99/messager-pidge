@@ -18,7 +18,9 @@ export type Copy =
   /** Tone-of-voice table row: "Send confirmed". */
   | { key: 'sendConfirmed'; releasedAt: string; dueAt: string }
   /** Tone-of-voice table row: "In flight". */
-  | { key: 'inFlight'; locationNote: string; weatherNote: string }
+  /** `weatherNote` is `null` while no weather is on record for the flight
+   * (M5-02): the line says where the bird is and leaves the rest unsaid. */
+  | { key: 'inFlight'; locationNote: string; weatherNote: string | null }
   /** Tone-of-voice table row: "Arrival". */
   | { key: 'arrival'; senderName: string }
   /** Tone-of-voice table row: "Death". The note itself is never named or
@@ -28,6 +30,29 @@ export type Copy =
   | { key: 'loftEmpty'; birdName: string; dueAt: string }
   /** Tone-of-voice table row: "Offline". */
   | { key: 'offline' }
+  /** What a screen reader says for the chart and for the flight card (M5-04):
+   * the same facts as on the screen, in whole words. `timeLeft` and
+   * `distance` are `formatEtaSpoken`'s and `formatDistanceSpoken`'s. */
+  | { key: 'flightMapLabel'; originName: string; destinationName: string; timeLeft: string }
+  | { key: 'flightCardLabel'; originName: string; destinationName: string; timeLeft: string; distance: string }
+  /** The birds a person has in the air (M5-02). `birdName` is `null` for a
+   * flight released without naming a bird; the label is the line and its time
+   * as a screen reader says them. `inFlightGone` gives no reason on purpose:
+   * arriving and falling are told elsewhere, by scenes of their own. */
+  | { key: 'seeInFlight' }
+  | { key: 'inFlightTitle' }
+  | { key: 'inFlightBird'; birdName: string | null; recipientName: string }
+  | { key: 'inFlightBirdLabel'; birdName: string | null; recipientName: string; timeLeft: string }
+  | { key: 'inFlightEmpty' }
+  | { key: 'inFlightGone' }
+  /** Follows `offline` on the loft picker and the invite screen (M5-05): what
+   * to do about it, in the plain English §5 asks of both. */
+  | { key: 'checkConnection' }
+  /** The titles of pages whose own heading does not name them out of context:
+   * compose is headed "To Ana", and a flight by its two ends (M5-10). */
+  | { key: 'composePageTitle' }
+  | { key: 'flightPageTitle' }
+  | { key: 'flightDemoPageTitle' }
   /** Loft picker screen (M1-03). Location is account/privacy-adjacent — the
    * consent-boundary exception in §5 applies, so this and the two variants
    * below are plain, literal English, not in-fiction copy. */
@@ -35,6 +60,8 @@ export type Copy =
   | { key: 'loftPickerSearchLabel' }
   | { key: 'loftPickerNoResults' }
   | { key: 'loftPickerPrivacyNote' }
+  /** What the tick beside the saved city means, for whoever cannot see it. */
+  | { key: 'loftPickerSaved'; city: string }
   /** Compose screen (M1-07). In-fiction, unlike the loft picker above — this
    * is the release itself, not an account/privacy boundary. */
   | { key: 'composeTitle'; recipientName: string }
@@ -42,11 +69,19 @@ export type Copy =
   | { key: 'composeReleaseLabel' }
   | { key: 'composeKeepWritingLabel' }
   /** The pre-release confirmation: states the previewed due time and that
-   * the bird cannot be called back. `dueIn` is `formatEta`'s own phrasing
-   * (e.g. "22h away"), not a second, independently-worded duration format. */
+   * the bird cannot be called back. `dueIn` is `formatAboutDuration`'s
+   * ("22 hours"), not `formatEta`'s: "22h away" is what a bird already on its
+   * way reads as (M5-07). */
   | { key: 'composeConfirm'; dueIn: string }
   /** Shown for the ~1.2s release ceremony (`DURATIONS_MS.release`). */
   | { key: 'composeReleasing' }
+  /** What became of the note and the bird when a release does not go through
+   * (M5-05), and what to do. `composeNotReached` and `composeUnanswered`
+   * follow the `offline` line; `composeRefused` stands alone, because the
+   * loft was reached and its answer was no. */
+  | { key: 'composeNotReached' }
+  | { key: 'composeRefused' }
+  | { key: 'composeUnanswered' }
   /** The Columbarium (M2-04, PRODUCT.md §7): every bird you have lost, in
    * the §5 voice. One line per bird; the note is never named. `place` is
    * `null` when there is no fatal flight on record to place it. */
@@ -72,12 +107,16 @@ export type Copy =
   | { key: 'inviteNotALink' }
   | { key: 'inviteCannotBeUsed' };
 
+function birdAndRecipient({ birdName, recipientName }: { birdName: string | null; recipientName: string }): string {
+  return birdName === null ? `To ${recipientName}` : `${birdName}, to ${recipientName}`;
+}
+
 export function t(copy: Copy): string {
   switch (copy.key) {
     case 'sendConfirmed':
       return `Released ${copy.releasedAt}. Due ${copy.dueAt}.`;
     case 'inFlight':
-      return `${copy.locationNote}. ${copy.weatherNote}.`;
+      return copy.weatherNote === null ? `${copy.locationNote}.` : `${copy.locationNote}. ${copy.weatherNote}.`;
     case 'arrival':
       return `A pigeon has arrived from ${copy.senderName}.`;
     case 'death':
@@ -86,6 +125,30 @@ export function t(copy: Copy): string {
       return `The loft is empty. ${copy.birdName} is due home at ${copy.dueAt}.`;
     case 'offline':
       return 'The loft cannot be reached.';
+    case 'flightMapLabel':
+      return `A pigeon from ${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}.`;
+    case 'flightCardLabel':
+      return `${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}. ${copy.distance}.`;
+    case 'seeInFlight':
+      return 'See the birds in the air';
+    case 'inFlightTitle':
+      return 'In the air';
+    case 'inFlightBird':
+      return birdAndRecipient(copy);
+    case 'inFlightBirdLabel':
+      return `${birdAndRecipient(copy)}, ${copy.timeLeft}.`;
+    case 'inFlightEmpty':
+      return 'No bird is in the air.';
+    case 'inFlightGone':
+      return 'This bird is no longer in the air.';
+    case 'checkConnection':
+      return 'Check your connection and try again.';
+    case 'composePageTitle':
+      return 'Write a note';
+    case 'flightPageTitle':
+      return 'A bird in the air';
+    case 'flightDemoPageTitle':
+      return 'A demonstration flight';
     case 'loftPickerTitle':
       return 'Set your home location';
     case 'loftPickerSearchLabel':
@@ -94,6 +157,8 @@ export function t(copy: Copy): string {
       return 'No matching cities.';
     case 'loftPickerPrivacyNote':
       return 'Only the city you select is stored, never your exact location. You can set this to any city, not necessarily where you live.';
+    case 'loftPickerSaved':
+      return `${copy.city}, your home location`;
     case 'composeTitle':
       return `To ${copy.recipientName}`;
     case 'composeNotePlaceholder':
@@ -103,9 +168,15 @@ export function t(copy: Copy): string {
     case 'composeKeepWritingLabel':
       return 'Keep writing';
     case 'composeConfirm':
-      return `${copy.dueIn}. This bird cannot be called back once released.`;
+      return `Due in about ${copy.dueIn}. This bird cannot be called back once released.`;
     case 'composeReleasing':
       return 'Releasing.';
+    case 'composeNotReached':
+      return 'Your note is safe. The bird has not left. Try again.';
+    case 'composeRefused':
+      return 'The loft did not release the bird. Your note is safe. Try again later.';
+    case 'composeUnanswered':
+      return 'Your note is safe. The bird may already have left.';
     case 'columbariumTitle':
       return 'The Columbarium';
     case 'columbariumEntry':

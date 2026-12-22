@@ -13,6 +13,8 @@ import type { FlightPlan, LatLng, PlanInput } from '../../../packages/flight-sim
 const SENDER_LOFT: LatLng = { lat: 34.0522, lon: -118.2437 }; // Los Angeles
 const RECIPIENT_LOFT: LatLng = { lat: 40.7128, lon: -74.006 }; // New York
 const SERVER_NOW_MS = 1_700_000_000_000;
+/** The database's own clock, a moment behind this function's. */
+const STORED = { departsAtMs: SERVER_NOW_MS - 700, arrivesAtMs: SERVER_NOW_MS + 300 };
 
 function stubPlan(input: PlanInput): FlightPlan {
   return {
@@ -47,6 +49,7 @@ function makeDeps(overrides: Partial<ReleaseDeps> = {}): ReleaseDeps {
     getConversationMemberIds: async () => ['sender-1', 'recipient-1'],
     hasEverReleased: async () => false,
     releasePigeon: async () => ({ flightId: 'flight-1' }),
+    getFlightTimes: async () => STORED,
     ...overrides,
   };
 }
@@ -201,5 +204,35 @@ describe('handleRelease', () => {
     const result = await handleRelease('Bearer sender-1-token', { ...BASE_PAYLOAD, pigeonId: '' }, deps);
 
     expect(result.status).toBe(400);
+  });
+
+  it('[M5-02] a release answers with when the bird left and when it is due, and nothing about its fate', async () => {
+    const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps());
+
+    expect(result.status).toBe(200);
+    expect(result.body).toEqual({
+      flightId: 'flight-1',
+      departsAtMs: STORED.departsAtMs,
+      arrivesAtMs: STORED.arrivesAtMs,
+      distanceKm: 3936,
+    });
+  });
+
+  it('[M5-02] a bird that left is never reported as anything else because its times could not be read back', async () => {
+    for (const getFlightTimes of [async () => null, async () => fail('connection closed')]) {
+      const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps({ getFlightTimes }));
+      // This function's own clock, a moment off, rather than a 500 for a bird in the air.
+      expect(result).toEqual({
+        status: 200,
+        body: { flightId: 'flight-1', departsAtMs: SERVER_NOW_MS, arrivesAtMs: SERVER_NOW_MS + 1_000, distanceKm: 3936 },
+      });
+    }
+  });
+
+  it('[M5-05] a database error that is not a known refusal is never answered as one', async () => {
+    const releasePigeon = async () => fail('canceling statement due to statement timeout');
+    await expect(
+      handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps({ releasePigeon })),
+    ).rejects.toThrow('statement timeout');
   });
 });

@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import type { City } from '../../data/cities';
 import { toColumbariumEntry, type ColumbariumEntry } from '../../data/columbarium';
 import type { ColumbariumDeps } from '../../data/columbarium-deps';
+import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
@@ -45,7 +46,11 @@ export function ColumbariumScreen({ deps, cities, unit = 'imperial' }: Columbari
   return (
     <ScrollView style={sharedStyles.screen} testID="columbarium-screen">
       <Text style={styles.title}>{t({ key: 'columbariumTitle' })}</Text>
-      {load.state === 'offline' && <Text style={styles.line}>{t({ key: 'offline' })}</Text>}
+      {load.state === 'offline' && (
+        <Text {...ALERT} style={styles.line}>
+          {t({ key: 'offline' })}
+        </Text>
+      )}
       {load.state === 'ready' && load.entries.length === 0 && (
         <Text style={styles.line}>{t({ key: 'columbariumEmpty' })}</Text>
       )}

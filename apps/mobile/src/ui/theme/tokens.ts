@@ -23,8 +23,13 @@ export const COLORS = {
   /** The bird marker and its flown (solid) route segment. */
   bird: '#e8c468',
   /** Loss and irreversible-action copy. Muted, never a garish red — the app
-   * never winks, even when a bird dies. */
-  alarm: '#8a5a4a',
+   * never winks, even when a bird dies — and still legible as small text over
+   * `paper` (`M5-03`: 4.5:1 or better). */
+  alarm: '#c08672',
+  /** The edge of a field or a button over `paper`. A control nobody can see
+   * the edge of is not one, so this is held to 3:1 (`M5-03`), which
+   * `chartCoastline`, a hairline meant to recede, is not. */
+  controlBorder: '#6d7f78',
 } as const;
 
 export type ColorToken = keyof typeof COLORS;
@@ -40,6 +45,10 @@ export const SPACING = {
 } as const;
 
 export type SpacingToken = keyof typeof SPACING;
+
+/** The least height of anything that can be touched, in points (`M5-09`):
+ * Apple's guideline, and WCAG 2.5.5. */
+export const TOUCH_TARGET = 44;
 
 export const RADII = {
   none: 0,

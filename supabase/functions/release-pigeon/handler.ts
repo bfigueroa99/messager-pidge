@@ -74,14 +74,45 @@ export interface ReleaseDeps {
    * the query that tells it the truth. See M1-10.
    */
   readonly hasEverReleased: (userId: string) => Promise<boolean>;
-  /** Writes the flight down via the `release_pigeon` RPC. */
+  /**
+   * Writes the flight down via the `release_pigeon` RPC. When the function
+   * raises, rejects with an `Error` whose message is the raise's own text and
+   * nothing more: that is how `REFUSALS` knows a refusal.
+   */
   readonly releasePigeon: (args: ReleaseArgs) => Promise<{ readonly flightId: string }>;
+  /** The times the database wrote down for a flight, by its own clock. `null`
+   * if they cannot be read. */
+  readonly getFlightTimes: (flightId: string) => Promise<FlightTimes | null>;
+}
+
+export interface FlightTimes {
+  readonly departsAtMs: number;
+  readonly arrivesAtMs: number;
 }
 
 export interface ReleaseResult {
   readonly status: number;
   readonly body: Record<string, unknown>;
 }
+
+const NOT_THEIRS: ReleaseResult = { status: 422, body: { error: 'that bird is not yours to release' } };
+
+/**
+ * What `release_pigeon` raises (`supabase/migrations/0006_release_guards.sql`)
+ * when the answer is no, and how each is told to the caller (M5-05). Every
+ * other error is left to be a 500, which says that nobody knows whether the
+ * bird left; these say that it did not. The raise's own text stays here.
+ * A bird that is someone else's and one that does not exist are told alike.
+ */
+const REFUSALS: ReadonlyMap<string, ReleaseResult> = new Map([
+  [
+    'release_pigeon: that pigeon is already in the air',
+    { status: 409, body: { error: 'that bird is already in the air' } },
+  ],
+  ['release_pigeon: that pigeon is dead', { status: 409, body: { error: 'that bird can no longer fly' } }],
+  ['release_pigeon: that pigeon does not belong to the sender', NOT_THEIRS],
+  ['release_pigeon: no such pigeon', NOT_THEIRS],
+]);
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
@@ -143,18 +174,32 @@ export async function handleRelease(
     isFirstEverFlight,
   });
 
-  const { flightId } = await deps.releasePigeon({
-    conversationId: payload.conversationId,
-    senderId,
-    recipientId: payload.recipientId,
-    pigeonId: payload.pigeonId,
-    body: payload.body,
-    plan,
-    seed,
-  });
+  let flightId: string;
+  try {
+    ({ flightId } = await deps.releasePigeon({
+      conversationId: payload.conversationId,
+      senderId,
+      recipientId: payload.recipientId,
+      pigeonId: payload.pigeonId,
+      body: payload.body,
+      plan,
+      seed,
+    }));
+  } catch (error) {
+    const refusal = error instanceof Error ? REFUSALS.get(error.message) : undefined;
+    if (refusal === undefined) throw error;
+    return refusal;
+  }
+
+  // `release_pigeon` departs the bird at the database's `now()`, not at the
+  // `deps.now()` the plan was made with. The bird has left by now, so failing
+  // to read that back must not fail the release: the plan's times are a moment
+  // off, and a 500 would say that nobody knows whether it left.
+  const stored = await deps.getFlightTimes(flightId).catch(() => null);
+  const { departsAtMs, arrivesAtMs } = stored ?? plan.pub;
 
   return {
     status: 200,
-    body: { flightId, arrivesAtMs: plan.pub.arrivesAtMs, distanceKm: plan.pub.distanceKm },
+    body: { flightId, departsAtMs, arrivesAtMs, distanceKm: plan.pub.distanceKm },
   };
 }

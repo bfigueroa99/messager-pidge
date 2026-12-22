@@ -2118,6 +2118,20 @@ this same gap.
   precisely once written; it may itself be too large for one item.
 - Replace `apps/mobile/src/data/loft-picker-deps.ts`'s placeholder with a real
   `saveLoft` that upserts `profiles.home_lat`/`home_lon`.
+- Replace `compose-deps.ts`'s placeholder too, and tell its failures apart with
+  `ReleaseFailure` (M5-05): `notReached` only when the request never went out,
+  `refused` for a 4xx, and nothing for a request that went unanswered. A 5xx is
+  unanswered as well: the function, or the gateway in front of it, broke without
+  saying whether the bird had left, and it may have. What the database refuses
+  on purpose (a bird in the air, dead, or not the sender's) comes back as a 409
+  or a 422, never as a 5xx.
+- Replace `in-flight-deps.ts`'s placeholder with the query
+  `supabase/tests/rls/in-flight.test.ts` already runs (M5-02). It must filter by
+  sender itself (`sender_id = auth.uid()`; from the client, `.eq('sender_id',
+  <the caller's own id>)`). RLS will not do it: it also returns the flights on
+  their way *to* the caller, whom nobody has decided to tell (Q-007). The filter
+  lives only in that test's SQL until then, so carry over its "a bird on its way
+  to someone is not in their list" as a test of the real query.
 
 **Do NOT:**
 - Do not stub a fake Supabase client that "succeeds" without a real project —
@@ -2694,3 +2708,469 @@ arrived, so a letter read once cannot be found again.
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
 `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+## M5 — What the screens say, and to whom
+
+**Goal:** the screens that exist can be read, reached and understood. The
+owner read the app as a person would and filed what got in the way as issues
+#5 to #11 of the repository; each item below is one of them (#11 is four).
+
+**Milestone gate:** the time left is on the screen at any size, every text is
+legible, a screen reader and a keyboard reach everything, and a person who has
+released a bird can find it again.
+
+---
+
+### [x] M5-01 — The time left is on the screen
+
+**Status:** done · **Size:** S · **Depends on:** M1-16
+**From:** issue #5
+
+**Why:** `/flight-demo` handed `FlightScreen` the whole window as the chart's
+size, so the title and `FlightCard` were laid out below the bottom edge: at
+390×844 the screen showed a route and no time left, and it does not scroll.
+§5's flight card is the screen's whole point.
+
+**Do:**
+- `chartViewport(window, reservedHeight)` in the engine; `useChartViewport`
+  gives a full-window `FlightScreen` the window less the text under it,
+  counting the reader's own font size.
+- The chart gives way in the layout too, so a font taller than expected
+  crops the chart and never the card.
+
+**Do NOT:**
+- Do not change what `FlightScreen`'s `viewport` means: it is still the size
+  the chart is drawn at.
+
+**Acceptance criteria:**
+- [x] the title, the time left and the distance are on the screen, on a phone and on a desktop
+- [x] leaves the card its room: chart and reserved height add up to the window
+- [x] never hands back a chart with no height to fit a route into
+- [x] a reader with larger text is left the room that text takes
+- [x] both ends of a north-south route are on the chart, by name, on a phone and on a desktop
+
+**Touches:** `packages/flight-sim/src/project.ts`,
+`apps/mobile/src/ui/screens/use-chart-viewport.ts`,
+`apps/mobile/src/ui/screens/FlightMap.tsx`, `apps/mobile/app/flight-demo.tsx`,
+`apps/mobile/app/_dev/[story].tsx`, `tests/web-export.test.ts`,
+`tests/scripts/measure-web.mjs`
+
+**Resolution note:** jsdom has no layout, so the first criterion is measured in
+a real Chromium over the exported app (`tests/scripts/measure-web.mjs`), at
+390×844, 320×568, 1280×800, 844×390 and 320×256. The last one opens
+`/flight-demo?route=south`: a route across the screen fits a chart drawn far
+too tall, and so did not show that `useChartViewport` could reserve nothing.
+
+---
+
+### [x] M5-02 — A bird released can be found again
+
+**Status:** done · **Size:** M · **Depends on:** M1-07, M3-04, M5-01
+**From:** issue #6
+
+**Why:** §5 has a line for a confirmed release, one for a bird in flight and
+one for an empty loft; the first two were in the catalogue and on no screen.
+Releasing a bird led to a demonstration flight, and there was no way back to
+one already released.
+
+**Do:**
+- `ReleasedScreen`: "Released 4:12 PM. Due tomorrow, 2:14 PM.", and the way to
+  the birds in the air. The release function now answers with when the bird
+  left and is due, as the database wrote them down.
+- `InFlightScreen` (`/in-flight`): the caller's own birds, each with who it is
+  for and the time it has left, the next to land first; opening one shows its
+  flight (`/flight/[id]`).
+- §5's in-flight line on the flight card: over which place the bird is, or how
+  far the nearest one is.
+- After a release nobody answered, compose offers the list: the one place to
+  find out whether the bird left.
+
+**Do NOT:**
+- No bird on its way *to* the caller (§6, `Q-007`). No reason given for a bird
+  no longer in the air: arriving and falling have scenes of their own. No
+  counts, percentages, speeds or undo (§6, §8). No weather nobody recorded.
+
+**Acceptance criteria:**
+- [x] confirms a release in the words the product promised
+- [x] a release leads to its confirmation and then to the birds in the air, never to a demonstration
+- [x] lists every bird the person has in the air, who it is for and the time it has left
+- [x] a bird the loft no longer lists leaves within a minute, and a missed look does not empty the list
+- [x] a bird the loft has just listed is in the air, however late this clock says it is
+- [x] once its time has passed, a listing is believed until the next two looks have had their chance
+- [x] say the same of a bird on a clock that is right, fast or slow
+- [x] neither says "arriving" for ever when the loft stops answering
+- [x] an answer that comes late does not put back a bird a newer one had let go
+- [x] the bird pressed in the list is the one its page shows
+- [x] a bird released before the app was closed is one press away when it opens
+- [x] a release answers with the times the database wrote down, whatever this function's clock says
+- [x] a bird that left is never reported as anything else because its times could not be read back
+- [x] a released bird can be found again: its route, its time left and where it is
+- [x] a bird that is not in the air says only that, whatever became of it
+- [x] says over which place the bird is only when it really is over it
+- [x] claims no weather, because none is on record for the flight
+- [x] the sender reads each bird by its name and who it is for, the next to land first
+- [x] a bird on its way to someone is not in their list, nor in a stranger's
+- [x] a doomed bird reads exactly like any other until it falls, and then is gone
+- [x] the sender's list does not change when the recipient blocks them
+- [x] when nobody knows if the bird left, the way to find out is on the screen and keeps the note
+
+**Touches:** `packages/flight-sim/src/in-flight.ts`,
+`packages/flight-sim/src/due-at.ts`, `apps/mobile/src/data/in-flight.ts`,
+`apps/mobile/src/data/in-flight-deps.ts`, `apps/mobile/src/data/use-in-flight.ts`,
+`apps/mobile/src/ui/screens/`, `apps/mobile/app/`,
+`supabase/functions/release-pigeon/handler.ts`,
+`supabase/tests/rls/in-flight.test.ts`
+
+**Resolution note:** no schema change. The list is one query over what the
+policies and the column grant of 0010 already let a sender read;
+`supabase/tests/rls/in-flight.test.ts` runs it. `flights.origin_label` and
+`dest_label` are never written, so both ends are named after the nearest
+bundled city, which is where a loft is snapped to anyway.
+
+The second half of §5's line ("Holding against a headwind.") cannot be said
+yet. Every bird is released into still air (`DEFAULT_CONDITIONS`), and no
+column keeps what the air was: that needs a source of weather, a migration and
+a change to `release_pigeon`. `inFlight` takes `weatherNote: null` until then.
+
+The index now has one button, to the birds in the air. Without it the list could
+only be reached from compose, so closing the app during a flight lost the bird,
+which is what issue #6 reports. This changes one assertion of M0-07's, "the app
+name and nothing else": it is now the app name, that button and nothing else,
+still compared as the whole text of the screen. M0-07 wanted no element there
+that nobody had chosen, and this one was.
+
+Whether a bird is still in the air is decided once, by the engine's `inFlight`,
+and reaches both screens through `useInFlight`. The phone's clock may be minutes
+off, so it never overrules the loft: a listed bird is in the air until its
+arrival, or for two looks after the loft last listed it, whichever is later, and
+reads "arriving" in between. The first version went by the phone's clock in the
+list and by the loft in the page, so they contradicted each other.
+
+§5's empty loft was already on the loft screen (M3-04). Compose does not say it,
+because it does not know which birds are home: that comes with choosing a
+correspondent and a bird (M4-02).
+
+---
+
+### [x] M5-03 — Colours that can be read, and edges that can be seen
+
+**Status:** done · **Size:** S · **Depends on:** M1-07, M1-03
+**From:** issue #7
+
+**Why:** `alarm` was 3.4:1 over `paper`, and it carries the two sentences that
+matter most: that a bird cannot be called back, and that something went wrong.
+The edge of every field and button was `chartCoastline`, a chart hairline, at
+2.1:1. WCAG 2.2 AA asks 4.5:1 of text this size (1.4.3) and 3:1 of what marks a
+control (1.4.11).
+
+**Do:**
+- A lighter `alarm`, still muted; a `controlBorder` token of its own, used by
+  every bordered control.
+
+**Do NOT:**
+- No garish red (§5: the app never winks). Leave `chartCoastline` to the chart.
+
+**Acceptance criteria:**
+- [x] every colour text is set in is legible on the screen behind it
+- [x] the edge of a field or a button can be seen
+- [x] every bordered control on compose, the loft picker and invites is drawn in a visible edge
+- [x] every bird in the air is a button, and the line that ends its row can be seen
+
+**Touches:** `apps/mobile/src/ui/theme/tokens.ts`,
+`apps/mobile/src/ui/screens/ComposeScreen.tsx`,
+`apps/mobile/src/ui/screens/LoftPicker.tsx`, `apps/mobile/src/ui/theme/` (tests)
+
+---
+
+### [x] M5-04 — The flight, read aloud, and at the pace asked for
+
+**Status:** done · **Size:** S · **Depends on:** M1-16, M1-04
+**From:** issue #8
+
+**Why:** everything on the flight screen was visual. The chart had no name, the
+card was three fragments ("6h 40m" is read as letters), a change in the time
+left was never announced, and `reducedMotion` existed but nothing passed it, so
+the marker ran at 60 frames a second for people who had asked their system for
+less motion (WCAG 1.1.1, 1.3.1, 2.3.3, 4.1.2).
+
+**Do:**
+- The chart is one image named with the route and the time left; the card is
+  one element with the same facts in whole words, and a polite live region.
+- `FlightScreen` follows the system's "reduce motion" setting, live, unless a
+  caller says otherwise. Until the answer is known it assumes less motion.
+
+**Do NOT:**
+- No announcement every second: the time left changes once a minute, and that
+  is how often it is heard. Nothing spoken that is not on the screen.
+
+**Acceptance criteria:**
+- [x] the map is one image that says whose journey it is and how much of it is left
+- [x] the card is one element that says the route, the time left and the distance in words
+- [x] a change in the time left is announced politely, once a minute and not once a second
+- [x] with the system asking for less motion, the bird moves once a second and never per frame
+- [x] with no such setting the bird moves every frame, and changing the setting takes effect at once
+- [x] say in words exactly what the card abbreviates
+- [x] never disagree with the card, whatever is left
+
+**Touches:** `packages/flight-sim/src/format.ts`,
+`apps/mobile/src/ui/use-reduced-motion.ts`,
+`apps/mobile/src/ui/screens/FlightScreen.tsx`,
+`apps/mobile/src/ui/screens/FlightMap.tsx`,
+`apps/mobile/src/ui/screens/FlightCard.tsx`, `apps/mobile/src/ui/copy/strings.ts`
+
+**Resolution note:** `accessibilityLiveRegion` is Android and the web. iOS has
+no live regions: VoiceOver reads the current time left when the card is
+focused, but does not announce a change by itself. Saying it there would take
+`AccessibilityInfo.announceForAccessibility` once a minute, which interrupts
+whatever is being read; left out on purpose.
+
+---
+
+### [x] M5-05 — When something does not work, say what became of it
+
+**Status:** done · **Size:** S · **Depends on:** M1-07, M3-06, M1-03
+**From:** issue #9
+
+**Why:** a release that did not go through read "The loft cannot be reached."
+and nothing else: not whether the note was kept, whether the bird had left, or
+what to do; the same words whatever the reason; and never announced (WCAG
+3.3.1, 4.1.3).
+
+**Do:**
+- §5's offline line stays word for word; a second line says what became of the
+  note and the bird. `ReleaseFailure` tells a loft never reached from one that
+  refused; anything else is a request nobody answered.
+- The loft picker and the invite screen add what to do, in their plain English.
+- Every notice of this kind is an alert.
+
+**Do NOT:**
+- Never say "the bird has not left" when nobody knows: a second release would
+  put a second bird in the air. No "failed", "error" or "retry" (§5).
+
+**Acceptance criteria:**
+- [x] a loft never reached says the note is safe, the bird is home and what to do
+- [x] a release the loft refused does not blame the connection
+- [x] an answer that never came does not claim the bird is still home
+- [x] until a client is wired in, compose says the bird has not left, because it cannot have
+- [x] a city that could not be saved is announced, with what to do about it
+- [x] every notice is announced, and an unreachable loft says what to do about it
+- [x] a loft that cannot be reached is announced
+- [x] an unreachable loft is announced
+- [x] a release the database refuses is a refusal, in words of our own, never a 500
+- [x] a database error that is not a known refusal is never answered as one
+
+**Touches:** `supabase/functions/release-pigeon/handler.ts`,
+`apps/mobile/src/data/release-failure.ts`,
+`apps/mobile/src/data/compose-deps.ts`, `apps/mobile/src/ui/alert.ts`,
+`apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/strings.ts`
+
+**Resolution note:** the issue's own wording ("the bird has not left") is only
+true when the request never went out, so it is what that case says and no
+other. Releasing the same note twice after an unanswered request would still
+make two flights: only an idempotency key on `release_pigeon` can stop that,
+and that is a schema change nobody has asked for yet.
+
+`release_pigeon` raises its refusals without a code of their own, so the
+function knows them by their text; giving them one is a migration.
+`supabase/tests/rls/release-answers.test.ts` runs the function over the real
+one, and fails if either side is reworded.
+
+---
+
+### [x] M5-06 — A decision, not a reflex, by eye and by keyboard
+
+**Status:** done · **Size:** S · **Depends on:** M1-07, M5-03
+**From:** issue #10
+
+**Why:** PRODUCT.md's pillar 3 makes releasing a decision, but the confirmation
+drew "Release" and "Keep writing" alike, with the one that cannot be undone
+first. Pressing "Release" dropped the keyboard focus on the page itself, and
+Escape did nothing (WCAG 2.4.3, 3.3.4).
+
+**Do:**
+- "Keep writing" first and filled; "Release" second, outlined in `alarm`.
+- Opening the confirmation moves the focus to its sentence; leaving it, or a
+  release that does not go through, moves it back to the note. Escape, the
+  system back button and VoiceOver's scrub go back to the note.
+
+**Do NOT:**
+- Nothing here touches a bird already released: Escape while it is leaving does
+  nothing (§8, no undo). The screen does not take the focus on arrival.
+
+**Acceptance criteria:**
+- [x] keeping on writing is the button that stands out, and comes first
+- [x] opening the confirmation moves the focus to what it says
+- [x] Escape goes back to the note, with nothing released and the focus in the field
+- [x] "keep writing" puts the focus back in the note
+- [x] Escape does nothing to a bird already on its way out
+- [x] a release that does not go through leaves the focus in the note, not nowhere
+- [x] opening compose does not take the focus by itself
+- [x] the system back button closes the confirmation, and only while it is open
+
+**Touches:** `apps/mobile/src/ui/screens/ComposeScreen.tsx`,
+`apps/mobile/src/ui/use-dismiss.ts`, `apps/mobile/src/ui/move-focus.ts`
+
+**Resolution note:** the issue also reports "Release" twice. There were never
+two at once: the first opens the confirmation and gives way to the second. Both
+keep the name, because both are the same act seen from its two sides. The
+screen reader's cursor on a phone, and VoiceOver's scrub, are wired and not
+tested: this container only renders for the web.
+
+---
+
+### [x] M5-07 — A bird that has not left is not "away"
+
+**Status:** done · **Size:** S · **Depends on:** M1-07
+**From:** issue #11 (LOFT-7)
+
+**Why:** the confirmation before a release read "1d away.", which is what the
+flight card says of a bird in the air, and cut a flight of a day and most of an
+hour down to "1d". It is the one line that says how long the wait will be,
+at the last moment it can still be decided against.
+
+**Do:**
+- "Due in about 1 day. This bird cannot be called back once released.", from an
+  engine function that rounds where `formatEta` cuts off.
+- This changes what two `[M1-07]` tests expected, on purpose: they pinned
+  "1d away" and "22h away. …" because the copy said so, and the owner has since
+  filed the copy as the defect. Both still check the previewed time, and as
+  strictly.
+
+**Do NOT:**
+- Leave `formatEta` alone: §6 fixes "1d 2h away" for a bird in flight, and a
+  countdown that rounds up would run ahead of its own clock.
+
+**Acceptance criteria:**
+- [x] rounds to what a preview can promise, instead of cutting the rest off
+- [x] never rounds across a unit into something no one says, and never down to nothing
+- [x] is never further off than half of the step it rounds to
+- [x] before the release nothing says the bird is on its way
+
+**Touches:** `packages/flight-sim/src/format.ts`,
+`apps/mobile/src/ui/copy/strings.ts`, `apps/mobile/src/ui/screens/ComposeScreen.tsx`
+
+**Resolution note:** the issue also mentions the language of the text. The app
+is in English only and this keeps it so; a second language is the owner's call.
+
+---
+
+### [x] M5-08 — A chart that says where, and a card that says when first
+
+**Status:** done · **Size:** M · **Depends on:** M1-14, M1-17, M5-01, M5-02
+**From:** issue #11 (LOFT-8)
+
+**Why:** the chart was a line on a flat colour: nothing on it said which places
+it joined, so the distance meant nothing. Under it, the title, the route, the
+time left and the distance were all within nine pixels of each other in size.
+
+**Do:**
+- Name both ends of the route on the chart, each with a square mark (the round
+  one is the bird). An engine function places the names clear of the line, of
+  each other and of the edge.
+- Make the time left the largest thing on the screen by a clear step.
+
+**Do NOT:**
+- No other place on the chart, no roads, no traffic. M1-13 ruled out city
+  labels as well; the owner has since asked for these two, and only these two.
+- The names do not grow with a pinch, for the reason the bird does not (M1-17).
+
+**Acceptance criteria:**
+- [x] each end of the route is named where it is, and the name stays on the chart
+- [x] a name sits on the side the route does not leave from, so no line runs through it
+- [x] a short chart keeps room for both names over and under the line
+- [x] the two names never cover each other, however short the hop
+- [x] a route with nothing in it has no ends to name
+- [x] the chart says where the bird left from and where it is going, at the ends of the line
+- [x] the names keep their size when the chart is pinched, like the bird
+- [x] the time left is the largest thing written, by a clear step, and the chart names both ends
+- [x] the names on the chart are legible on the water
+
+**Touches:** `packages/flight-sim/src/project.ts`,
+`apps/mobile/src/ui/screens/FlightMap.tsx`, `FlightScreen.tsx`,
+`FlightCard.tsx`, `use-chart-viewport.ts`, `apps/mobile/app/_dev/[story].tsx`
+
+**Resolution note:** the issue offers coastlines or named ends; these are the
+named ends. `chartLand` and `chartCoastline` are still unused: coastlines need
+an outline dataset bundled with the app, which is a size and licence decision
+and so an ADR.
+
+Corrected after review: the first version looked for the route's points inside
+a name, not for the line between them, and a steep route is drawn through few
+points, so New York to Miami ran through a name, like 502 of the 8,385 pairs of
+bundled cities at 390 wide. It also took the baseline for the bottom of a name,
+which cut the "g" off "Santiago" on a phone on its side, and kept a margin of a
+tenth on charts too short for text. Measured again at seven sizes: no pair
+crosses a name at five from 390 by 640 down to 568 by 132, one does at 320 by
+290, and 623 at 320 by 68, a page zoomed to 400 %. The card under the chart
+names both ends in any case.
+
+---
+
+### [x] M5-09 — Everything that can be touched is big enough to touch
+
+**Status:** done · **Size:** S · **Depends on:** M1-03, M1-07, M5-02
+**From:** issue #11 (LOFT-9)
+
+**Why:** buttons came out about 38 points high and the picker's rows about 36,
+under the 44 of Apple's guidelines and WCAG 2.5.5. The picker's rows were also
+plain text to a screen reader, and the saved city was told apart by a tick,
+which is read as "check mark" or skipped.
+
+**Do:**
+- One `TOUCH_TARGET` token as the least height of every button, field and row.
+- The picker's rows are buttons, and the saved one is named "Springfield, IL,
+  your home location". The tick stays for whoever can see it.
+
+**Do NOT:**
+- No in-fiction words on the picker (§5's exception).
+
+**Acceptance criteria:**
+- [x] on compose, at every step of a release
+- [x] on the loft picker, for the field and for every city in the list
+- [x] on invites, a released bird and the birds in the air
+- [x] the city that was saved says so in words, and is the only one that does
+
+**Touches:** `apps/mobile/src/ui/theme/tokens.ts`, `styles.ts`,
+`apps/mobile/src/ui/screens/LoftPicker.tsx`, `InviteScreen.tsx`,
+`InFlightScreen.tsx`, `apps/mobile/src/ui/copy/strings.ts`
+
+**Resolution note:** measured in Chromium at 390×844: fields, buttons and
+picker rows are 44 pixels high, and the rows of the birds in the air more.
+
+---
+
+### [x] M5-10 — Every page has a title, and no page a colour of its own
+
+**Status:** done · **Size:** S · **Depends on:** M0-07, M5-02
+**From:** issue #11 (LOFT-10)
+
+**Why:** every page of the web build had an empty title, so tabs, bookmarks and
+screen readers had nothing to call it by (WCAG 2.4.2). The index wrote its
+colours and type size by hand, beside the tokens that already held them.
+
+**Do:**
+- One table from route to title, read by the root layout: "In the air · Loft".
+- The index, and the `_dev` story that copies it, take their values from the
+  tokens; a test reads every route and screen for any that do not.
+
+**Do NOT:**
+- Not `Stack.Screen`'s `title`, which the issue suggests: expo-router turns off
+  the part that would carry it to the document.
+- Not on iOS, where the same `Head` feeds Handoff and Spotlight.
+
+**Acceptance criteria:**
+- [x] every route is titled for what is on it, then for the app
+- [x] no two pages share a title, but for the two ways into an invite
+- [x] a page nobody titled still carries the name of the app
+- [x] every page of the app is exported with a title, in the file itself and once it is running
+- [x] no route and no screen writes a colour or a type size of its own
+
+**Touches:** `apps/mobile/src/ui/route-title.ts`, `apps/mobile/app/_layout.tsx`,
+`apps/mobile/app/index.tsx`, `apps/mobile/app/_dev/[story].tsx`,
+`apps/mobile/src/ui/copy/strings.ts`, `tests/web-export.test.ts`
+
+**Resolution note:** `+not-found` and `_sitemap` still have an empty title.
+expo-router adds both itself, outside this app's root layout. Titling the first
+means giving the app a page of its own for an address that leads nowhere.

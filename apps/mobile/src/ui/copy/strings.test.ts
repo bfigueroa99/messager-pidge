@@ -15,16 +15,32 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   death: { key: 'death', birdName: 'Wren', place: 'Altoona, Pennsylvania', time: '11:41 PM' },
   loftEmpty: { key: 'loftEmpty', birdName: 'Sparrow', dueAt: '6:20 AM' },
   offline: { key: 'offline' },
+  flightMapLabel: { key: 'flightMapLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: '6 hours 40 minutes away' },
+  flightCardLabel: { key: 'flightCardLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: 'arriving', distance: '2,446 miles' },
+  seeInFlight: { key: 'seeInFlight' },
+  inFlightTitle: { key: 'inFlightTitle' },
+  inFlightBird: { key: 'inFlightBird', birdName: 'Wren', recipientName: 'Ana' },
+  inFlightBirdLabel: { key: 'inFlightBirdLabel', birdName: null, recipientName: 'Ana', timeLeft: 'arriving' },
+  inFlightEmpty: { key: 'inFlightEmpty' },
+  inFlightGone: { key: 'inFlightGone' },
+  composePageTitle: { key: 'composePageTitle' },
+  flightPageTitle: { key: 'flightPageTitle' },
+  flightDemoPageTitle: { key: 'flightDemoPageTitle' },
   loftPickerTitle: { key: 'loftPickerTitle' },
   loftPickerSearchLabel: { key: 'loftPickerSearchLabel' },
   loftPickerNoResults: { key: 'loftPickerNoResults' },
   loftPickerPrivacyNote: { key: 'loftPickerPrivacyNote' },
+  loftPickerSaved: { key: 'loftPickerSaved', city: 'Springfield, IL' },
   composeTitle: { key: 'composeTitle', recipientName: 'Ana' },
   composeNotePlaceholder: { key: 'composeNotePlaceholder' },
   composeReleaseLabel: { key: 'composeReleaseLabel' },
   composeKeepWritingLabel: { key: 'composeKeepWritingLabel' },
-  composeConfirm: { key: 'composeConfirm', dueIn: '22h away' },
+  composeConfirm: { key: 'composeConfirm', dueIn: '22 hours' },
   composeReleasing: { key: 'composeReleasing' },
+  composeNotReached: { key: 'composeNotReached' },
+  composeRefused: { key: 'composeRefused' },
+  composeUnanswered: { key: 'composeUnanswered' },
+  checkConnection: { key: 'checkConnection' },
   columbariumTitle: { key: 'columbariumTitle' },
   columbariumEntry: { key: 'columbariumEntry', birdName: 'Wren', years: '2024–2026', distance: '9,114 mi', place: 'Altoona, Pennsylvania' },
   columbariumEmpty: { key: 'columbariumEmpty' },
@@ -74,6 +90,8 @@ describe('the copy catalogue', () => {
       t(SAMPLE_COPY.loftPickerSearchLabel),
       t(SAMPLE_COPY.loftPickerNoResults),
       t(SAMPLE_COPY.loftPickerPrivacyNote),
+      t(SAMPLE_COPY.loftPickerSaved),
+      t(SAMPLE_COPY.checkConnection),
     ];
 
     for (const sample of samples) {
@@ -98,7 +116,7 @@ describe('the copy catalogue', () => {
 
   it('[M1-07] the compose screen copy states the recipient, the previewed due time and that release cannot be undone', () => {
     expect(t(SAMPLE_COPY.composeTitle)).toBe('To Ana');
-    expect(t(SAMPLE_COPY.composeConfirm)).toBe('22h away. This bird cannot be called back once released.');
+    expect(t(SAMPLE_COPY.composeConfirm)).toBe('Due in about 22 hours. This bird cannot be called back once released.');
     expect(t(SAMPLE_COPY.composeReleasing)).toBe('Releasing.');
   });
 
@@ -122,5 +140,11 @@ describe('the Columbarium copy', () => {
   it('[M2-04] an empty Columbarium says so plainly, in the canon voice', () => {
     expect(t(SAMPLE_COPY.columbariumEmpty)).toBe('No bird has been lost.');
     expect(t(SAMPLE_COPY.columbariumTitle)).toBe('The Columbarium');
+  });
+});
+
+describe('the in-flight copy', () => {
+  it('[M5-02] the in-flight line stands without a weather half when there is no weather to report', () => {
+    expect(t({ ...SAMPLE_COPY.inFlight, weatherNote: null })).toBe('Over Nebraska.');
   });
 });

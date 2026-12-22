@@ -1,4 +1,4 @@
-import { formatDueAt } from './due-at';
+import { formatClockTime, formatDueAt, formatDueDayFirst } from './due-at';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -52,5 +52,27 @@ describe('formatDueAt', () => {
     expect(() => formatDueAt(Number.NaN, NOW, utc)).toThrow(RangeError);
     expect(() => formatDueAt(NOW + HOUR, Number.POSITIVE_INFINITY, utc)).toThrow(RangeError);
     expect(() => formatDueAt(NOW + HOUR, NOW, () => Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe('formatClockTime and formatDueDayFirst', () => {
+  it('[M5-02] read as the two halves of "Released 4:12 PM. Due tomorrow, 2:14 PM."', () => {
+    const released = Date.UTC(2026, 11, 22, 16, 12);
+    expect(formatClockTime(released, utc)).toBe('4:12 PM');
+    expect(formatDueDayFirst(Date.UTC(2026, 11, 23, 14, 14), released, utc)).toBe('tomorrow, 2:14 PM');
+  });
+
+  it('[M5-02] name the day first whenever there is one to name', () => {
+    expect(formatDueDayFirst(Date.UTC(2026, 11, 22, 18, 20), NOW, utc)).toBe('6:20 PM');
+    expect(formatDueDayFirst(Date.UTC(2026, 11, 24, 6, 20), NOW, utc)).toBe('Thursday, 6:20 AM');
+    expect(formatDueDayFirst(Date.UTC(2026, 11, 29, 6, 20), NOW, utc)).toBe('December 29, 6:20 AM');
+  });
+
+  it('[M5-02] are in the viewer\'s own time, and refuse a time that is not one', () => {
+    const tokyo = () => 9 * 60;
+    expect(formatClockTime(Date.UTC(2026, 11, 22, 16, 0), tokyo)).toBe('1:00 AM');
+    expect(formatDueDayFirst(Date.UTC(2026, 11, 22, 16, 0), NOW, tokyo)).toBe('tomorrow, 1:00 AM');
+    expect(() => formatClockTime(Number.NaN, utc)).toThrow(RangeError);
+    expect(() => formatDueDayFirst(NOW - 1, NOW, utc)).toThrow(RangeError);
   });
 });

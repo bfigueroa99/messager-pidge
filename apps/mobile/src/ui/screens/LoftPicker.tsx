@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { CITIES } from '../../data/cities';
+import { CITIES, cityLabel } from '../../data/cities';
 import { searchCities } from '../../data/city-search';
 import type { City } from '../../data/cities';
+import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
+import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
@@ -76,18 +77,31 @@ export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
         autoCorrect={false}
         autoCapitalize="none"
       />
-      {status.kind === 'error' ? <Text style={sharedStyles.error}>{t({ key: 'offline' })}</Text> : null}
+      {status.kind === 'error' ? (
+        <View {...ALERT}>
+          <Text style={sharedStyles.error}>{t({ key: 'offline' })}</Text>
+          <Text style={sharedStyles.error}>{t({ key: 'checkConnection' })}</Text>
+        </View>
+      ) : null}
       {query.trim().length > 0 && results.length === 0 ? (
         <Text style={styles.noResults}>{t({ key: 'loftPickerNoResults' })}</Text>
       ) : null}
       <ScrollView>
         {results.map((city) => {
-          const label = city.admin1 !== null ? `${city.name}, ${city.admin1}` : `${city.name}, ${city.countryCode}`;
+          const label = cityLabel(city);
+          const isSaved = status.kind === 'saved' && status.cityId === city.id;
           return (
-            <Pressable key={city.id} onPress={() => handleSelect(city)} style={styles.row}>
+            <Pressable
+              key={city.id}
+              accessibilityRole="button"
+              // A tick is read as "check mark", or not at all.
+              accessibilityLabel={isSaved ? t({ key: 'loftPickerSaved', city: label }) : undefined}
+              onPress={() => handleSelect(city)}
+              style={styles.row}
+            >
               <Text style={styles.rowText}>
                 {label}
-                {status.kind === 'saved' && status.cityId === city.id ? ' ✓' : ''}
+                {isSaved ? ' ✓' : ''}
               </Text>
             </Pressable>
           );
@@ -114,9 +128,10 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.body,
-    borderColor: COLORS.chartCoastline,
+    borderColor: COLORS.controlBorder,
     borderWidth: 1,
     borderRadius: 8,
+    minHeight: TOUCH_TARGET,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     marginBottom: SPACING.sm,
@@ -128,6 +143,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   row: {
+    minHeight: TOUCH_TARGET,
+    justifyContent: 'center',
     paddingVertical: SPACING.sm,
   },
   rowText: {

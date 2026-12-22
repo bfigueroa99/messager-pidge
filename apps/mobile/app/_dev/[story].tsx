@@ -3,9 +3,13 @@ import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { arcSegments, maxZoomForMinVisibleKm, projectSegments, type PublicFlight, type Viewport } from '@pidge/flight-sim';
 
-import { APP_NAME } from '../../src/config/app-name';
+import { CITIES, toPlaces } from '../../src/data/cities';
 import { FlightMap } from '../../src/ui/screens/FlightMap';
 import { FlightScreen, MIN_VISIBLE_KM } from '../../src/ui/screens/FlightScreen';
+import { useChartViewport } from '../../src/ui/screens/use-chart-viewport';
+import { COLORS } from '../../src/ui/theme/tokens';
+import { FONT_SIZES } from '../../src/ui/theme/typography';
+import Index from '../index';
 
 /**
  * Renders one component in isolation with fixed props, for `scripts/shot.mjs`
@@ -22,14 +26,6 @@ type StoryProps = {
   /** The frozen instant from the `?t=` query param, or null if omitted. */
   frozenAtMs: number | null;
 };
-
-function IndexStory() {
-  return (
-    <View style={styles.screen} testID="ready">
-      <Text style={styles.title}>{APP_NAME}</Text>
-    </View>
-  );
-}
 
 // Same real-world coordinates as `packages/flight-sim/src/__fixtures__/cities.ts` —
 // duplicated rather than imported, since that fixtures module is test-only
@@ -50,13 +46,18 @@ function FlightMapStory() {
       {/* 0.5: a fixed, deterministic progress that screenshots both the solid
        * flown half and the dashed remaining half `M1-14` added, not just the
        * all-solid route `M1-13` drew. */}
-      <FlightMap segments={segments} viewport={FLIGHT_MAP_VIEWPORT} progress={0.5} maxZoom={maxZoom} />
+      <FlightMap
+        segments={segments}
+        viewport={FLIGHT_MAP_VIEWPORT}
+        progress={0.5}
+        maxZoom={maxZoom}
+        ends={['Tokyo', 'Los Angeles']}
+      />
     </View>
   );
 }
 
 const NYC = { lat: 40.7128, lon: -74.006 };
-const FLIGHT_SCREEN_VIEWPORT: Viewport = { width: 393, height: 700 };
 const FLIGHT_SCREEN_DURATION_MS = 79_380_000;
 // scripts/shot.mjs's own DEFAULT_FROZEN_AT_MS — duplicated rather than
 // imported, since that script is Node CLI tooling, not part of the app.
@@ -80,15 +81,19 @@ const FLIGHT_SCREEN_DEMO_FLIGHT: PublicFlight = {
   simVersion: 1,
 };
 
+const PLACES = toPlaces(CITIES);
+
 function FlightScreenStory({ frozenAtMs }: StoryProps) {
   const nowMs = frozenAtMs ?? FLIGHT_SCREEN_DEFAULT_NOW_MS;
+  const viewport = useChartViewport();
   return (
     <View style={styles.screen} testID="ready">
       <FlightScreen
         flight={FLIGHT_SCREEN_DEMO_FLIGHT}
         originName="Los Angeles"
         destinationName="New York"
-        viewport={FLIGHT_SCREEN_VIEWPORT}
+        places={PLACES}
+        viewport={viewport}
         now={() => nowMs}
       />
     </View>
@@ -96,7 +101,8 @@ function FlightScreenStory({ frozenAtMs }: StoryProps) {
 }
 
 const STORIES: Record<string, ComponentType<StoryProps>> = {
-  index: IndexStory,
+  // The route itself, which marks itself ready.
+  index: Index,
   'flight-map': FlightMapStory,
   'flight-screen': FlightScreenStory,
 };
@@ -125,11 +131,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0b0d0e',
+    backgroundColor: COLORS.paper,
   },
   title: {
-    color: '#e8e4da',
-    fontSize: 28,
+    color: COLORS.ink,
+    fontSize: FONT_SIZES.title1,
     letterSpacing: 2,
   },
 });

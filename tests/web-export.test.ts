@@ -1,9 +1,33 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(__dirname, '..');
 const DIST = join(ROOT, 'apps', 'mobile', 'dist');
+const MEASURE_WEB_SCRIPT = join(__dirname, 'scripts', 'measure-web.mjs');
+
+interface WebView {
+  readonly route: string;
+  readonly width: number;
+  readonly height: number;
+  readonly testIds?: readonly string[];
+}
+
+interface Measured {
+  readonly route: string;
+  readonly title: string;
+  readonly boxes: Record<
+    string,
+    { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number }
+  >;
+}
+
+/** What a real Chromium shows for each exported route. */
+function measure(views: readonly WebView[]): Measured[] {
+  return JSON.parse(
+    execFileSync(process.execPath, [MEASURE_WEB_SCRIPT], { input: JSON.stringify(views), encoding: 'utf8' }),
+  ) as Measured[];
+}
 
 /**
  * The web bundle is not a nice-to-have here: this container has no simulator,
@@ -47,4 +71,96 @@ describe('the app exports for the web', () => {
     // `expo start --web` would break for the next agent who wants to see it.
     expect(existsSync(join(ROOT, 'apps', 'mobile', 'app', '_dev', '[story].tsx'))).toBe(true);
   });
+
+  // Reuses the export above, like the _dev check.
+  it(
+    '[M5-01] the title, the time left and the distance are on the screen, on a phone and on a desktop',
+    () => {
+      const views = [
+        { route: '/flight-demo', width: 390, height: 844, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        { route: '/flight-demo', width: 320, height: 568, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        { route: '/flight-demo', width: 1280, height: 800, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        // A phone on its side, and WCAG 1.4.10's own reflow size.
+        { route: '/flight-demo', width: 844, height: 390, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+        { route: '/flight-demo', width: 320, height: 256, testIds: ['flight-map', 'flight-title', 'flight-card'] },
+      ];
+      measure(views).forEach(({ boxes }, i) => {
+        const { width, height } = views[i]!;
+        const size = `${width}x${height}`;
+        const card = boxes['flight-card']!;
+        const title = boxes['flight-title']!;
+        expect(`${size}: card ends at or above ${height}: ${card.bottom <= height}`).toBe(
+          `${size}: card ends at or above ${height}: true`,
+        );
+        expect(`${size}: title starts inside: ${title.top >= 0}`).toBe(`${size}: title starts inside: true`);
+        // The chart gave up the room; it did not slide under the card.
+        expect(boxes['flight-map']!.bottom).toBeLessThanOrEqual(title.top + 0.5);
+      });
+    },
+    120_000,
+  );
+
+  // Reuses the export above. A route from north to south is the one that fills
+  // the chart's height, so it is the one that shows a chart drawn for a taller
+  // box than it was given: its lower end slides out of sight.
+  it(
+    '[M5-01] both ends of a north-south route are on the chart, by name, on a phone and on a desktop',
+    () => {
+      const testIds = ['flight-map', 'flight-map-origin', 'flight-map-destination'];
+      const views = [
+        { route: '/flight-demo?route=south', width: 390, height: 844, testIds },
+        { route: '/flight-demo?route=south', width: 320, height: 568, testIds },
+        { route: '/flight-demo?route=south', width: 1280, height: 800, testIds },
+        // A phone on its side, and a small one.
+        { route: '/flight-demo?route=south', width: 844, height: 390, testIds },
+        { route: '/flight-demo?route=south', width: 568, height: 320, testIds },
+      ];
+      const outside = measure(views).flatMap(({ boxes }, i) => {
+        const chart = boxes['flight-map']!;
+        const origin = boxes['flight-map-origin']!;
+        const destination = boxes['flight-map-destination']!;
+        // It does run from north to south, or this proves nothing.
+        expect(destination.top - origin.bottom).toBeGreaterThan((chart.bottom - chart.top) / 4);
+        return Object.entries({ origin, destination })
+          .filter(
+            ([, end]) =>
+              end.top < chart.top || end.bottom > chart.bottom || end.left < chart.left || end.right > chart.right,
+          )
+          .map(([end]) => `${views[i]!.width}x${views[i]!.height}: ${end}`);
+      });
+      expect(outside).toEqual([]);
+    },
+    120_000,
+  );
+
+  // Reuses the export above. WCAG 2.4.2: a tab, a bookmark and a screen reader
+  // all name a page by this and nothing else.
+  it(
+    '[M5-10] every page of the app is exported with a title, in the file itself and once it is running',
+    () => {
+      // expo-router adds these two itself, outside this app's root layout.
+      const notOurs = ['+not-found.html', '_sitemap.html'];
+      const pages = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter(
+        (file) => file.endsWith('.html') && !notOurs.includes(file),
+      );
+      expect(pages).toContain('compose.html');
+      const untitled = pages.filter(
+        (page) => !/<title[^>]*>[^<]+<\/title>/.test(readFileSync(join(DIST, page), 'utf8')),
+      );
+      expect(untitled).toEqual([]);
+
+      const phone = { width: 390, height: 844 };
+      const { name } = JSON.parse(
+        readFileSync(join(ROOT, 'apps', 'mobile', 'src', 'config', 'app-name.json'), 'utf8'),
+      ) as { name: string };
+      const titles = measure([
+        { route: '/', ...phone },
+        { route: '/compose', ...phone },
+        { route: '/in-flight', ...phone },
+        { route: '/invite', ...phone },
+      ]).map(({ title }) => title);
+      expect(titles).toEqual([name, `Write a note · ${name}`, `In the air · ${name}`, `Invite someone · ${name}`]);
+    },
+    120_000,
+  );
 });

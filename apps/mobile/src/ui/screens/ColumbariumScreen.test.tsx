@@ -33,4 +33,9 @@ describe('ColumbariumScreen', () => {
     await waitFor(() => expect(screen.getByText(/^Wren\./)).toBeTruthy());
     expect(container.textContent).not.toContain('coffee');
   });
+
+  it('[M5-05] an unreachable loft is announced', async () => {
+    render(<ColumbariumScreen deps={createFakeColumbariumDeps(new Error('down'))} cities={[ALTOONA]} />);
+    expect((await screen.findByRole('alert')).textContent).toBe('The loft cannot be reached.');
+  });
 });

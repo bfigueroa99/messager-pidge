@@ -8,6 +8,20 @@ export interface Viewport {
   readonly height: number;
 }
 
+/** The least height a chart is ever given. Below this there is no route left
+ * to read, and at zero `computeFit` would have nothing to fit into. */
+const MIN_CHART_HEIGHT_PX = 48;
+
+/**
+ * What is left of `window` for the chart once `reservedHeight` — everything
+ * that has to stay on screen under it — has been set aside (M5-01). The chart
+ * is the part that gives way: it can be drawn at any size, and the time left
+ * cannot be read if it is off the screen.
+ */
+export function chartViewport(window: Viewport, reservedHeight: number): Viewport {
+  return { width: window.width, height: Math.max(window.height - reservedHeight, MIN_CHART_HEIGHT_PX) };
+}
+
 /** A point in screen space. Origin top-left; y increases downward. */
 export interface ProjectedPoint {
   readonly x: number;
@@ -427,4 +441,127 @@ export function splitAtProgress(
   });
 
   return { flown, remaining };
+}
+
+/** The name of one end of a route, and where to write it: `dy` is pixels from
+ * the end itself down to the text's baseline, so a chart that zooms can move
+ * the point and leave the lettering its size. */
+export interface EndLabel {
+  readonly name: string;
+  readonly point: ProjectedPoint;
+  readonly dy: number;
+  readonly anchor: 'start' | 'middle' | 'end';
+}
+
+interface Box {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** Nothing here can measure a font. This is wide for a serif at any size, so
+ * a name takes less room than it is given and never more. */
+const LETTER_WIDTH_EM = 0.6;
+/** How far a "g" hangs under the baseline a name is written on. */
+const DESCENT_EM = 0.25;
+
+function labelBox({ name, point, dy, anchor }: EndLabel, fontSize: number): Box {
+  const width = name.length * fontSize * LETTER_WIDTH_EM;
+  const before = anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2;
+  const left = point.x - before;
+  const baseline = point.y + dy;
+  return { left, right: left + width, top: baseline - fontSize, bottom: baseline + DESCENT_EM * fontSize };
+}
+
+/** The most of a short chart the names may push the route out of. */
+const MAX_LABEL_PADDING_RATIO = 1 / 3;
+
+/**
+ * The margin to fit a route with, so that `endLabels` has room for a name
+ * above or below either end (M5-08): `least`, or more on a chart so short that
+ * `least` of it is not the height of a line of text.
+ */
+export function endLabelPaddingRatio(viewport: Viewport, fontSize: number, gap: number, least: number): number {
+  const room = gap + fontSize * (1 + DESCENT_EM);
+  // A point more, so a name never touches the end it stands beside.
+  return clamp((room + 1) / viewport.height, least, MAX_LABEL_PADDING_RATIO);
+}
+
+/** Whether the straight line between two points of a route enters `box`: what
+ * is left of it once each side has cut off the part beyond (Liang-Barsky).
+ * Looking only at the points misses a steep route, drawn through few of them. */
+function crosses(box: Box, from: ProjectedPoint, to: ProjectedPoint): boolean {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let enters = 0;
+  let leaves = 1;
+  for (const [towards, room] of [
+    [-dx, from.x - box.left],
+    [dx, box.right - from.x],
+    [-dy, from.y - box.top],
+    [dy, box.bottom - from.y],
+  ] as const) {
+    if (towards === 0) {
+      if (room < 0) return false;
+    } else if (towards < 0) {
+      enters = Math.max(enters, room / towards);
+    } else {
+      leaves = Math.min(leaves, room / towards);
+    }
+  }
+  return enters <= leaves;
+}
+
+function overlap(a: Box, b: Box): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+/**
+ * Names the two ends of a drawn route, `projectSegments`'s own output, without
+ * covering the line, each other or the edge of the chart (M5-08). A name goes
+ * under its end unless the route runs through there, then over it; and it
+ * reads inwards from an end near the side of the chart.
+ */
+export function endLabels(
+  segments: readonly (readonly ProjectedPoint[])[],
+  names: readonly [origin: string, destination: string],
+  viewport: Viewport,
+  fontSize: number,
+  gap: number,
+): readonly [origin: EndLabel, destination: EndLabel] {
+  const route = segments.flat();
+  const first = route[0];
+  const last = route[route.length - 1];
+  if (first === undefined || last === undefined) {
+    throw new Error('endLabels: segments must be non-empty — there are no ends to name');
+  }
+
+  const place = (name: string, point: ProjectedPoint, under: boolean): EndLabel => {
+    const lowest = viewport.height - DESCENT_EM * fontSize;
+    const baseline = clamp(under ? point.y + gap + fontSize : point.y - gap, fontSize, lowest);
+    const third = viewport.width / 3;
+    return {
+      name,
+      point,
+      dy: baseline - point.y,
+      anchor: point.x < third ? 'start' : point.x > 2 * third ? 'end' : 'middle',
+    };
+  };
+  const isClear = (label: EndLabel): boolean => {
+    const box = labelBox(label, fontSize);
+    return !segments.some((segment) =>
+      segment.some((point, i) => crosses(box, segment[i - 1] ?? point, point)),
+    );
+  };
+
+  const under = place(names[0], first, true);
+  const origin = isClear(under) ? under : place(names[0], first, false);
+
+  const taken = labelBox(origin, fontSize);
+  const isFree = (label: EndLabel): boolean => !overlap(labelBox(label, fontSize), taken);
+  const sides = [place(names[1], last, true), place(names[1], last, false)] as const;
+  const destination =
+    sides.find((label) => isClear(label) && isFree(label)) ?? sides.find(isFree) ?? sides[1];
+  return [origin, destination];
 }

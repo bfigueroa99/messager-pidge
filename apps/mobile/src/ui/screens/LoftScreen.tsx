@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { toLoftView, type LoftView } from '../../data/loft';
 import type { LoftDeps } from '../../data/loft-deps';
+import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
@@ -46,7 +47,11 @@ export function LoftScreen({ deps, now, offsetMinutesAt }: LoftScreenProps) {
   return (
     <ScrollView style={sharedStyles.screen} testID="loft-screen">
       <Text style={styles.title}>{t({ key: 'loftTitle' })}</Text>
-      {load.state === 'offline' && <Text style={styles.line}>{t({ key: 'offline' })}</Text>}
+      {load.state === 'offline' && (
+        <Text {...ALERT} style={styles.line}>
+          {t({ key: 'offline' })}
+        </Text>
+      )}
       {load.state === 'ready' && load.view.empty?.state === 'due' && (
         <Text style={styles.line}>{t({ key: 'loftEmpty', birdName: load.view.empty.name, dueAt: load.view.empty.dueAt })}</Text>
       )}

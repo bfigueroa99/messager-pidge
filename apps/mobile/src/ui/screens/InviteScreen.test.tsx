@@ -87,4 +87,24 @@ describe('InviteScreen', () => {
     await waitFor(() => expect(screen.getByText('The loft cannot be reached.')).toBeTruthy());
     expect(screen.queryByText(/loft:\/\/invite/)).toBeNull();
   });
+
+  it('[M5-05] every notice is announced, and an unreachable loft says what to do about it', async () => {
+    const deps = createFakeInviteDeps({ token: new Error('down') });
+    render(<InviteScreen deps={deps} scheme="loft" onJoined={() => undefined} />);
+    fireEvent.click(screen.getByText('Make an invite link'));
+    const offline = await screen.findByRole('alert');
+    expect(Array.from(offline.children).map((line) => line.textContent)).toEqual([
+      'The loft cannot be reached.',
+      'Check your connection and try again.',
+    ]);
+
+    paste('not a link');
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByText('Accept invite'));
+    expect((await screen.findByRole('alert')).textContent).toBe('That is not an invite link.');
+
+    paste(LINK);
+    fireEvent.click(screen.getByText('Accept invite'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('This invite cannot be used.'));
+  });
 });

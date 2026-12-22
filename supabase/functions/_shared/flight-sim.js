@@ -111,6 +111,10 @@ function durationMs(distanceKm, speedKmh) {
 }
 
 // packages/flight-sim/src/project.ts
+var MIN_CHART_HEIGHT_PX = 48;
+function chartViewport(window, reservedHeight) {
+  return { width: window.width, height: Math.max(window.height - reservedHeight, MIN_CHART_HEIGHT_PX) };
+}
 var MIN_SPAN_DEG = 1e-6;
 function unwrapLongitudes(segments) {
   const unwrapped = [];
@@ -281,6 +285,76 @@ function splitAtProgress(segments, progress) {
     splitAt = i;
   });
   return { flown, remaining };
+}
+var LETTER_WIDTH_EM = 0.6;
+var DESCENT_EM = 0.25;
+function labelBox({ name, point, dy, anchor }, fontSize) {
+  const width = name.length * fontSize * LETTER_WIDTH_EM;
+  const before = anchor === "start" ? 0 : anchor === "end" ? width : width / 2;
+  const left = point.x - before;
+  const baseline = point.y + dy;
+  return { left, right: left + width, top: baseline - fontSize, bottom: baseline + DESCENT_EM * fontSize };
+}
+var MAX_LABEL_PADDING_RATIO = 1 / 3;
+function endLabelPaddingRatio(viewport, fontSize, gap, least) {
+  const room = gap + fontSize * (1 + DESCENT_EM);
+  return clamp((room + 1) / viewport.height, least, MAX_LABEL_PADDING_RATIO);
+}
+function crosses(box, from, to) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let enters = 0;
+  let leaves = 1;
+  for (const [towards, room] of [
+    [-dx, from.x - box.left],
+    [dx, box.right - from.x],
+    [-dy, from.y - box.top],
+    [dy, box.bottom - from.y]
+  ]) {
+    if (towards === 0) {
+      if (room < 0) return false;
+    } else if (towards < 0) {
+      enters = Math.max(enters, room / towards);
+    } else {
+      leaves = Math.min(leaves, room / towards);
+    }
+  }
+  return enters <= leaves;
+}
+function overlap(a, b) {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+function endLabels(segments, names, viewport, fontSize, gap) {
+  const route = segments.flat();
+  const first = route[0];
+  const last = route[route.length - 1];
+  if (first === void 0 || last === void 0) {
+    throw new Error("endLabels: segments must be non-empty \u2014 there are no ends to name");
+  }
+  const place = (name, point, under2) => {
+    const lowest = viewport.height - DESCENT_EM * fontSize;
+    const baseline = clamp(under2 ? point.y + gap + fontSize : point.y - gap, fontSize, lowest);
+    const third = viewport.width / 3;
+    return {
+      name,
+      point,
+      dy: baseline - point.y,
+      anchor: point.x < third ? "start" : point.x > 2 * third ? "end" : "middle"
+    };
+  };
+  const isClear = (label) => {
+    const box = labelBox(label, fontSize);
+    return !segments.some(
+      (segment) => segment.some((point, i) => crosses(box, segment[i - 1] ?? point, point))
+    );
+  };
+  const under = place(names[0], first, true);
+  const origin = isClear(under) ? under : place(names[0], first, false);
+  const taken = labelBox(origin, fontSize);
+  const isFree = (label) => !overlap(labelBox(label, fontSize), taken);
+  const sides = [place(names[1], last, true), place(names[1], last, false)];
+  const destination = sides.find((label) => isClear(label) && isFree(label)) ?? sides.find(isFree) ?? sides[1];
+  return [origin, destination];
 }
 
 // packages/flight-sim/src/rng.ts
@@ -476,19 +550,37 @@ function lostStateAt(f, deathFraction) {
 var MINUTE = 6e4;
 var HOUR = 60 * MINUTE;
 var DAY = 24 * HOUR;
+function etaParts(remainingMs) {
+  if (remainingMs < MINUTE) return [];
+  const parts = remainingMs >= DAY ? [
+    [Math.floor(remainingMs / DAY), "day"],
+    [Math.floor(remainingMs % DAY / HOUR), "hour"]
+  ] : [
+    [Math.floor(remainingMs / HOUR), "hour"],
+    [Math.floor(remainingMs % HOUR / MINUTE), "minute"]
+  ];
+  return parts.filter(([count]) => count > 0);
+}
 function formatEta(remainingMs) {
-  if (remainingMs < MINUTE) return "arriving";
-  if (remainingMs >= DAY) {
-    const d = Math.floor(remainingMs / DAY);
-    const h = Math.floor(remainingMs % DAY / HOUR);
-    return h > 0 ? `${d}d ${h}h away` : `${d}d away`;
-  }
-  if (remainingMs >= HOUR) {
-    const h = Math.floor(remainingMs / HOUR);
-    const m = Math.floor(remainingMs % HOUR / MINUTE);
-    return m > 0 ? `${h}h ${m}m away` : `${h}h away`;
-  }
-  return `${Math.floor(remainingMs / MINUTE)}m away`;
+  const parts = etaParts(remainingMs);
+  if (parts.length === 0) return "arriving";
+  return `${parts.map(([count, unit]) => `${count}${unit[0]}`).join(" ")} away`;
+}
+function plural(count, unit, shown = count.toString()) {
+  return `${shown} ${unit}${count === 1 ? "" : "s"}`;
+}
+function inWords(parts) {
+  return parts.map(([count, unit]) => plural(count, unit)).join(" ");
+}
+function formatEtaSpoken(remainingMs) {
+  const parts = etaParts(remainingMs);
+  if (parts.length === 0) return "arriving";
+  return `${inWords(parts)} away`;
+}
+function formatAboutDuration(durationMs2) {
+  const step = durationMs2 >= DAY ? HOUR : durationMs2 >= HOUR ? 10 * MINUTE : MINUTE;
+  const rounded = Math.max(MINUTE, Math.round(durationMs2 / step) * step);
+  return inWords(etaParts(rounded));
 }
 var KM_PER_MILE = 1.609344;
 function withThousands(n) {
@@ -496,6 +588,10 @@ function withThousands(n) {
 }
 function formatDistance(km, unit) {
   return unit === "imperial" ? `${withThousands(km / KM_PER_MILE)} mi` : `${withThousands(km)} km`;
+}
+function formatDistanceSpoken(km, unit) {
+  const distance = Math.round(unit === "imperial" ? km / KM_PER_MILE : km);
+  return plural(distance, unit === "imperial" ? "mile" : "kilometer", withThousands(distance));
 }
 
 // packages/flight-sim/src/place.ts
@@ -611,18 +707,18 @@ function loftStatus(birds, nowMs) {
   let nextDue = null;
   for (const bird of birds) {
     if (!bird.isAlive) continue;
-    const due = bird.availableAtMs;
-    if (due === null) {
+    const due2 = bird.availableAtMs;
+    if (due2 === null) {
       statuses.push({ name: bird.name, state: "home" });
       continue;
     }
-    requireFinite(due, `${bird.name}'s availableAtMs`);
-    if (due <= nowMs) {
+    requireFinite(due2, `${bird.name}'s availableAtMs`);
+    if (due2 <= nowMs) {
       statuses.push({ name: bird.name, state: "home" });
       continue;
     }
-    statuses.push({ name: bird.name, state: "away", dueAtMs: due });
-    if (nextDue === null || due < nextDue.dueAtMs) nextDue = { name: bird.name, dueAtMs: due };
+    statuses.push({ name: bird.name, state: "away", dueAtMs: due2 });
+    if (nextDue === null || due2 < nextDue.dueAtMs) nextDue = { name: bird.name, dueAtMs: due2 };
   }
   const empty = statuses.every((s) => s.state === "away");
   return { birds: statuses, empty, nextDue: empty ? nextDue : null };
@@ -647,7 +743,7 @@ var MONTHS = [
   "December"
 ];
 function finite(value, what) {
-  if (!Number.isFinite(value)) throw new RangeError(`formatDueAt: ${what} must be finite, got ${value}`);
+  if (!Number.isFinite(value)) throw new RangeError(`due-at: ${what} must be finite, got ${value}`);
 }
 function civil(days) {
   const z = days + 719468;
@@ -658,28 +754,71 @@ function civil(days) {
   const mp = Math.floor((5 * doy + 2) / 153);
   return { month: mp < 10 ? mp + 2 : mp - 10, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
 }
-function formatDueAt(dueAtMs, nowMs, offsetMinutesAt) {
-  finite(dueAtMs, "dueAtMs");
-  finite(nowMs, "nowMs");
-  if (dueAtMs < nowMs) throw new RangeError("formatDueAt: dueAtMs is already past");
-  const dueOffset = offsetMinutesAt(dueAtMs);
-  const nowOffset = offsetMinutesAt(nowMs);
-  finite(dueOffset, "offset at dueAtMs");
-  finite(nowOffset, "offset at nowMs");
-  const dueLocalMs = dueAtMs + dueOffset * MIN;
-  const dueDay = Math.floor(dueLocalMs / DAY2);
-  const nowDay = Math.floor((nowMs + nowOffset * MIN) / DAY2);
-  const minuteOfDay = Math.floor((dueLocalMs - dueDay * DAY2) / MIN);
+function localTime(atMs, offsetMinutesAt) {
+  finite(atMs, "the time");
+  const offset = offsetMinutesAt(atMs);
+  finite(offset, "the offset at that time");
+  const localMs = atMs + offset * MIN;
+  const day = Math.floor(localMs / DAY2);
+  const minuteOfDay = Math.floor((localMs - day * DAY2) / MIN);
   const hours24 = Math.floor(minuteOfDay / 60);
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
   const minutes = (minuteOfDay % 60).toString().padStart(2, "0");
-  const time = `${hours12}:${minutes} ${hours24 < 12 ? "AM" : "PM"}`;
-  const days = dueDay - nowDay;
-  if (days === 0) return time;
-  if (days === 1) return `${time} tomorrow`;
-  if (days < 7) return `${time} ${WEEKDAYS[((dueDay + 4) % 7 + 7) % 7]}`;
+  return { day, clock: `${hours12}:${minutes} ${hours24 < 12 ? "AM" : "PM"}` };
+}
+function dayName(dueDay, today) {
+  const days = dueDay - today;
+  if (days === 0) return { kind: "today" };
+  if (days === 1) return { kind: "tomorrow", name: "tomorrow" };
+  if (days < 7) return { kind: "weekday", name: WEEKDAYS[((dueDay + 4) % 7 + 7) % 7] };
   const { month, day } = civil(dueDay);
-  return `${time}, ${MONTHS[month]} ${day}`;
+  return { kind: "date", name: `${MONTHS[month]} ${day}` };
+}
+function due(dueAtMs, nowMs, offsetMinutesAt) {
+  const at = localTime(dueAtMs, offsetMinutesAt);
+  const now = localTime(nowMs, offsetMinutesAt);
+  if (dueAtMs < nowMs) throw new RangeError("due-at: dueAtMs is already past");
+  return { clock: at.clock, day: dayName(at.day, now.day) };
+}
+function formatDueAt(dueAtMs, nowMs, offsetMinutesAt) {
+  const { clock, day } = due(dueAtMs, nowMs, offsetMinutesAt);
+  if (day.kind === "today") return clock;
+  return day.kind === "date" ? `${clock}, ${day.name}` : `${clock} ${day.name}`;
+}
+function formatClockTime(atMs, offsetMinutesAt) {
+  return localTime(atMs, offsetMinutesAt).clock;
+}
+function formatDueDayFirst(dueAtMs, nowMs, offsetMinutesAt) {
+  const { clock, day } = due(dueAtMs, nowMs, offsetMinutesAt);
+  return day.kind === "today" ? clock : `${day.name}, ${clock}`;
+}
+
+// packages/flight-sim/src/in-flight.ts
+var LISTING_HOLDS_MS = 2 * 6e4;
+function inFlight(birds, { listedAtMs, nowMs }) {
+  for (const bird of birds) {
+    if (!Number.isFinite(bird.arrivesAtMs)) {
+      throw new RangeError(`inFlight: arrivesAtMs must be a finite epoch ms, got ${bird.arrivesAtMs}`);
+    }
+  }
+  return birds.filter((bird) => nowMs < Math.max(bird.arrivesAtMs, listedAtMs + LISTING_HOLDS_MS)).sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
+}
+var OVER_KM = 100;
+var ROUNDED_TO = 10;
+var MINUTE2 = 6e4;
+function whereabouts(flight, places, nowMs, unit) {
+  const { phase, remainingMs } = flightStateAt(flight, nowMs);
+  if (phase !== "in_flight") return null;
+  const minuteBeganMs = flight.arrivesAtMs - (Math.floor(remainingMs / MINUTE2) + 1) * MINUTE2;
+  const atMs = Math.max(flight.departsAtMs, minuteBeganMs);
+  const { position } = flightStateAt(flight, atMs);
+  const place = nearestPlace(places, position);
+  if (place === null) return null;
+  const km = haversineKm(position, place);
+  if (km <= OVER_KM) return `Over ${place.label}`;
+  const kmPerUnit = unit === "imperial" ? KM_PER_MILE : 1;
+  const roundedKm = Math.round(km / kmPerUnit / ROUNDED_TO) * ROUNDED_TO * kmPerUnit;
+  return `About ${formatDistance(roundedKm, unit)} from ${place.label}`;
 }
 
 // packages/flight-sim/src/invite-link.ts
@@ -703,6 +842,8 @@ export {
   BASE_SPEED_MPH,
   DEFAULT_CONDITIONS,
   HOME_LEG_HAZARD_FACTOR,
+  KM_PER_MILE,
+  LISTING_HOLDS_MS,
   MAX_DEATH_PROBABILITY,
   MAX_FLIGHT_MS,
   MAX_WIND_COMPONENT_KMH,
@@ -713,6 +854,7 @@ export {
   arcSegments,
   bearingDeg,
   buildInviteLink,
+  chartViewport,
   clamp,
   computeAtlasFit,
   computeFit,
@@ -722,13 +864,21 @@ export {
   dispatches,
   durationMs,
   effectiveSpeedKmh,
+  endLabelPaddingRatio,
+  endLabels,
   fitUnwrapped,
   flightStateAt,
+  formatAboutDuration,
+  formatClockTime,
   formatDistance,
+  formatDistanceSpoken,
   formatDueAt,
+  formatDueDayFirst,
   formatEta,
+  formatEtaSpoken,
   hashString,
   haversineKm,
+  inFlight,
   interpolate,
   loftStatus,
   lostStateAt,
@@ -754,5 +904,6 @@ export {
   splitAtProgress,
   streamFor,
   unscaledRadius,
-  unwrapLongitudes
+  unwrapLongitudes,
+  whereabouts
 };

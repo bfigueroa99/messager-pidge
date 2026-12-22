@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { PanResponder, StyleSheet, View, type GestureResponderEvent } from 'react-native';
-import Svg, { Circle, G, Polyline, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import {
   clamp,
+  endLabels,
   REST_ZOOM,
   screenDistance,
   screenMidpoint,
@@ -12,10 +13,18 @@ import {
   type Viewport,
 } from '@pidge/flight-sim';
 
-import { COLORS } from '../theme/tokens';
+import { COLORS, SPACING } from '../theme/tokens';
+import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 
 const REMAINING_DASH_PATTERN = '6,6';
 const MARKER_RADIUS = 5;
+/** The side of the square that marks each end of the route: square, so it is
+ * never taken for the bird. */
+const END_SIZE = 6;
+/** How the names of the two ends are set, and how far from them. Exported for
+ * whoever fits the route: it has to leave them room. */
+export const END_LABEL_FONT_SIZE = FONT_SIZES.footnote;
+export const END_LABEL_GAP = SPACING.sm;
 /** The resting, fit-to-bounds view `M1-12` already produces. Pinching in can
  * only zoom past this, never below it (`M1-17`'s own "Do NOT" line) — the
  * same fact `maxZoomForMinVisibleKm`'s own floor is built from, so both
@@ -78,6 +87,13 @@ export interface FlightMapProps {
    * viewport — this component only clamps a live gesture value against the
    * number it is handed, it never derives the number itself. */
   readonly maxZoom: number;
+  /** `[M5-08]` The names of the two ends of the route, origin first, written on
+   * the chart where the line starts and stops. */
+  readonly ends?: readonly [origin: string, destination: string];
+  /** `[M5-04]` What the chart shows, in words: the whole drawing is one image
+   * to a screen reader. The caller's, because this component knows points on
+   * a screen and not whose journey they are. */
+  readonly accessibilityLabel?: string;
 }
 
 function toPointsAttr(points: readonly ProjectedPoint[]): string {
@@ -115,8 +131,9 @@ function renderPolylines(
  * and draws them, it never computes a projection or a flight's progress
  * itself (that is `packages/flight-sim`'s `projectSegments`/`splitAtProgress`
  * and `flightStateAt`, per `CLAUDE.md`'s layering rule). One solid polyline
- * per flown segment and one dashed polyline per remaining segment; no city
- * labels, roads or traffic — this is a chart, not a real map.
+ * per flown segment and one dashed polyline per remaining segment; no roads
+ * or traffic — this is a chart, not a real map. `[M5-08]` The only places it
+ * names are the route's own two ends.
  *
  * Renderer decision: ADR-011 (superseding ADR-007) chose `react-native-svg`
  * over `expo-maps` specifically because `expo-maps` has no web target, and
@@ -131,8 +148,34 @@ function renderPolylines(
  * `maxZoomForMinVisibleKm` and handed in as a prop. This component never
  * derives that number — it only clamps a live gesture value against it.
  */
-export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }: FlightMapProps) {
+export function FlightMap({
+  segments,
+  viewport,
+  progress,
+  markerPoint,
+  maxZoom,
+  ends,
+  accessibilityLabel,
+}: FlightMapProps) {
   const { flown, remaining } = splitAtProgress(segments, progress);
+
+  // Memoized for the same reason `FlightScreen` memoizes the fit: the names do
+  // not move while the bird does, and this renders on every frame.
+  const originName = ends?.[0];
+  const destinationName = ends?.[1];
+  const labels = useMemo(
+    () =>
+      originName === undefined || destinationName === undefined
+        ? []
+        : endLabels(
+            segments,
+            [originName, destinationName],
+            { width: viewport.width, height: viewport.height },
+            END_LABEL_FONT_SIZE,
+            END_LABEL_GAP,
+          ),
+    [segments, originName, destinationName, viewport.width, viewport.height],
+  );
 
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -275,7 +318,14 @@ export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }
   const cy = viewport.height / 2;
 
   return (
-    <View style={styles.container} testID="flight-map" {...panResponder.panHandlers}>
+    <View
+      style={styles.container}
+      testID="flight-map"
+      accessible={accessibilityLabel !== undefined}
+      accessibilityRole={accessibilityLabel === undefined ? undefined : 'image'}
+      accessibilityLabel={accessibilityLabel}
+      {...panResponder.panHandlers}
+    >
       <Svg width={viewport.width} height={viewport.height}>
         <Rect x={0} y={0} width={viewport.width} height={viewport.height} fill={COLORS.chartWater} />
         <G
@@ -284,6 +334,26 @@ export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }
         >
           {renderPolylines(flown, 'flown')}
           {renderPolylines(remaining, 'remaining', REMAINING_DASH_PATTERN)}
+          {labels.map(({ name, point, dy, anchor }, index) => (
+            // Inverse-scaled as a whole, like the bird below: the point moves
+            // with the chart, the mark and the lettering keep their size.
+            <G
+              key={index === 0 ? 'origin' : 'destination'}
+              testID={index === 0 ? 'flight-map-origin' : 'flight-map-destination'}
+              transform={`translate(${point.x}, ${point.y}) scale(${unscaledRadius(1, displayZoom)})`}
+            >
+              <Rect x={-END_SIZE / 2} y={-END_SIZE / 2} width={END_SIZE} height={END_SIZE} fill={COLORS.ink} />
+              <SvgText
+                y={dy}
+                textAnchor={anchor}
+                fill={COLORS.ink}
+                fontFamily={FONT_FAMILIES.dispatch}
+                fontSize={END_LABEL_FONT_SIZE}
+              >
+                {name}
+              </SvgText>
+            </G>
+          ))}
           {markerPoint && (
             // Inverse-scaled (`[M1-18]`) so the marker's on-screen radius stays
             // MARKER_RADIUS regardless of the enclosing <G>'s scale(displayZoom) —
@@ -306,5 +376,8 @@ export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }
 const styles = StyleSheet.create({
   container: {
     overflow: 'hidden',
+    // `[M5-01]` When the window is too short for everything, the chart is
+    // what gives way, never the time left under it.
+    flexShrink: 1,
   },
 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { ConfigContext } from 'expo/config';
 
 import { haversineKm } from '@pidge/flight-sim';
@@ -6,6 +6,9 @@ import { haversineKm } from '@pidge/flight-sim';
 import Index from '../../app/index';
 import appConfig from '../../app.config';
 import { APP_NAME } from '../config/app-name';
+
+const mockRouter = { push: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 
 const emptyContext: ConfigContext = {
   projectRoot: __dirname,
@@ -20,11 +23,19 @@ describe('the app shell', () => {
     expect(screen.getByText(APP_NAME)).toBeTruthy();
   });
 
-  it('[M0-07] the shell renders the app name and nothing else', () => {
+  it('[M0-07] the shell renders the app name, the way to the birds in the air, and nothing else', () => {
     // M0-07 is deliberately boring. Everything from M1 renders into this shell,
-    // and an extra element here quietly becomes a convention nobody chose.
+    // and an extra element here quietly becomes a convention nobody chose. The
+    // one exception was chosen, by M5-02: a bird in the air has to be findable
+    // by someone who closed the app after releasing it.
     const { container } = render(<Index />);
-    expect(container.textContent).toBe(APP_NAME);
+    expect(container.textContent).toBe(`${APP_NAME}See the birds in the air`);
+  });
+
+  it('[M5-02] a bird released before the app was closed is one press away when it opens', () => {
+    render(<Index />);
+    fireEvent.click(screen.getByRole('button', { name: 'See the birds in the air' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/in-flight');
   });
 
   it('[M0-07] importing @pidge/flight-sim from apps/mobile resolves and runs', () => {

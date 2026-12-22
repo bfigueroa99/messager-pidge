@@ -467,3 +467,37 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
     expect(panOf(container)).toEqual({ x: 10, y: 10 });
   });
 });
+
+describe('FlightMap, with its two ends named', () => {
+  const ENDS = ['Tokyo', 'Los Angeles'] as const;
+  const projected = projectSegments(arcSegments(TOKYO, LAX), VIEWPORT, PADDING_RATIO);
+  const label = (container: HTMLElement, name: string) =>
+    Array.from(container.querySelectorAll('text')).find((text) => text.textContent === name);
+
+  it('[M5-08] the chart says where the bird left from and where it is going, at the ends of the line', () => {
+    const { container } = render(
+      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.5} maxZoom={NO_ZOOM} ends={ENDS} />,
+    );
+    const start = projected[0]![0]!;
+    const end = projected.at(-1)!.at(-1)!;
+    expect(label(container, 'Tokyo')!.parentElement!.getAttribute('transform')).toContain(
+      `translate(${start.x}, ${start.y})`,
+    );
+    expect(label(container, 'Los Angeles')!.parentElement!.getAttribute('transform')).toContain(
+      `translate(${end.x}, ${end.y})`,
+    );
+  });
+
+  it('[M5-08] the names keep their size when the chart is pinched, like the bird', () => {
+    const { container, getByTestId } = render(
+      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.5} maxZoom={4} ends={ENDS} />,
+    );
+    const map = getByTestId('flight-map');
+    fireEvent.touchStart(map, touchEvent([touch(100, 100, 0), touch(120, 100, 1)]));
+    fireEvent.touchMove(map, touchEvent([touch(90, 100, 0), touch(130, 100, 1)]));
+    const zoom = zoomOf(container);
+    expect(zoom).toBeGreaterThan(1);
+    const scale = /scale\(([\d.]+)\)/.exec(label(container, 'Tokyo')!.parentElement!.getAttribute('transform')!)!;
+    expect(Number(scale[1]) * zoom).toBeCloseTo(1, 5);
+  });
+});

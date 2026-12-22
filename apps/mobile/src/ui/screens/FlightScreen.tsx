@@ -3,23 +3,29 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   arcSegments,
   computeFit,
+  endLabelPaddingRatio,
   flightStateAt,
+  formatEtaSpoken,
   maxZoomForMinVisibleKmWithFit,
   projectPointWithFit,
   projectSegmentsWithFit,
+  type DispatchPlace,
   type PublicFlight,
   type Viewport,
 } from '@pidge/flight-sim';
 
 import { APP_NAME } from '../../config/app-name';
+import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { useReducedMotion } from '../use-reduced-motion';
 import { FlightCard } from './FlightCard';
-import { FlightMap } from './FlightMap';
+import { END_LABEL_FONT_SIZE, END_LABEL_GAP, FlightMap } from './FlightMap';
 
 const TICK_MS = 1000;
 /** Matches the `flight-map` dev story's own margin (`M1-13`) — the same
- * visual padding regardless of route length, per `M1-12`'s guarantee.
+ * visual padding regardless of route length, per `M1-12`'s guarantee. A chart
+ * too short to name both ends inside it takes more (`M5-08`).
  * Exported so tests assert against this screen's own value rather than a
  * second, independently hand-copied literal that could silently drift from
  * it. */
@@ -35,13 +41,18 @@ export interface FlightScreenProps {
   readonly destinationName: string;
   readonly viewport: Viewport;
   readonly unit?: 'imperial' | 'metric';
+  /** Places the in-flight line may name — see `FlightCard`. Keep the array the
+   * same between renders: this screen draws up to 60 times a second, and a new
+   * one each time would make the card do so too. */
+  readonly places?: readonly DispatchPlace[];
   /** The current time, in epoch ms — the server-corrected clock, never
    * `Date.now()` read from inside this component. Same contract as
    * `FlightCard`'s own required `now` prop. */
   readonly now: () => number;
-  /** The OS "reduce motion" accessibility setting. When true, the marker
-   * throttles to `FlightCard`'s own 1 Hz tick instead of a per-frame loop —
-   * it never hides the marker, only slows how often it refreshes. */
+  /** When true, the marker throttles to `FlightCard`'s own 1 Hz tick instead
+   * of a per-frame loop — it never hides the marker, only slows how often it
+   * refreshes. Left out, it follows the system's own "reduce motion" setting
+   * (`[M5-04]`), so no caller can forget to pass it. */
   readonly reducedMotion?: boolean;
 }
 
@@ -67,9 +78,12 @@ export function FlightScreen({
   destinationName,
   viewport,
   unit = 'imperial',
+  places,
   now,
-  reducedMotion = false,
+  reducedMotion: reducedMotionProp,
 }: FlightScreenProps) {
+  const systemReducedMotion = useReducedMotion();
+  const reducedMotion = reducedMotionProp ?? systemReducedMotion;
   const [nowMs, setNowMs] = useState(() => now());
 
   // Read through refs, not effect deps, so a caller passing a fresh `now`
@@ -121,7 +135,12 @@ export function FlightScreen({
   // rather than three times (once per consumer) for the same inputs, which
   // matters once the marker's own re-render happens up to 60x/sec.
   const fit = useMemo(
-    () => computeFit(rawSegments, viewport, PADDING_RATIO),
+    () =>
+      computeFit(
+        rawSegments,
+        viewport,
+        endLabelPaddingRatio(viewport, END_LABEL_FONT_SIZE, END_LABEL_GAP, PADDING_RATIO),
+      ),
     [rawSegments, viewport.width, viewport.height],
   );
   const projectedSegments = useMemo(() => projectSegmentsWithFit(rawSegments, fit), [rawSegments, fit]);
@@ -139,13 +158,23 @@ export function FlightScreen({
         progress={state.progress}
         markerPoint={markerPoint}
         maxZoom={maxZoom}
+        ends={[originName, destinationName]}
+        accessibilityLabel={t({
+          key: 'flightMapLabel',
+          originName,
+          destinationName,
+          timeLeft: formatEtaSpoken(state.remainingMs),
+        })}
       />
-      <Text style={styles.title}>{APP_NAME}</Text>
+      <Text style={styles.title} testID="flight-title">
+        {APP_NAME}
+      </Text>
       <FlightCard
         flight={flight}
         originName={originName}
         destinationName={destinationName}
         unit={unit}
+        places={places}
         now={now}
       />
     </View>

@@ -1,10 +1,11 @@
 import { buildInviteLink, parseInviteLink } from '@pidge/flight-sim';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { InviteDeps } from '../../data/invite-deps';
+import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
+import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
@@ -105,9 +106,18 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
       <Pressable accessibilityRole="button" onPress={accept} disabled={busy} style={styles.button}>
         <Text style={styles.line}>{t({ key: 'inviteAcceptLabel' })}</Text>
       </Pressable>
-      {notice === 'offline' && <Text style={styles.line}>{t({ key: 'offline' })}</Text>}
-      {notice === 'notALink' && <Text style={styles.line}>{t({ key: 'inviteNotALink' })}</Text>}
-      {notice === 'cannotBeUsed' && <Text style={styles.line}>{t({ key: 'inviteCannotBeUsed' })}</Text>}
+      {notice !== null && (
+        <View {...ALERT}>
+          {notice === 'offline' && (
+            <>
+              <Text style={styles.line}>{t({ key: 'offline' })}</Text>
+              <Text style={styles.line}>{t({ key: 'checkConnection' })}</Text>
+            </>
+          )}
+          {notice === 'notALink' && <Text style={styles.line}>{t({ key: 'inviteNotALink' })}</Text>}
+          {notice === 'cannotBeUsed' && <Text style={styles.line}>{t({ key: 'inviteCannotBeUsed' })}</Text>}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -131,10 +141,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.body,
     borderColor: COLORS.ink,
     borderWidth: 1,
+    minHeight: TOUCH_TARGET,
     padding: SPACING.sm,
     marginBottom: SPACING.sm,
   },
   button: {
+    minHeight: TOUCH_TARGET,
+    justifyContent: 'center',
     paddingVertical: SPACING.sm,
   },
 });
