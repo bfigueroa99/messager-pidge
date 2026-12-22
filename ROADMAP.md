@@ -2347,9 +2347,9 @@ a rule for which bird is named and when; a component must not compute it.
 
 ---
 
-### [ ] M3-04 — The loft screen
+### [x] M3-04 — The loft screen
 
-**Status:** proposed · **Size:** M · **Depends on:** M3-03, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
+**Status:** done · **Size:** M · **Depends on:** M3-03, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** a person needs to see their three birds before choosing one to
@@ -2364,11 +2364,13 @@ release; today there is no screen that lists them.
 - No progress bars or percentages (§6). Nothing computed in the component.
 
 **Acceptance criteria:**
-- [ ] the loft lists each bird by name, home or due back
-- [ ] an empty loft reads "The loft is empty. Sparrow is due home at …"
-- [ ] a loft that cannot be reached says so in-fiction
+- [x] the loft lists each bird by name, home or due back
+- [x] an empty loft reads "The loft is empty. Sparrow is due home at …"
+- [x] a loft that cannot be reached says so in-fiction
+- [x] a loft whose birds are all lost says only that it is empty
+- [x] times are the viewer's local times
 
-**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+**Touches:** `packages/flight-sim/src/due-at.ts` (added while building: the day a bird is due), `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
 `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
 
 ---

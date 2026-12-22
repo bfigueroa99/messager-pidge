@@ -13,3 +13,4 @@ export * from './place';
 export * from './atlas';
 export * from './passage';
 export * from './loft';
+export * from './due-at';

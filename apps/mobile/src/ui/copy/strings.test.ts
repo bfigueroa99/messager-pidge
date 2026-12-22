@@ -28,6 +28,10 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   columbariumTitle: { key: 'columbariumTitle' },
   columbariumEntry: { key: 'columbariumEntry', birdName: 'Wren', years: '2024–2026', distance: '9,114 mi', place: 'Altoona, Pennsylvania' },
   columbariumEmpty: { key: 'columbariumEmpty' },
+  loftTitle: { key: 'loftTitle' },
+  loftBirdHome: { key: 'loftBirdHome', birdName: 'Wren' },
+  loftBirdAway: { key: 'loftBirdAway', birdName: 'Wren', dueAt: '6:20 AM tomorrow' },
+  loftEmptyNoneDue: { key: 'loftEmptyNoneDue' },
 };
 
 /**

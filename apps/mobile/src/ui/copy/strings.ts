@@ -52,7 +52,15 @@ export type Copy =
    * `null` when there is no fatal flight on record to place it. */
   | { key: 'columbariumTitle' }
   | { key: 'columbariumEntry'; birdName: string; years: string; distance: string; place: string | null }
-  | { key: 'columbariumEmpty' };
+  | { key: 'columbariumEmpty' }
+  /** The loft (M3-04, PRODUCT.md §7): each living bird home or due back.
+   * `loftEmpty` above is §5's row for when none is home; `loftEmptyNoneDue`
+   * is a loft whose birds are all lost — §5 has no row for it, so it says
+   * only the first half of that row and invents nothing. */
+  | { key: 'loftTitle' }
+  | { key: 'loftBirdHome'; birdName: string }
+  | { key: 'loftBirdAway'; birdName: string; dueAt: string }
+  | { key: 'loftEmptyNoneDue' };
 
 export function t(copy: Copy): string {
   switch (copy.key) {
@@ -96,5 +104,13 @@ export function t(copy: Copy): string {
         : `${copy.birdName}. ${copy.years}. ${copy.distance}. Fell near ${copy.place}.`;
     case 'columbariumEmpty':
       return 'No bird has been lost.';
+    case 'loftTitle':
+      return 'The loft';
+    case 'loftBirdHome':
+      return `${copy.birdName} is in the loft.`;
+    case 'loftBirdAway':
+      return `${copy.birdName} is due home at ${copy.dueAt}.`;
+    case 'loftEmptyNoneDue':
+      return 'The loft is empty.';
   }
 }

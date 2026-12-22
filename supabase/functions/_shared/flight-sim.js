@@ -627,6 +627,60 @@ function loftStatus(birds, nowMs) {
   const empty = statuses.every((s) => s.state === "away");
   return { birds: statuses, empty, nextDue: empty ? nextDue : null };
 }
+
+// packages/flight-sim/src/due-at.ts
+var MIN = 6e4;
+var DAY2 = 24 * 60 * MIN;
+var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+];
+function finite(value, what) {
+  if (!Number.isFinite(value)) throw new RangeError(`formatDueAt: ${what} must be finite, got ${value}`);
+}
+function civil(days) {
+  const z = days + 719468;
+  const era = Math.floor(z / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  return { month: mp < 10 ? mp + 2 : mp - 10, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
+}
+function formatDueAt(dueAtMs, nowMs, offsetMinutesAt) {
+  finite(dueAtMs, "dueAtMs");
+  finite(nowMs, "nowMs");
+  if (dueAtMs < nowMs) throw new RangeError("formatDueAt: dueAtMs is already past");
+  const dueOffset = offsetMinutesAt(dueAtMs);
+  const nowOffset = offsetMinutesAt(nowMs);
+  finite(dueOffset, "offset at dueAtMs");
+  finite(nowOffset, "offset at nowMs");
+  const dueLocalMs = dueAtMs + dueOffset * MIN;
+  const dueDay = Math.floor(dueLocalMs / DAY2);
+  const nowDay = Math.floor((nowMs + nowOffset * MIN) / DAY2);
+  const minuteOfDay = Math.floor((dueLocalMs - dueDay * DAY2) / MIN);
+  const hours24 = Math.floor(minuteOfDay / 60);
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  const minutes = (minuteOfDay % 60).toString().padStart(2, "0");
+  const time = `${hours12}:${minutes} ${hours24 < 12 ? "AM" : "PM"}`;
+  const days = dueDay - nowDay;
+  if (days === 0) return time;
+  if (days === 1) return `${time} tomorrow`;
+  if (days < 7) return `${time} ${WEEKDAYS[((dueDay + 4) % 7 + 7) % 7]}`;
+  const { month, day } = civil(dueDay);
+  return `${time}, ${MONTHS[month]} ${day}`;
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -654,6 +708,7 @@ export {
   fitUnwrapped,
   flightStateAt,
   formatDistance,
+  formatDueAt,
   formatEta,
   hashString,
   haversineKm,
