@@ -2615,7 +2615,7 @@ Eli's letters read "A pigeon has arrived from Dana." and open to the note.
 
 ### [ ] M4-01 — Correspondents: who you can write to, from the database
 
-**Status:** proposed · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** todo · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
 
 **Why:** an invite makes a conversation, but nothing lists them: the compose
@@ -2642,7 +2642,7 @@ you met by invite — no directory.
 
 ### [ ] M4-02 — Write to a real correspondent
 
-**Status:** proposed · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** todo · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §1 (the real distance between you and the person you are writing to)
 
 **Why:** compose names "Ana" and previews 3,936 km whatever the route
@@ -2671,7 +2671,7 @@ the person you are writing to".
 
 ### [ ] M4-03 — Letters that have arrived for you
 
-**Status:** proposed · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** todo · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §5 (Arrival: "A pigeon has arrived from Ana.")
 
 **Why:** the arrival scene (M1-21) exists, but nothing lists what has
