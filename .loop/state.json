@@ -14,8 +14,8 @@
   "test_count_floor": 431,
   "branch": "claude/app-development-loop-szg7yj",
   "budget": {
-    "max_iterations": 60,
-    "stop_after": "2026-09-15T00:00:00Z"
+    "max_iterations": 124,
+    "stop_after": "2027-01-22T00:00:00Z"
   },
   "pr_number": 1
 }
