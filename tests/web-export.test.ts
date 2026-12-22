@@ -16,7 +16,7 @@ interface WebView {
 interface Measured {
   readonly route: string;
   readonly title: string;
-  readonly boxes: Record<string, { readonly top: number; readonly bottom: number } | null>;
+  readonly boxes: Record<string, { readonly top: number; readonly bottom: number }>;
 }
 
 /** What a real Chromium shows for each exported route. */

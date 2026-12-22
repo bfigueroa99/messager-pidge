@@ -27,6 +27,39 @@ function fileFor(url) {
   return candidates.find((p) => p.startsWith(DIST) && existsSync(p) && statSync(p).isFile());
 }
 
+/**
+ * Where each marked element sits, read in one go; `null` until all of them are
+ * there and React has taken the page over. The exported HTML was laid out for
+ * no window in particular, and React may throw it away and draw it again, so
+ * reading earlier or one element at a time measures a page nobody ends up with
+ * (M5-01). Runs in the browser.
+ */
+function readBoxes(ids) {
+  const isLive = (node) => node instanceof globalThis.Element && Object.keys(node).some((key) => key.startsWith('__reactFiber$'));
+  if (!isLive(globalThis.document.getElementById('root')?.firstElementChild)) return null;
+  const boxes = {};
+  for (const id of ids) {
+    const element = globalThis.document.querySelector(`[data-testid="${id}"]`);
+    if (!isLive(element)) return null;
+    const { top, bottom } = element.getBoundingClientRect();
+    boxes[id] = { top, bottom };
+  }
+  return boxes;
+}
+
+/** The boxes once two readings in a row agree. */
+async function settledBoxes(page, ids) {
+  const deadline = Date.now() + 30_000;
+  let last = null;
+  while (Date.now() < deadline) {
+    const boxes = await page.evaluate(readBoxes, ids);
+    if (boxes !== null && JSON.stringify(boxes) === JSON.stringify(last)) return boxes;
+    last = boxes;
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`measure-web: ${page.url()} never settled with ${ids.join(', ') || 'a page'} on it`);
+}
+
 const server = createServer((req, res) => {
   const file = fileFor(req.url ?? '/');
   if (file === undefined) {
@@ -46,13 +79,7 @@ try {
   for (const { route, width, height, testIds = [] } of JSON.parse(readFileSync(0, 'utf8'))) {
     const page = await browser.newPage({ viewport: { width, height } });
     await page.goto(`http://127.0.0.1:${server.address().port}${route}`, { waitUntil: 'load' });
-    const boxes = {};
-    for (const id of testIds) {
-      const element = page.locator(`[data-testid="${id}"]`).first();
-      await element.waitFor({ timeout: 30_000 });
-      const box = await element.boundingBox();
-      boxes[id] = box === null ? null : { top: box.y, bottom: box.y + box.height };
-    }
+    const boxes = await settledBoxes(page, testIds);
     results.push({ route, title: await page.title(), boxes });
     await page.close();
   }
