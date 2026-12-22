@@ -113,6 +113,39 @@ describe('the loft snap picks the nearest city by ground distance', () => {
     expect(rows[0]!.home_lon).toBeNull();
   });
 
+  it('[M0-11] half a coordinate is refused, so a precise latitude or longitude is never stored alone', async () => {
+    await db.query(
+      `insert into cities (id, name, admin1, country_code, lat, lon, population)
+       values ('la', 'Los Angeles', 'CA', 'US', 34.0522, -118.2437, 3898747)`,
+    );
+    const id = await mkUser('half@example.test');
+    await expect(
+      db.query(
+        `insert into profiles (id, handle, display_name, home_lat, home_lon) values ($1, 'half', 'Half', 34.0123456, null)`,
+        [id],
+      ),
+    ).rejects.toThrow(/both/i);
+
+    await db.query(`insert into profiles (id, handle, display_name) values ($1, 'half', 'Half')`, [id]);
+    await expect(
+      db.query(`update profiles set home_lat = 34.0123456 where id = $1`, [id]),
+    ).rejects.toThrow(/both/i);
+    await expect(
+      db.query(`update profiles set home_lon = -118.2412345 where id = $1`, [id]),
+    ).rejects.toThrow(/both/i);
+
+    // Snapped, then half-cleared: refused too, rather than leaving a city label
+    // on a loft that no longer has one.
+    await db.query(`update profiles set home_lat = 34.05, home_lon = -118.24 where id = $1`, [id]);
+    await expect(db.query(`update profiles set home_lon = null where id = $1`, [id])).rejects.toThrow(/both/i);
+
+    const { rows } = await db.query<{ home_lat: number; home_lon: number }>(
+      `select home_lat, home_lon from profiles where id = $1`,
+      [id],
+    );
+    expect(rows[0]).toEqual({ home_lat: 34.0522, home_lon: -118.2437 });
+  });
+
   it('[M0-11] the trigger raises rather than silently nulling a coordinate when no city matches', async () => {
     // `cities` is empty in this test — a real gap (unseeded/unreadable
     // reference data) that must fail loudly rather than write an unsnapped,
