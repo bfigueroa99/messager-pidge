@@ -178,10 +178,10 @@ you veto items. `M1-11` stays blocked on `Q-002`.
 **My recommendation if you do not answer:** none the loop can take. This is
 spend, so it never degrades to a default; until it is answered nothing fires.
 
-**Answer (2026-12-22):** yes, run again. The owner asked for a higher budget and
-gave no figure, so it gets the size of the first one again, counted from today:
-60 more iterations and one month. `budget.max_iterations` is 124 (64 used) and
-`budget.stop_after` is `2027-01-22T00:00:00Z`. The loop no longer needs a Routine
+**Answer (2026-12-22):** yes, run again. The owner first asked for a higher
+budget with no figure, and later that day chose one: 100 iterations, until 31
+March. `budget.max_iterations` is 100 (64 used) and `budget.stop_after` is
+`2027-03-31T00:00:00Z`. The loop no longer needs a Routine
 of its own: the turnos-loops rotation can fire it (`M0-23`), once the owner presses
 «Volver a probar» for this project there; the rotation still has it marked as
 having no loop, from 2026-12-14.
