@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     minHeight: TOUCH_TARGET,
     paddingVertical: SPACING.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: COLORS.chartCoastline,
+    borderBottomColor: COLORS.controlBorder,
   },
   timeLeft: {
     color: COLORS.ink,

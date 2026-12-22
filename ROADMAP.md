@@ -2876,6 +2876,7 @@ control (1.4.11).
 - [x] every colour text is set in is legible on the screen behind it
 - [x] the edge of a field or a button can be seen
 - [x] every bordered control on compose, the loft picker and invites is drawn in a visible edge
+- [x] every bird in the air is a button, and the line that ends its row can be seen
 
 **Touches:** `apps/mobile/src/ui/theme/tokens.ts`,
 `apps/mobile/src/ui/screens/ComposeScreen.tsx`,
