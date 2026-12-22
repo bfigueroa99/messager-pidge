@@ -2375,9 +2375,9 @@ release; today there is no screen that lists them.
 
 ---
 
-### [ ] M3-05 — Invite links: the only way two people meet
+### [x] M3-05 — Invite links: the only way two people meet
 
-**Status:** proposed · **Size:** M · **Depends on:** M3-02 · **Proposed:** 2026-12-22T11:02:00Z
+**Status:** done · **Size:** M · **Depends on:** M3-02 · **Proposed:** 2026-12-22T11:02:00Z
 **From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
 
 **Why:** §8: "Invite-link only. No directory, no discovery, no nearby."
@@ -2394,10 +2394,13 @@ Nothing creates a conversation today except the test harness.
   nothing about the inviter beyond what a conversation already shows.
 
 **Acceptance criteria:**
-- [ ] redeeming an invite joins the two people in one conversation
-- [ ] an invite redeems once, and never by its own maker
-- [ ] nobody can list or read another person's invites
-- [ ] a second invite between the same two people reuses their conversation
+- [x] redeeming an invite joins the two people in one conversation
+- [x] an invite redeems once, and never by its own maker
+- [x] nobody can list or read another person's invites
+- [x] a second invite between the same two people reuses their conversation
+- [x] a person with no loft can neither make nor redeem an invite
+- [x] tokens are unguessable: no two invites share one
+- [x] a block either way makes an invite unusable, says nothing more, and does not spend it
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
