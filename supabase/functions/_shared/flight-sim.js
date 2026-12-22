@@ -566,6 +566,37 @@ function projectAtlas(routes, viewport, paddingRatio) {
   const fit = fitPlaced(placed, viewport, paddingRatio);
   return placed.map((p) => projectSegmentsWithFit(p.segments, { ...fit, unwrappedLons: p.lons }));
 }
+
+// packages/flight-sim/src/passage.ts
+var REPORTS = 5;
+var NOTABLE_WIND_KMH = 5;
+var NOTABLE_STORM = 0.5;
+function dispatches(flight, places, nowMs, options = {}) {
+  const weather = options.weather ?? {};
+  const origin = nearestPlace(places, flight.origin);
+  if (origin === null) return [];
+  const lines = [{ atMs: flight.departsAtMs, text: `Released from ${origin.label}.` }];
+  const span = flight.arrivesAtMs - flight.departsAtMs;
+  const wind = weather.windComponentKmh ?? 0;
+  const storm = weather.stormIntensity ?? 0;
+  const stormReport = Math.ceil(REPORTS / 2);
+  let lastPlace = origin;
+  for (let k = 1; k <= REPORTS; k++) {
+    const atMs = flight.departsAtMs + Math.floor(span * k / (REPORTS + 1));
+    if (atMs <= lines[lines.length - 1].atMs) continue;
+    const over = nearestPlace(places, flightStateAt(flight, atMs).position);
+    if (over === null) continue;
+    if (over === lastPlace) continue;
+    lastPlace = over;
+    let text = `Over ${over.label}.`;
+    if (k === 1 && wind <= -NOTABLE_WIND_KMH) text += " Holding against a headwind.";
+    if (k === 1 && wind >= NOTABLE_WIND_KMH) text += " Riding a tailwind.";
+    if (k === stormReport && storm >= NOTABLE_STORM) text += " Weather closing in.";
+    lines.push({ atMs, text });
+  }
+  const endedAtMs = options.endedAtMs ?? Number.POSITIVE_INFINITY;
+  return lines.filter((line) => line.atMs <= nowMs && line.atMs < endedAtMs);
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -587,6 +618,7 @@ export {
   deathPointAt,
   deathProbability,
   densify,
+  dispatches,
   durationMs,
   effectiveSpeedKmh,
   fitUnwrapped,

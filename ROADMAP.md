@@ -2128,9 +2128,9 @@ many.
 
 ---
 
-### [ ] M2-06 — Passage: the dispatch feed
+### [x] M2-06 — Passage: the dispatch feed
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-04, M1-03 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-04, M1-03 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (Passage)
 
 **Why:** §7: a dispatch feed — `07:55 — headwind over the Front Range,
@@ -2146,9 +2146,9 @@ and wind; nothing turns it into lines.
   fate before it happens (INV-5). No percentages, no progress (§6).
 
 **Acceptance criteria:**
-- [ ] a line is emitted only once its moment has passed
-- [ ] no line before the resolution reveals whether the bird survives
-- [ ] lines name a real nearby place and use no exclamation points or percentages
+- [x] a line is emitted only once its moment has passed
+- [x] no line before the resolution reveals whether the bird survives
+- [x] lines name a real nearby place and use no exclamation points or percentages
 
 **Touches:** `packages/flight-sim/src/` (new module and test), `packages/flight-sim/src/index.ts`
 

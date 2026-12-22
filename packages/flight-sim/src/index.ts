@@ -11,3 +11,4 @@ export * from './state';
 export * from './format';
 export * from './place';
 export * from './atlas';
+export * from './passage';
