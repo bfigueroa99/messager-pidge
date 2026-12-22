@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   arcSegments,
   computeFit,
+  endLabelPaddingRatio,
   flightStateAt,
   formatEtaSpoken,
   maxZoomForMinVisibleKmWithFit,
@@ -19,11 +20,12 @@ import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { useReducedMotion } from '../use-reduced-motion';
 import { FlightCard } from './FlightCard';
-import { FlightMap } from './FlightMap';
+import { END_LABEL_FONT_SIZE, END_LABEL_GAP, FlightMap } from './FlightMap';
 
 const TICK_MS = 1000;
 /** Matches the `flight-map` dev story's own margin (`M1-13`) — the same
- * visual padding regardless of route length, per `M1-12`'s guarantee.
+ * visual padding regardless of route length, per `M1-12`'s guarantee. A chart
+ * too short to name both ends inside it takes more (`M5-08`).
  * Exported so tests assert against this screen's own value rather than a
  * second, independently hand-copied literal that could silently drift from
  * it. */
@@ -133,7 +135,12 @@ export function FlightScreen({
   // rather than three times (once per consumer) for the same inputs, which
   // matters once the marker's own re-render happens up to 60x/sec.
   const fit = useMemo(
-    () => computeFit(rawSegments, viewport, PADDING_RATIO),
+    () =>
+      computeFit(
+        rawSegments,
+        viewport,
+        endLabelPaddingRatio(viewport, END_LABEL_FONT_SIZE, END_LABEL_GAP, PADDING_RATIO),
+      ),
     [rawSegments, viewport.width, viewport.height],
   );
   const projectedSegments = useMemo(() => projectSegmentsWithFit(rawSegments, fit), [rawSegments, fit]);

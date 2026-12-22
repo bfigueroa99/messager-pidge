@@ -463,17 +463,54 @@ interface Box {
 /** Nothing here can measure a font. This is wide for a serif at any size, so
  * a name takes less room than it is given and never more. */
 const LETTER_WIDTH_EM = 0.6;
+/** How far a "g" hangs under the baseline a name is written on. */
+const DESCENT_EM = 0.25;
 
 function labelBox({ name, point, dy, anchor }: EndLabel, fontSize: number): Box {
   const width = name.length * fontSize * LETTER_WIDTH_EM;
   const before = anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2;
   const left = point.x - before;
-  const bottom = point.y + dy;
-  return { left, right: left + width, top: bottom - fontSize, bottom };
+  const baseline = point.y + dy;
+  return { left, right: left + width, top: baseline - fontSize, bottom: baseline + DESCENT_EM * fontSize };
 }
 
-function contains(box: Box, { x, y }: ProjectedPoint): boolean {
-  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+/** The most of a short chart the names may push the route out of. */
+const MAX_LABEL_PADDING_RATIO = 1 / 3;
+
+/**
+ * The margin to fit a route with, so that `endLabels` has room for a name
+ * above or below either end (M5-08): `least`, or more on a chart so short that
+ * `least` of it is not the height of a line of text.
+ */
+export function endLabelPaddingRatio(viewport: Viewport, fontSize: number, gap: number, least: number): number {
+  const room = gap + fontSize * (1 + DESCENT_EM);
+  // A point more, so a name never touches the end it stands beside.
+  return clamp((room + 1) / viewport.height, least, MAX_LABEL_PADDING_RATIO);
+}
+
+/** Whether the straight line between two points of a route enters `box`: what
+ * is left of it once each side has cut off the part beyond (Liang-Barsky).
+ * Looking only at the points misses a steep route, drawn through few of them. */
+function crosses(box: Box, from: ProjectedPoint, to: ProjectedPoint): boolean {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let enters = 0;
+  let leaves = 1;
+  for (const [towards, room] of [
+    [-dx, from.x - box.left],
+    [dx, box.right - from.x],
+    [-dy, from.y - box.top],
+    [dy, box.bottom - from.y],
+  ] as const) {
+    if (towards === 0) {
+      if (room < 0) return false;
+    } else if (towards < 0) {
+      enters = Math.max(enters, room / towards);
+    } else {
+      leaves = Math.min(leaves, room / towards);
+    }
+  }
+  return enters <= leaves;
 }
 
 function overlap(a: Box, b: Box): boolean {
@@ -501,7 +538,8 @@ export function endLabels(
   }
 
   const place = (name: string, point: ProjectedPoint, under: boolean): EndLabel => {
-    const baseline = clamp(under ? point.y + gap + fontSize : point.y - gap, fontSize, viewport.height);
+    const lowest = viewport.height - DESCENT_EM * fontSize;
+    const baseline = clamp(under ? point.y + gap + fontSize : point.y - gap, fontSize, lowest);
     const third = viewport.width / 3;
     return {
       name,
@@ -512,7 +550,9 @@ export function endLabels(
   };
   const isClear = (label: EndLabel): boolean => {
     const box = labelBox(label, fontSize);
-    return !route.some((point) => contains(box, point));
+    return !segments.some((segment) =>
+      segment.some((point, i) => crosses(box, segment[i - 1] ?? point, point)),
+    );
   };
 
   const under = place(names[0], first, true);

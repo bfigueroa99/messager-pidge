@@ -3034,6 +3034,7 @@ time left and the distance were all within nine pixels of each other in size.
 **Acceptance criteria:**
 - [x] each end of the route is named where it is, and the name stays on the chart
 - [x] a name sits on the side the route does not leave from, so no line runs through it
+- [x] a short chart keeps room for both names over and under the line
 - [x] the two names never cover each other, however short the hop
 - [x] a route with nothing in it has no ends to name
 - [x] the chart says where the bird left from and where it is going, at the ends of the line
@@ -3049,6 +3050,16 @@ time left and the distance were all within nine pixels of each other in size.
 named ends. `chartLand` and `chartCoastline` are still unused: coastlines need
 an outline dataset bundled with the app, which is a size and licence decision
 and so an ADR.
+
+Corrected after review: the first version looked for the route's points inside
+a name, not for the line between them, and a steep route is drawn through few
+points, so New York to Miami ran through a name, like 502 of the 8,385 pairs of
+bundled cities at 390 wide. It also took the baseline for the bottom of a name,
+which cut the "g" off "Santiago" on a phone on its side, and kept a margin of a
+tenth on charts too short for text. Measured again at seven sizes: no pair
+crosses a name at five from 390 by 640 down to 568 by 132, one does at 320 by
+290, and 623 at 320 by 68, a page zoomed to 400 %. The card under the chart
+names both ends in any case.
 
 ---
 

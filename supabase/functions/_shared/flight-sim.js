@@ -287,15 +287,39 @@ function splitAtProgress(segments, progress) {
   return { flown, remaining };
 }
 var LETTER_WIDTH_EM = 0.6;
+var DESCENT_EM = 0.25;
 function labelBox({ name, point, dy, anchor }, fontSize) {
   const width = name.length * fontSize * LETTER_WIDTH_EM;
   const before = anchor === "start" ? 0 : anchor === "end" ? width : width / 2;
   const left = point.x - before;
-  const bottom = point.y + dy;
-  return { left, right: left + width, top: bottom - fontSize, bottom };
+  const baseline = point.y + dy;
+  return { left, right: left + width, top: baseline - fontSize, bottom: baseline + DESCENT_EM * fontSize };
 }
-function contains(box, { x, y }) {
-  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+var MAX_LABEL_PADDING_RATIO = 1 / 3;
+function endLabelPaddingRatio(viewport, fontSize, gap, least) {
+  const room = gap + fontSize * (1 + DESCENT_EM);
+  return clamp((room + 1) / viewport.height, least, MAX_LABEL_PADDING_RATIO);
+}
+function crosses(box, from, to) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let enters = 0;
+  let leaves = 1;
+  for (const [towards, room] of [
+    [-dx, from.x - box.left],
+    [dx, box.right - from.x],
+    [-dy, from.y - box.top],
+    [dy, box.bottom - from.y]
+  ]) {
+    if (towards === 0) {
+      if (room < 0) return false;
+    } else if (towards < 0) {
+      enters = Math.max(enters, room / towards);
+    } else {
+      leaves = Math.min(leaves, room / towards);
+    }
+  }
+  return enters <= leaves;
 }
 function overlap(a, b) {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -308,7 +332,8 @@ function endLabels(segments, names, viewport, fontSize, gap) {
     throw new Error("endLabels: segments must be non-empty \u2014 there are no ends to name");
   }
   const place = (name, point, under2) => {
-    const baseline = clamp(under2 ? point.y + gap + fontSize : point.y - gap, fontSize, viewport.height);
+    const lowest = viewport.height - DESCENT_EM * fontSize;
+    const baseline = clamp(under2 ? point.y + gap + fontSize : point.y - gap, fontSize, lowest);
     const third = viewport.width / 3;
     return {
       name,
@@ -319,7 +344,9 @@ function endLabels(segments, names, viewport, fontSize, gap) {
   };
   const isClear = (label) => {
     const box = labelBox(label, fontSize);
-    return !route.some((point) => contains(box, point));
+    return !segments.some(
+      (segment) => segment.some((point, i) => crosses(box, segment[i - 1] ?? point, point))
+    );
   };
   const under = place(names[0], first, true);
   const origin = isClear(under) ? under : place(names[0], first, false);
@@ -835,6 +862,7 @@ export {
   dispatches,
   durationMs,
   effectiveSpeedKmh,
+  endLabelPaddingRatio,
   endLabels,
   fitUnwrapped,
   flightStateAt,

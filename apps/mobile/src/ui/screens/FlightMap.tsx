@@ -21,6 +21,10 @@ const MARKER_RADIUS = 5;
 /** The side of the square that marks each end of the route: square, so it is
  * never taken for the bird. */
 const END_SIZE = 6;
+/** How the names of the two ends are set, and how far from them. Exported for
+ * whoever fits the route: it has to leave them room. */
+export const END_LABEL_FONT_SIZE = FONT_SIZES.footnote;
+export const END_LABEL_GAP = SPACING.sm;
 /** The resting, fit-to-bounds view `M1-12` already produces. Pinching in can
  * only zoom past this, never below it (`M1-17`'s own "Do NOT" line) — the
  * same fact `maxZoomForMinVisibleKm`'s own floor is built from, so both
@@ -167,8 +171,8 @@ export function FlightMap({
             segments,
             [originName, destinationName],
             { width: viewport.width, height: viewport.height },
-            FONT_SIZES.footnote,
-            SPACING.sm,
+            END_LABEL_FONT_SIZE,
+            END_LABEL_GAP,
           ),
     [segments, originName, destinationName, viewport.width, viewport.height],
   );
@@ -335,6 +339,7 @@ export function FlightMap({
             // with the chart, the mark and the lettering keep their size.
             <G
               key={index === 0 ? 'origin' : 'destination'}
+              testID={index === 0 ? 'flight-map-origin' : 'flight-map-destination'}
               transform={`translate(${point.x}, ${point.y}) scale(${unscaledRadius(1, displayZoom)})`}
             >
               <Rect x={-END_SIZE / 2} y={-END_SIZE / 2} width={END_SIZE} height={END_SIZE} fill={COLORS.ink} />
@@ -343,7 +348,7 @@ export function FlightMap({
                 textAnchor={anchor}
                 fill={COLORS.ink}
                 fontFamily={FONT_FAMILIES.dispatch}
-                fontSize={FONT_SIZES.footnote}
+                fontSize={END_LABEL_FONT_SIZE}
               >
                 {name}
               </SvgText>

@@ -5,6 +5,7 @@ import { flightStateAt } from './state';
 import {
   chartViewport,
   computeFit,
+  endLabelPaddingRatio,
   endLabels,
   maxZoomForMinVisibleKm,
   projectPoint,
@@ -370,12 +371,13 @@ describe('endLabels', () => {
     { width: 320, height: 60 },
   ];
 
-  /** The box a name takes, at a generous 0.6 em a letter. */
+  /** The box a name takes, at a generous 0.6 em a letter. A "g" hangs about a
+   * quarter of an em under the baseline. */
   function box({ point, dy, anchor, name }: EndLabel) {
     const width = name.length * FONT * 0.6;
     const left = point.x - (anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2);
     const baseline = point.y + dy;
-    return { left, right: left + width, top: baseline - FONT, bottom: baseline };
+    return { left, right: left + width, top: baseline - FONT, bottom: baseline + 0.25 * FONT };
   }
   const labels = (route: readonly (readonly ProjectedPoint[])[], viewport = VIEWPORTS[0]!) =>
     endLabels(route, NAMES, viewport, FONT, GAP);
@@ -403,14 +405,58 @@ describe('endLabels', () => {
   });
 
   it('[M5-08] a name sits on the side the route does not leave from, so no line runs through it', () => {
-    for (const [from, to] of [[LAX, NYC], [TOKYO, LAX], [NYC, SANTIAGO], [SANTIAGO, PERTH], [SYDNEY, LONDON]] as const) {
-      const route = project(from, to);
-      for (const label of labels(route)) {
-        const { left, right, top, bottom } = box(label);
-        const crossed = route.flat().some(({ x, y }) => x >= left && x <= right && y >= top && y <= bottom);
-        expect(crossed).toBe(false);
+    const MIAMI: LatLng = { lat: 25.7617, lon: -80.1918 };
+    const SEATTLE: LatLng = { lat: 47.6062, lon: -122.3321 };
+    const MONTREAL: LatLng = { lat: 45.5017, lon: -73.5673 };
+    const routes = [
+      [LAX, NYC], [TOKYO, LAX], [NYC, SANTIAGO], [SANTIAGO, PERTH], [SYDNEY, LONDON],
+      // Steep ones, whose few points are far apart on the screen: the line
+      // between two of them can cross a name that holds neither.
+      [NYC, MIAMI], [LAX, SEATTLE], [NYC, MONTREAL],
+    ] as const;
+    // Every pixel of the line, not the points it is drawn through.
+    const pixels = (segment: readonly ProjectedPoint[]): ProjectedPoint[] =>
+      segment.slice(1).flatMap((to, i) => {
+        const from = segment[i]!;
+        const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y)) + 1;
+        return Array.from({ length: steps + 1 }, (_, k) => ({
+          x: from.x + ((to.x - from.x) * k) / steps,
+          y: from.y + ((to.y - from.y) * k) / steps,
+        }));
+      });
+    const crossed: string[] = [];
+    for (const viewport of VIEWPORTS.slice(0, 2)) {
+      for (const [i, [from, to]] of [...routes, ...routes.map(([a, b]) => [b, a] as const)].entries()) {
+        const route = project(from, to, viewport);
+        for (const label of labels(route, viewport)) {
+          const { left, right, top, bottom } = box(label);
+          if (route.flatMap(pixels).some(({ x, y }) => x >= left && x <= right && y >= top && y <= bottom)) {
+            crossed.push(`route ${i} at ${viewport.width}: ${label.name}`);
+          }
+        }
       }
     }
+    expect(crossed).toEqual([]);
+  });
+
+  it('[M5-08] a short chart keeps room for both names over and under the line', () => {
+    // A small phone on its side; at a tenth of this there is no room for text.
+    const short = { width: 568, height: 132 };
+    const ratio = endLabelPaddingRatio(short, FONT, GAP, PADDING_RATIO);
+    for (const [from, to] of [[LAX, NYC], [NYC, LAX], [NYC, SANTIAGO], [SANTIAGO, NYC], [TOKYO, LAX]] as const) {
+      const route = projectSegments(arcSegments(from, to), short, ratio);
+      for (const label of labels(route, short)) {
+        const { top, bottom } = box(label);
+        // Whole, on the chart, and clear of the end it names.
+        expect(top).toBeGreaterThanOrEqual(0);
+        expect(bottom).toBeLessThanOrEqual(short.height);
+        expect(label.point.y < top || label.point.y > bottom).toBe(true);
+      }
+    }
+    // A chart with room to spare keeps the margin it had, and one with none
+    // still leaves a third of its height to the route.
+    expect(endLabelPaddingRatio(VIEWPORTS[0]!, FONT, GAP, PADDING_RATIO)).toBe(PADDING_RATIO);
+    expect(endLabelPaddingRatio({ width: 320, height: 48 }, FONT, GAP, PADDING_RATIO)).toBeCloseTo(1 / 3, 10);
   });
 
   it('[M5-08] the two names never cover each other, however short the hop', () => {
