@@ -2,8 +2,9 @@
 /**
  * What should this firing do? `docs/LOOP.md` §0 and §2, as code.
  *
- *   node scripts/loop-next.mjs          # one line of decision + what needs a human
- *   node scripts/loop-next.mjs --json   # the same, as JSON
+ *   node scripts/loop-next.mjs              # the decision, the selected item's text, what needs a human
+ *   node scripts/loop-next.mjs --json       # the same, as JSON
+ *   node scripts/loop-next.mjs --show <ID>  # one item's text from ROADMAP.md (exit 2 if there is none)
  *
  * Why it exists: on 2026-09-10 iteration 43 found zero `todo` items, read §9's
  * "stop when no todo items remain" literally, set `paused: true`, and the loop
@@ -21,12 +22,15 @@
  * Environment (for tests): LOOP_ROOT points at another tree, LOOP_NOW fixes
  * the clock (ISO 8601). LOOP_MAX_PARALELO overrides state.json's
  * `max_parallel` for one run (M0-19, scripts/lib/claims.mjs).
+ * LOOP_ISSUES=off skips the owner's GitHub issues, and LOOP_ISSUES_FILE
+ * stands in for them (M0-27, scripts/lib/issues.mjs).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isLive, maxParallel, readClaims } from './lib/claims.mjs';
-import { PROPOSAL_REVIEW_HOURS, parseQuestions, parseRoadmap, productHash } from './lib/roadmap.mjs';
+import { issuesLine, readIssues } from './lib/issues.mjs';
+import { PROPOSAL_REVIEW_HOURS, itemBlock, parseQuestions, parseRoadmap, productHash } from './lib/roadmap.mjs';
 
 const ROOT = process.env.LOOP_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 const NOW_MS = process.env.LOOP_NOW === undefined ? Date.now() : Date.parse(process.env.LOOP_NOW);
@@ -46,7 +50,7 @@ const readText = (rel) => {
   return existsSync(path) ? readFileSync(path, 'utf8') : null;
 };
 
-function decide({ state, items, questions, product, nowMs, claims = [], parallel = 1 }) {
+function decide({ state, items, questions, product, nowMs, claims = [], parallel = 1, notes = [] }) {
   const needsHuman = [];
   const byId = new Map(items.map((i) => [i.id, i]));
   const counts = {};
@@ -120,6 +124,9 @@ function decide({ state, items, questions, product, nowMs, claims = [], parallel
     );
   }
 
+  // Lines worked out outside this pure function, such as the owner's issues.
+  needsHuman.push(...notes);
+
   const live = claims.filter((c) => isLive(c, nowMs));
   const liveIds = new Set(live.map((c) => c.item));
   const claimInfo = {
@@ -182,7 +189,7 @@ function decide({ state, items, questions, product, nowMs, claims = [], parallel
   for (const item of items) {
     const how = via(item);
     if (how === null || !depsDone(item) || liveIds.has(item.id)) continue;
-    const extra = { item: item.id, via: how, ...stolen, ...staleFor(item.id) };
+    const extra = { item: item.id, via: how, ...stolen, ...staleFor(item.id), item_block: itemBlock(item) };
     if (item.size === 'L') {
       return answer('split', `${item.id} is size L; split it into 2–4 S/M items`, extra);
     }
@@ -219,14 +226,29 @@ if (stateText === null || roadmapText === null) {
 }
 
 const parsedState = JSON.parse(stateText);
+const items = parseRoadmap(roadmapText);
+
+const showAt = process.argv.indexOf('--show');
+if (showAt !== -1) {
+  const id = process.argv[showAt + 1];
+  const shown = items.find((i) => i.id === id);
+  if (shown === undefined) {
+    console.error(`loop-next: ROADMAP.md has no item ${JSON.stringify(id ?? '')}`);
+    process.exit(2);
+  }
+  console.log(itemBlock(shown));
+  process.exit(0);
+}
+
 const decision = decide({
   state: parsedState,
   claims: readClaims(ROOT, parsedState),
   parallel: maxParallel(parsedState),
-  items: parseRoadmap(roadmapText),
+  items,
   questions: parseQuestions(readText('docs/QUESTIONS.md') ?? ''),
   product: readText('docs/PRODUCT.md'),
   nowMs: NOW_MS,
+  notes: [issuesLine(readIssues(), items)].filter((line) => line !== null),
 });
 
 if (process.argv.includes('--json')) {
@@ -243,6 +265,8 @@ if (process.argv.includes('--json')) {
     const held = decision.live_claims.map((c) => c.item).join(', ') || 'none';
     console.log(`claims: ${decision.live_claims.length} live of max_parallel ${decision.max_parallel} (${held})`);
   }
+  // The item to build, so the iteration never has to read ROADMAP.md whole.
+  if (decision.item_block) console.log(`\n${decision.item_block}`);
   if (decision.needs_human.length > 0) {
     console.log('\nneeds a human:');
     for (const line of decision.needs_human) console.log(`  - ${line}`);

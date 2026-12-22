@@ -57,7 +57,9 @@ const MODE_ID = { hardening: 'HARDENING', audit: 'AUDIT', plan: 'PLAN' };
 
 function select() {
   const out = execFileSync('node', [join(SCRIPTS, 'loop-next.mjs'), '--json'], {
-    env: { ...process.env, LOOP_ROOT: ROOT },
+    // The owner's issues are for the firing's own `loop-next` call (§0), not
+    // for every retry of the claim (M0-27).
+    env: { ...process.env, LOOP_ROOT: ROOT, LOOP_ISSUES: 'off' },
     encoding: 'utf8',
   });
   return JSON.parse(out);

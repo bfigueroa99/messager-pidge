@@ -16,7 +16,13 @@
       "Bash(git reset --hard origin/main*)",
       "Bash(sudo *)",
       "Bash(curl *)",
-      "Bash(wget *)"
+      "Bash(wget *)",
+      "mcp__claude-code-remote__create_trigger",
+      "mcp__claude-code-remote__update_trigger",
+      "mcp__claude-code-remote__delete_trigger",
+      "mcp__claude-code-remote__send_later",
+      "CronCreate",
+      "CronDelete"
     ]
   }
 }
