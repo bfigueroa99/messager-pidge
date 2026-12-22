@@ -2231,3 +2231,190 @@ Do not edit the `[M0-05]` tests without the answer saying so.
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
+
+---
+
+## M3 — A loft of your own
+
+**Goal:** what stands between a stranger and their first letter, short of a
+live backend: a new person opens a loft with three named birds, sees who is
+home, and reaches one other person by an invite link — the only way in
+(§8: no strangers). Plus the half of the recipient's view of a lost bird that
+§6 forbids under every answer to `Q-007`: when, and so where, it fell.
+Everything here is verifiable in this container — migrations and RLS against
+PGlite, the pure engine, screens behind injected deps; nothing waits on
+`Q-002`.
+
+**Demo:** a new user opens a loft — Wren, Sparrow and Ash — and the loft
+reads all three home. They make an invite link; a second user redeems it and
+the two share one conversation. Wren is released; the loft reads Wren away
+and due back at her arrival. A lost bird's flight, read as the recipient,
+carries no time of death.
+
+---
+
+### [ ] M3-01 — A lost bird's time of death is the sender's alone
+
+**Status:** proposed · **Size:** S · **Depends on:** M0-22 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §6 (Death visibility: sender only)
+
+**Why:** M0-22 kept the `death` event from the recipient, but the reaper also
+writes the moment of death to `flights.landed_at` and `messages.lost_at`,
+both readable by the recipient (0010's column grant, 0003's
+`messages_select`). Position is a pure function of route and time (INV-3), so
+that moment tells the recipient exactly where the bird fell. Every answer to
+`Q-007` forbids that; whether the recipient may see `outcome = 'lost'` at all
+is `Q-007`'s and stays out of this item.
+
+**Do:**
+- A forward-only migration revoking client reads of `flights.landed_at` and
+  `messages.lost_at` (a delivered bird lands at `arrives_at`, already
+  readable; the sender's death moment is the sender-only `death` event).
+
+**Do NOT:**
+- Do not hide `outcome`, `status` or the row itself (that is `Q-007`). Do not
+  change the reaper or the time `landed_at` is set from.
+
+**Acceptance criteria:**
+- [ ] the recipient of a lost bird cannot read when it fell
+- [ ] the sender still reads the moment and place of death from its death event
+- [ ] a delivered bird's arrival time stays readable to both
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M3-02 — Open a loft: a profile and three named birds
+
+**Status:** proposed · **Size:** M · **Depends on:** M0-05 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** §7: "Three named birds." Nothing creates a profile or a bird today —
+only the test harness inserts them — so no new person could ever release one.
+
+**Do:**
+- A `security definer` function `open_loft(handle, display_name, bird_names)`
+  that creates the caller's profile and exactly three living birds with the
+  names given; names 1–24 characters and distinct.
+- Clients still cannot insert birds directly.
+
+**Do NOT:**
+- No breeds, stats, rarities or purchasable birds (§8). No fourth bird, no
+  second loft, no replacing a lost bird here — that is a product decision
+  PRODUCT.md does not make.
+
+**Acceptance criteria:**
+- [ ] a new user opens a loft and owns exactly three living named birds
+- [ ] a second loft for the same user is refused
+- [ ] a loft with two names, four names or a repeated name is refused
+- [ ] a client cannot insert a bird directly
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M3-03 — Who is home: the loft's status from the engine
+
+**Status:** proposed · **Size:** S · **Depends on:** M0-04 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §5 (Tone of voice: "Loft empty")
+
+**Why:** §5's row "The loft is empty. Sparrow is due home at 6:20 AM." needs
+a rule for which bird is named and when; a component must not compute it.
+
+**Do:**
+- A pure `loftStatus(birds, nowMs)` in `packages/flight-sim`: each living
+  bird is home or away until an `availableAtMs` the caller supplies (today the
+  outbound arrival; M2-02 will make it the landing at home), and when none is
+  home, the one due back first.
+
+**Do NOT:**
+- Do not plan a rest or a home leg here (`Q-006`). No percentages, no counts
+  of sends left (§5: never "Send limit reached").
+
+**Acceptance criteria:**
+- [ ] a bird whose availability has passed is home
+- [ ] when every bird is away the loft names the one due back first
+- [ ] a dead bird is neither home nor due
+
+**Touches:** `packages/flight-sim/src/` (new file), its tests, `index.ts`
+
+---
+
+### [ ] M3-04 — The loft screen
+
+**Status:** proposed · **Size:** M · **Depends on:** M3-03, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** a person needs to see their three birds before choosing one to
+release; today there is no screen that lists them.
+
+**Do:**
+- `LoftScreen` behind injected deps (as `ColumbariumScreen`): each bird by
+  name, home or due back at a time; the §5 "loft is empty" line when none is
+  home; the copy through the strings module.
+
+**Do NOT:**
+- No progress bars or percentages (§6). Nothing computed in the component.
+
+**Acceptance criteria:**
+- [ ] the loft lists each bird by name, home or due back
+- [ ] an empty loft reads "The loft is empty. Sparrow is due home at …"
+- [ ] a loft that cannot be reached says so in-fiction
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
+`apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+### [ ] M3-05 — Invite links: the only way two people meet
+
+**Status:** proposed · **Size:** M · **Depends on:** M3-02 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
+
+**Why:** §8: "Invite-link only. No directory, no discovery, no nearby."
+Nothing creates a conversation today except the test harness.
+
+**Do:**
+- A forward-only migration: `create_invite()` returns an unguessable token;
+  `redeem_invite(token)` makes the redeemer and the inviter one conversation
+  (the existing `dm_key`), once. RLS: nobody lists or reads someone else's
+  invites.
+
+**Do NOT:**
+- No search by handle, no suggestions, no directory (§8). Redeeming reveals
+  nothing about the inviter beyond what a conversation already shows.
+
+**Acceptance criteria:**
+- [ ] redeeming an invite joins the two people in one conversation
+- [ ] an invite redeems once, and never by its own maker
+- [ ] nobody can list or read another person's invites
+- [ ] a second invite between the same two people reuses their conversation
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M3-06 — Share and accept an invite
+
+**Status:** proposed · **Size:** M · **Depends on:** M3-05, M1-01 · **Proposed:** 2026-12-22T11:02:00Z
+**From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
+
+**Why:** an invite token is useless until a person can hand it over and the
+other can open it.
+
+**Do:**
+- A pure invite-link format in `packages/flight-sim` (build and parse; a
+  malformed link is refused, never guessed at), and a screen behind injected
+  deps to show your link and accept one.
+
+**Do NOT:**
+- No contact-book upload, no handle search (§8). No new runtime dependency
+  without an ADR.
+
+**Acceptance criteria:**
+- [ ] a link built from a token parses back to the same token
+- [ ] a malformed or foreign link is refused
+- [ ] accepting an invite opens the conversation it made
+
+**Touches:** `packages/flight-sim/src/` (new file), `apps/mobile/src/ui/screens/`,
+`apps/mobile/src/data/`, `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`
