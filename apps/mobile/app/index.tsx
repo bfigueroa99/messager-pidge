@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { APP_NAME } from '../src/config/app-name';
+import { COLORS } from '../src/ui/theme/tokens';
+import { FONT_SIZES } from '../src/ui/theme/typography';
 
 export default function Index() {
   return (
@@ -15,11 +17,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0b0d0e',
+    backgroundColor: COLORS.paper,
   },
   title: {
-    color: '#e8e4da',
-    fontSize: 28,
+    color: COLORS.ink,
+    fontSize: FONT_SIZES.title1,
     letterSpacing: 2,
   },
 });

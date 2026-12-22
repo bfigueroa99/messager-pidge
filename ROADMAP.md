@@ -2922,3 +2922,39 @@ which is read as "check mark" or skipped.
 
 **Resolution note:** measured in Chromium at 390×844: fields, buttons and
 picker rows are 44 pixels high, and the rows of the birds in the air more.
+
+---
+
+### [x] M5-10 — Every page has a title, and no page a colour of its own
+
+**Status:** done · **Size:** S · **Depends on:** M0-07, M5-02
+**From:** issue #11 (LOFT-10)
+
+**Why:** every page of the web build had an empty title, so tabs, bookmarks and
+screen readers had nothing to call it by (WCAG 2.4.2). The index wrote its
+colours and type size by hand, beside the tokens that already held them.
+
+**Do:**
+- One table from route to title, read by the root layout: "In the air · Loft".
+- The index, and the `_dev` story that copies it, take their values from the
+  tokens; a test reads every route and screen for any that do not.
+
+**Do NOT:**
+- Not `Stack.Screen`'s `title`, which the issue suggests: expo-router turns off
+  the part that would carry it to the document.
+- Not on iOS, where the same `Head` feeds Handoff and Spotlight.
+
+**Acceptance criteria:**
+- [x] every route is titled for what is on it, then for the app
+- [x] no two pages share a title, but for the two ways into an invite
+- [x] a page nobody titled still carries the name of the app
+- [x] every page of the app is exported with a title, in the file itself and once it is running
+- [x] no route and no screen writes a colour or a type size of its own
+
+**Touches:** `apps/mobile/src/ui/route-title.ts`, `apps/mobile/app/_layout.tsx`,
+`apps/mobile/app/index.tsx`, `apps/mobile/app/_dev/[story].tsx`,
+`apps/mobile/src/ui/copy/strings.ts`, `tests/web-export.test.ts`
+
+**Resolution note:** `+not-found` and `_sitemap` still have an empty title.
+expo-router adds both itself, outside this app's root layout. Titling the first
+means giving the app a page of its own for an address that leads nowhere.

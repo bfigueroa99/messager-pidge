@@ -48,6 +48,11 @@ export type Copy =
   /** Follows `offline` on the loft picker and the invite screen (M5-05): what
    * to do about it, in the plain English §5 asks of both. */
   | { key: 'checkConnection' }
+  /** The titles of pages whose own heading does not name them out of context:
+   * compose is headed "To Ana", and a flight by its two ends (M5-10). */
+  | { key: 'composePageTitle' }
+  | { key: 'flightPageTitle' }
+  | { key: 'flightDemoPageTitle' }
   /** Loft picker screen (M1-03). Location is account/privacy-adjacent — the
    * consent-boundary exception in §5 applies, so this and the two variants
    * below are plain, literal English, not in-fiction copy. */
@@ -138,6 +143,12 @@ export function t(copy: Copy): string {
       return 'This bird is no longer in the air.';
     case 'checkConnection':
       return 'Check your connection and try again.';
+    case 'composePageTitle':
+      return 'Write a note';
+    case 'flightPageTitle':
+      return 'A bird in the air';
+    case 'flightDemoPageTitle':
+      return 'A demonstration flight';
     case 'loftPickerTitle':
       return 'Set your home location';
     case 'loftPickerSearchLabel':

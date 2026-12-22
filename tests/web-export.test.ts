@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(__dirname, '..');
@@ -93,6 +93,37 @@ describe('the app exports for the web', () => {
         // The chart gave up the room; it did not slide under the card.
         expect(boxes['flight-map']!.bottom).toBeLessThanOrEqual(title.top + 0.5);
       });
+    },
+    120_000,
+  );
+
+  // Reuses the export above. WCAG 2.4.2: a tab, a bookmark and a screen reader
+  // all name a page by this and nothing else.
+  it(
+    '[M5-10] every page of the app is exported with a title, in the file itself and once it is running',
+    () => {
+      // expo-router adds these two itself, outside this app's root layout.
+      const notOurs = ['+not-found.html', '_sitemap.html'];
+      const pages = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter(
+        (file) => file.endsWith('.html') && !notOurs.includes(file),
+      );
+      expect(pages).toContain('compose.html');
+      const untitled = pages.filter(
+        (page) => !/<title[^>]*>[^<]+<\/title>/.test(readFileSync(join(DIST, page), 'utf8')),
+      );
+      expect(untitled).toEqual([]);
+
+      const phone = { width: 390, height: 844 };
+      const { name } = JSON.parse(
+        readFileSync(join(ROOT, 'apps', 'mobile', 'src', 'config', 'app-name.json'), 'utf8'),
+      ) as { name: string };
+      const titles = measure([
+        { route: '/', ...phone },
+        { route: '/compose', ...phone },
+        { route: '/in-flight', ...phone },
+        { route: '/invite', ...phone },
+      ]).map(({ title }) => title);
+      expect(titles).toEqual([name, `Write a note · ${name}`, `In the air · ${name}`, `Invite someone · ${name}`]);
     },
     120_000,
   );
