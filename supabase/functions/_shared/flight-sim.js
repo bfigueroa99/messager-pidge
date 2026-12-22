@@ -301,10 +301,11 @@ function streamFor(seed, ns) {
 }
 
 // packages/flight-sim/src/hazard.ts
+var HOME_LEG_HAZARD_FACTOR = 0.5;
 function deathProbability(i) {
   if (i.isFirstEverFlight) return 0;
   if (i.distanceKm <= 0) return 0;
-  const lambda = BASE_HAZARD_PER_KM * (1 + 1.5 * clamp(i.stormIntensity, 0, 1)) * (1 + 1 * clamp(i.predatorPressure, 0, 1));
+  const lambda = BASE_HAZARD_PER_KM * (1 + 1.5 * clamp(i.stormIntensity, 0, 1)) * (1 + 1 * clamp(i.predatorPressure, 0, 1)) * (i.hazardFactor ?? 1);
   return Math.min(MAX_DEATH_PROBABILITY, 1 - Math.exp(-lambda * i.distanceKm));
 }
 function sampleDeathFraction(rand) {
@@ -339,6 +340,28 @@ function pickCause(rand, at, isOverWater) {
 
 // packages/flight-sim/src/plan.ts
 function planFlight(input) {
+  return planLeg(input, 1);
+}
+function planHomeLeg(input) {
+  if (!Number.isFinite(input.restMs) || input.restMs < 0) {
+    throw new RangeError(`restMs must be a finite, non-negative number of ms, got ${input.restMs}`);
+  }
+  const { outbound } = input;
+  if (outbound.secret.outcome !== "delivered") return null;
+  const leg = {
+    origin: outbound.pub.destination,
+    destination: outbound.pub.origin,
+    departsAtMs: outbound.pub.arrivesAtMs + input.restMs,
+    // Salted, so a caller that reuses the outbound seed still gets a fresh
+    // roll: the outbound survival draw already cleared a higher bar, and
+    // reusing it would make every such home leg survive.
+    seed: (input.seed ^ hashString("home")) >>> 0,
+    isFirstEverFlight: input.isFirstEverFlight === true,
+    ...input.conditions === void 0 ? {} : { conditions: input.conditions }
+  };
+  return planLeg(leg, HOME_LEG_HAZARD_FACTOR);
+}
+function planLeg(input, hazardFactor) {
   const conditions = { ...DEFAULT_CONDITIONS, ...input.conditions };
   const distanceKm = haversineKm(input.origin, input.destination);
   const speedKmh = effectiveSpeedKmh({
@@ -362,7 +385,8 @@ function planFlight(input) {
     distanceKm,
     stormIntensity: conditions.stormIntensity,
     predatorPressure: conditions.predatorPressure,
-    isFirstEverFlight: input.isFirstEverFlight === true
+    isFirstEverFlight: input.isFirstEverFlight === true,
+    hazardFactor
   });
   const survives = streamFor(input.seed, "survival")() >= pDeath;
   if (survives) {
@@ -473,6 +497,7 @@ export {
   BASE_SPEED_KMH,
   BASE_SPEED_MPH,
   DEFAULT_CONDITIONS,
+  HOME_LEG_HAZARD_FACTOR,
   MAX_DEATH_PROBABILITY,
   MAX_FLIGHT_MS,
   MAX_WIND_COMPONENT_KMH,
@@ -500,6 +525,7 @@ export {
   mulberry32,
   pickCause,
   planFlight,
+  planHomeLeg,
   projectPoint,
   projectPointWithFit,
   projectSegments,
