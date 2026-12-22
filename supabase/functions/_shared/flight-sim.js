@@ -181,6 +181,9 @@ function projectSegments(segments, viewport, paddingRatio) {
   return projectSegmentsWithFit(segments, computeFit(segments, viewport, paddingRatio));
 }
 function projectPointWithFit(point, fit) {
+  if (fit.maxLon - fit.minLon >= 360) {
+    throw new RangeError("projectPointWithFit: the fit spans 360\xB0 or more, so a single point has no one place on it");
+  }
   return toScreenPoint(fit, unwrapLonToFit(point.lon, fit), point.lat);
 }
 function projectPoint(point, segments, viewport, paddingRatio) {

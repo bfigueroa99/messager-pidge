@@ -1,6 +1,6 @@
 import { computeAtlasFit, projectAtlas, type AtlasRoute } from './atlas';
 import { arcSegments } from './geo';
-import { unwrapLongitudes } from './project';
+import { computeFit, projectPointWithFit, unwrapLongitudes } from './project';
 import { mulberry32 } from './rng';
 import { LAX, LONDON, NYC, SYDNEY, TOKYO } from './__fixtures__/cities';
 
@@ -97,5 +97,21 @@ describe('the Atlas', () => {
       expect(fit.maxLon - fit.minLon).toBeLessThanOrEqual(brute + 1e-9);
       expect(fit.maxLon - fit.minLon).toBeGreaterThanOrEqual(brute - 1 - 1e-9);
     }
+  });
+
+  it('[M2-05] an Atlas wider than the world refuses to place a single point ambiguously', () => {
+    // Four 100° legs a quarter-turn apart along the equator: no window
+    // narrower than 370° covers them, so a longitude has two places on the
+    // chart. projectPointWithFit must say so rather than pick one.
+    const around: AtlasRoute[] = [0, 90, 180, 270].map((start) => ({
+      origin: { lat: 0, lon: start > 180 ? start - 360 : start },
+      destination: { lat: 0, lon: start + 100 > 180 ? start + 100 - 360 : start + 100 },
+    }));
+    const wide = computeAtlasFit(around, VIEWPORT, PADDING_RATIO);
+    expect(wide.maxLon - wide.minLon).toBeGreaterThan(360);
+    expect(() => projectPointWithFit({ lat: 0, lon: 45 }, wide)).toThrow(RangeError);
+    // A single route's fit is always narrower, and still places points.
+    const one = computeFit(arcSegments(TOKYO, LAX), VIEWPORT, PADDING_RATIO);
+    expect(() => projectPointWithFit(TOKYO, one)).not.toThrow();
   });
 });

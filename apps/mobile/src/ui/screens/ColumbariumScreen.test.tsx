@@ -1,28 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 
-import type { City } from '../../data/cities';
 import type { ColumbariumRow } from '../../data/columbarium';
 import { createFakeColumbariumDeps } from '../../data/columbarium-deps';
 import { ColumbariumScreen } from './ColumbariumScreen';
-
-const ALTOONA: City = { id: 'altoona', name: 'Altoona', admin1: 'Pennsylvania', countryCode: 'US', lat: 40.5187, lon: -78.3947, population: 43_000 };
-
-const WREN: ColumbariumRow = {
-  pigeon_id: 'p1',
-  name: 'Wren',
-  acquired_at: '2024-03-02T10:00:00Z',
-  died_at: '2026-06-01T12:00:00Z',
-  distance_flown_km: 14_667.4,
-  death_flight_id: 'f1',
-  origin_lat: 40.5187,
-  origin_lon: -78.3947,
-  dest_lat: 40.7128,
-  dest_lon: -74.006,
-  origin_label: null,
-  dest_label: null,
-  departs_at: '2026-06-01T12:00:00Z',
-  arrives_at: '2026-06-02T10:00:00Z',
-};
+import { ALTOONA, WREN } from '../../data/__fixtures__/columbarium';
 
 describe('ColumbariumScreen', () => {
   it('[M2-04] each lost bird reads as name, years, lifetime distance and where it fell', async () => {

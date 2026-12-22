@@ -186,6 +186,12 @@ export function projectSegments(
  * see `projectSegmentsWithFit`'s docstring for why this variant exists.
  */
 export function projectPointWithFit(point: LatLng, fit: Fit): ProjectedPoint {
+  // A fit 360° wide or wider (an Atlas of routes all round the world, M2-05)
+  // shows some longitudes twice; picking one copy would put a marker in the
+  // wrong place without a word. Fail loudly instead.
+  if (fit.maxLon - fit.minLon >= 360) {
+    throw new RangeError('projectPointWithFit: the fit spans 360° or more, so a single point has no one place on it');
+  }
   return toScreenPoint(fit, unwrapLonToFit(point.lon, fit), point.lat);
 }
 
