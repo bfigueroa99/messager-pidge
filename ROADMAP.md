@@ -2154,9 +2154,9 @@ and wind; nothing turns it into lines.
 
 ---
 
-### [ ] M2-07 — Block is immediate and silent
+### [x] M2-07 — Block is immediate and silent
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-10 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-10 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §9 (5. Block is immediate and silent)
 
 **Why:** §9.5: "Blocked senders' birds are simply never seen again, and the
@@ -2171,9 +2171,9 @@ sender is not told." No table, policy or function implements a block today.
 - Do not notify the blocked sender in any way, and do not destroy their birds.
 
 **Acceptance criteria:**
-- [ ] after a block the blocker sees none of the blocked sender's flights or notes
-- [ ] the blocked sender sees exactly what they saw before
-- [ ] nobody can read or write someone else's block
+- [x] after a block the blocker sees none of the blocked sender's flights or notes
+- [x] the blocked sender sees exactly what they saw before
+- [x] nobody can read or write someone else's block
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
