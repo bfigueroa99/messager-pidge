@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import { AccessibilityInfo } from 'react-native';
 import { arcSegments, flightStateAt, projectPoint, type PublicFlight, type Viewport } from '@pidge/flight-sim';
 
 import { FlightScreen, PADDING_RATIO } from './FlightScreen';
@@ -174,5 +175,85 @@ describe('FlightScreen', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe('FlightScreen, for someone who cannot see the chart or asked for less motion', () => {
+  const NOW = T0 + (FLIGHT.arrivesAtMs - FLIGHT.departsAtMs) * 0.4;
+  const renderScreen = (now: () => number = () => NOW) =>
+    render(
+      <FlightScreen flight={FLIGHT} originName="Los Angeles" destinationName="New York" viewport={VIEWPORT} now={now} />,
+    );
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  /** The OS setting, and a way to flip it while the screen is open. */
+  function mockReduceMotion(initial: boolean) {
+    let listener: ((enabled: boolean) => void) | undefined;
+    const remove = jest.fn();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(initial);
+    jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((name: string, handler: never) => {
+      if (name === 'reduceMotionChanged') listener = handler;
+      return { remove };
+    }) as unknown as typeof AccessibilityInfo.addEventListener);
+    return { change: (enabled: boolean) => act(() => listener!(enabled)), remove };
+  }
+
+  it('[M5-04] the map is one image that says whose journey it is and how much of it is left', () => {
+    renderScreen();
+    expect(
+      screen.getByRole('img', { name: 'A pigeon from Los Angeles to New York, 13 hours 13 minutes away.' }),
+    ).toBe(screen.getByTestId('flight-map'));
+  });
+
+  it('[M5-04] with the system asking for less motion, the bird moves once a second and never per frame', async () => {
+    jest.useFakeTimers();
+    mockReduceMotion(true);
+    const frames = jest.spyOn(globalThis, 'requestAnimationFrame');
+    let currentMs = NOW;
+    renderScreen(() => currentMs);
+    await act(async () => undefined);
+    frames.mockClear();
+
+    const before = markerCircle().getAttribute('cx');
+    currentMs += 3_600_000;
+    act(() => {
+      jest.advanceTimersByTime(900);
+    });
+    expect(markerCircle().getAttribute('cx')).toBe(before);
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(markerCircle().getAttribute('cx')).not.toBe(before);
+    expect(frames).not.toHaveBeenCalled();
+  });
+
+  it('[M5-04] with no such setting the bird moves every frame, and changing the setting takes effect at once', async () => {
+    jest.useFakeTimers();
+    const setting = mockReduceMotion(false);
+    let currentMs = NOW;
+    const { unmount } = renderScreen(() => currentMs);
+    await act(async () => undefined);
+
+    const before = markerCircle().getAttribute('cx');
+    currentMs += 3_600_000;
+    act(() => {
+      jest.advanceTimersByTime(50);
+    });
+    const moved = markerCircle().getAttribute('cx');
+    expect(moved).not.toBe(before);
+
+    setting.change(true);
+    currentMs += 3_600_000;
+    act(() => {
+      jest.advanceTimersByTime(50);
+    });
+    expect(markerCircle().getAttribute('cx')).toBe(moved);
+
+    unmount();
+    expect(setting.remove).toHaveBeenCalled();
   });
 });

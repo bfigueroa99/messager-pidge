@@ -28,6 +28,11 @@ export type Copy =
   | { key: 'loftEmpty'; birdName: string; dueAt: string }
   /** Tone-of-voice table row: "Offline". */
   | { key: 'offline' }
+  /** What a screen reader says for the chart and for the flight card (M5-04):
+   * the same facts as on the screen, in whole words. `timeLeft` and
+   * `distance` are `formatEtaSpoken`'s and `formatDistanceSpoken`'s. */
+  | { key: 'flightMapLabel'; originName: string; destinationName: string; timeLeft: string }
+  | { key: 'flightCardLabel'; originName: string; destinationName: string; timeLeft: string; distance: string }
   /** Loft picker screen (M1-03). Location is account/privacy-adjacent — the
    * consent-boundary exception in §5 applies, so this and the two variants
    * below are plain, literal English, not in-fiction copy. */
@@ -86,6 +91,10 @@ export function t(copy: Copy): string {
       return `The loft is empty. ${copy.birdName} is due home at ${copy.dueAt}.`;
     case 'offline':
       return 'The loft cannot be reached.';
+    case 'flightMapLabel':
+      return `A pigeon from ${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}.`;
+    case 'flightCardLabel':
+      return `${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}. ${copy.distance}.`;
     case 'loftPickerTitle':
       return 'Set your home location';
     case 'loftPickerSearchLabel':

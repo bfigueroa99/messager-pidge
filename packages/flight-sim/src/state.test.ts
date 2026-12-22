@@ -1,7 +1,7 @@
 import { haversineKm } from './geo';
 import { planFlight } from './plan';
 import { flightStateAt, lostStateAt } from './state';
-import { formatDistance, formatEta } from './format';
+import { formatDistance, formatDistanceSpoken, formatEta, formatEtaSpoken } from './format';
 import { LAX, NYC } from './__fixtures__/cities';
 
 const T0 = 1_770_000_000_000;
@@ -109,5 +109,26 @@ describe('formatDistance', () => {
 
   it('[M0-04] handles short distances without a separator', () => {
     expect(formatDistance(8, 'metric')).toBe('8 km');
+  });
+});
+
+describe('formatEtaSpoken and formatDistanceSpoken', () => {
+  it('[M5-04] say in words exactly what the card abbreviates', () => {
+    expect(formatEtaSpoken(93_600_000)).toBe('1 day 2 hours away');
+    expect(formatEtaSpoken(24_000_000)).toBe('6 hours 40 minutes away');
+    expect(formatEtaSpoken(1_080_000)).toBe('18 minutes away');
+    expect(formatEtaSpoken(30_000)).toBe('arriving');
+    expect(formatEtaSpoken(86_400_000)).toBe('1 day away');
+    expect(formatEtaSpoken(3_660_000)).toBe('1 hour 1 minute away');
+    expect(formatDistanceSpoken(5433, 'imperial')).toBe('3,376 miles');
+    expect(formatDistanceSpoken(5433, 'metric')).toBe('5,433 kilometers');
+    expect(formatDistanceSpoken(1, 'metric')).toBe('1 kilometer');
+  });
+
+  it('[M5-04] never disagree with the card, whatever is left', () => {
+    for (let ms = 0; ms < 8 * 86_400_000; ms += 1_234_567) {
+      const abbreviated = formatEtaSpoken(ms).replace(/ (day|hour|minute)s?/g, (_, unit: string) => unit[0]!);
+      expect(abbreviated).toBe(formatEta(ms));
+    }
   });
 });

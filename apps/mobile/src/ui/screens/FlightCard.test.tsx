@@ -123,3 +123,37 @@ describe('FlightCard', () => {
     }
   });
 });
+
+describe('FlightCard, read aloud', () => {
+  it('[M5-04] the card is one element that says the route, the time left and the distance in words', () => {
+    const now = T0 + (FLIGHT.arrivesAtMs - FLIGHT.departsAtMs) * 0.4;
+    render(<FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" now={() => now} />);
+
+    expect(
+      screen.getByRole('group', { name: 'Los Angeles to New York, 13 hours 13 minutes away. 2,446 miles.' }),
+    ).toBe(screen.getByTestId('flight-card'));
+  });
+
+  it('[M5-04] a change in the time left is announced politely, once a minute and not once a second', () => {
+    jest.useFakeTimers();
+    try {
+      let currentMs = FLIGHT.arrivesAtMs - 10 * 60_000;
+      render(<FlightCard flight={FLIGHT} originName="Los Angeles" destinationName="New York" now={() => currentMs} />);
+      const card = screen.getByTestId('flight-card');
+      expect(card.getAttribute('aria-live')).toBe('polite');
+
+      const heard = new Set<string>();
+      for (let second = 0; second < 120; second++) {
+        currentMs += 1000;
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+        heard.add(`${card.getAttribute('aria-label')}|${card.textContent}`);
+      }
+      // 9 minutes and a bit, then 8 and a bit, then 8 exactly.
+      expect([...heard].map((entry) => /(\d+) minutes away/.exec(entry)![1])).toEqual(['9', '8']);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});

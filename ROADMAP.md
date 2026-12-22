@@ -2613,3 +2613,47 @@ control (1.4.11).
 **Touches:** `apps/mobile/src/ui/theme/tokens.ts`,
 `apps/mobile/src/ui/screens/ComposeScreen.tsx`,
 `apps/mobile/src/ui/screens/LoftPicker.tsx`, `apps/mobile/src/ui/theme/` (tests)
+
+---
+
+### [x] M5-04 — The flight, read aloud, and at the pace asked for
+
+**Status:** done · **Size:** S · **Depends on:** M1-16, M1-04
+**From:** issue #8
+
+**Why:** everything on the flight screen was visual. The chart had no name, the
+card was three fragments ("6h 40m" is read as letters), a change in the time
+left was never announced, and `reducedMotion` existed but nothing passed it, so
+the marker ran at 60 frames a second for people who had asked their system for
+less motion (WCAG 1.1.1, 1.3.1, 2.3.3, 4.1.2).
+
+**Do:**
+- The chart is one image named with the route and the time left; the card is
+  one element with the same facts in whole words, and a polite live region.
+- `FlightScreen` follows the system's "reduce motion" setting, live, unless a
+  caller says otherwise. Until the answer is known it assumes less motion.
+
+**Do NOT:**
+- No announcement every second: the time left changes once a minute, and that
+  is how often it is heard. Nothing spoken that is not on the screen.
+
+**Acceptance criteria:**
+- [x] the map is one image that says whose journey it is and how much of it is left
+- [x] the card is one element that says the route, the time left and the distance in words
+- [x] a change in the time left is announced politely, once a minute and not once a second
+- [x] with the system asking for less motion, the bird moves once a second and never per frame
+- [x] with no such setting the bird moves every frame, and changing the setting takes effect at once
+- [x] say in words exactly what the card abbreviates
+- [x] never disagree with the card, whatever is left
+
+**Touches:** `packages/flight-sim/src/format.ts`,
+`apps/mobile/src/ui/use-reduced-motion.ts`,
+`apps/mobile/src/ui/screens/FlightScreen.tsx`,
+`apps/mobile/src/ui/screens/FlightMap.tsx`,
+`apps/mobile/src/ui/screens/FlightCard.tsx`, `apps/mobile/src/ui/copy/strings.ts`
+
+**Resolution note:** `accessibilityLiveRegion` is Android and the web. iOS has
+no live regions: VoiceOver reads the current time left when the card is
+focused, but does not announce a change by itself. Saying it there would take
+`AccessibilityInfo.announceForAccessibility` once a minute, which interrupts
+whatever is being read; left out on purpose.

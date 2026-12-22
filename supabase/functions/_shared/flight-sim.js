@@ -480,19 +480,29 @@ function lostStateAt(f, deathFraction) {
 var MINUTE = 6e4;
 var HOUR = 60 * MINUTE;
 var DAY = 24 * HOUR;
+function etaParts(remainingMs) {
+  if (remainingMs < MINUTE) return [];
+  const parts = remainingMs >= DAY ? [
+    [Math.floor(remainingMs / DAY), "day"],
+    [Math.floor(remainingMs % DAY / HOUR), "hour"]
+  ] : [
+    [Math.floor(remainingMs / HOUR), "hour"],
+    [Math.floor(remainingMs % HOUR / MINUTE), "minute"]
+  ];
+  return parts.filter(([count]) => count > 0);
+}
 function formatEta(remainingMs) {
-  if (remainingMs < MINUTE) return "arriving";
-  if (remainingMs >= DAY) {
-    const d = Math.floor(remainingMs / DAY);
-    const h = Math.floor(remainingMs % DAY / HOUR);
-    return h > 0 ? `${d}d ${h}h away` : `${d}d away`;
-  }
-  if (remainingMs >= HOUR) {
-    const h = Math.floor(remainingMs / HOUR);
-    const m = Math.floor(remainingMs % HOUR / MINUTE);
-    return m > 0 ? `${h}h ${m}m away` : `${h}h away`;
-  }
-  return `${Math.floor(remainingMs / MINUTE)}m away`;
+  const parts = etaParts(remainingMs);
+  if (parts.length === 0) return "arriving";
+  return `${parts.map(([count, unit]) => `${count}${unit[0]}`).join(" ")} away`;
+}
+function plural(count, unit, shown = count.toString()) {
+  return `${shown} ${unit}${count === 1 ? "" : "s"}`;
+}
+function formatEtaSpoken(remainingMs) {
+  const parts = etaParts(remainingMs);
+  if (parts.length === 0) return "arriving";
+  return `${parts.map(([count, unit]) => plural(count, unit)).join(" ")} away`;
 }
 var KM_PER_MILE = 1.609344;
 function withThousands(n) {
@@ -500,6 +510,10 @@ function withThousands(n) {
 }
 function formatDistance(km, unit) {
   return unit === "imperial" ? `${withThousands(km / KM_PER_MILE)} mi` : `${withThousands(km)} km`;
+}
+function formatDistanceSpoken(km, unit) {
+  const distance = Math.round(unit === "imperial" ? km / KM_PER_MILE : km);
+  return plural(distance, unit === "imperial" ? "mile" : "kilometer", withThousands(distance));
 }
 
 // packages/flight-sim/src/place.ts
@@ -730,8 +744,10 @@ export {
   fitUnwrapped,
   flightStateAt,
   formatDistance,
+  formatDistanceSpoken,
   formatDueAt,
   formatEta,
+  formatEtaSpoken,
   hashString,
   haversineKm,
   interpolate,

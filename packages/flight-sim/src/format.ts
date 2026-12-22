@@ -2,6 +2,27 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+type EtaUnit = 'day' | 'hour' | 'minute';
+type EtaPart = readonly [count: number, unit: EtaUnit];
+
+/** The time left as at most two units, largest first, a zero remainder left
+ * out. Empty in the final minute. One breakdown behind both the abbreviated
+ * and the spoken form, so what is read aloud is what is on the screen. */
+function etaParts(remainingMs: number): readonly EtaPart[] {
+  if (remainingMs < MINUTE) return [];
+  const parts: EtaPart[] =
+    remainingMs >= DAY
+      ? [
+          [Math.floor(remainingMs / DAY), 'day'],
+          [Math.floor((remainingMs % DAY) / HOUR), 'hour'],
+        ]
+      : [
+          [Math.floor(remainingMs / HOUR), 'hour'],
+          [Math.floor((remainingMs % HOUR) / MINUTE), 'minute'],
+        ];
+  return parts.filter(([count]) => count > 0);
+}
+
 /**
  * ETA copy, matching the original's register: "1d 2h away", "6h 40m away",
  * "18m away", "arriving".
@@ -10,21 +31,21 @@ const DAY = 24 * HOUR;
  * distance, because those are things a bird actually has left to cover.
  */
 export function formatEta(remainingMs: number): string {
-  if (remainingMs < MINUTE) return 'arriving';
+  const parts = etaParts(remainingMs);
+  if (parts.length === 0) return 'arriving';
+  return `${parts.map(([count, unit]) => `${count}${unit[0]}`).join(' ')} away`;
+}
 
-  if (remainingMs >= DAY) {
-    const d = Math.floor(remainingMs / DAY);
-    const h = Math.floor((remainingMs % DAY) / HOUR);
-    return h > 0 ? `${d}d ${h}h away` : `${d}d away`;
-  }
+function plural(count: number, unit: string, shown: string = count.toString()): string {
+  return `${shown} ${unit}${count === 1 ? '' : 's'}`;
+}
 
-  if (remainingMs >= HOUR) {
-    const h = Math.floor(remainingMs / HOUR);
-    const m = Math.floor((remainingMs % HOUR) / MINUTE);
-    return m > 0 ? `${h}h ${m}m away` : `${h}h away`;
-  }
-
-  return `${Math.floor(remainingMs / MINUTE)}m away`;
+/** `formatEta` in whole words, for a screen reader: "1 day 2 hours away",
+ * "18 minutes away", "arriving" (M5-04). Read aloud, "6h 40m" is letters. */
+export function formatEtaSpoken(remainingMs: number): string {
+  const parts = etaParts(remainingMs);
+  if (parts.length === 0) return 'arriving';
+  return `${parts.map(([count, unit]) => plural(count, unit)).join(' ')} away`;
 }
 
 const KM_PER_MILE = 1.609344;
@@ -40,4 +61,10 @@ export function formatDistance(km: number, unit: 'imperial' | 'metric'): string 
   return unit === 'imperial'
     ? `${withThousands(km / KM_PER_MILE)} mi`
     : `${withThousands(km)} km`;
+}
+
+/** `formatDistance` in whole words, for a screen reader: "3,376 miles". */
+export function formatDistanceSpoken(km: number, unit: 'imperial' | 'metric'): string {
+  const distance = Math.round(unit === 'imperial' ? km / KM_PER_MILE : km);
+  return plural(distance, unit === 'imperial' ? 'mile' : 'kilometer', withThousands(distance));
 }

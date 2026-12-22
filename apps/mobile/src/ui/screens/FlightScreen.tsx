@@ -4,6 +4,7 @@ import {
   arcSegments,
   computeFit,
   flightStateAt,
+  formatEtaSpoken,
   maxZoomForMinVisibleKmWithFit,
   projectPointWithFit,
   projectSegmentsWithFit,
@@ -12,8 +13,10 @@ import {
 } from '@pidge/flight-sim';
 
 import { APP_NAME } from '../../config/app-name';
+import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { useReducedMotion } from '../use-reduced-motion';
 import { FlightCard } from './FlightCard';
 import { FlightMap } from './FlightMap';
 
@@ -39,9 +42,10 @@ export interface FlightScreenProps {
    * `Date.now()` read from inside this component. Same contract as
    * `FlightCard`'s own required `now` prop. */
   readonly now: () => number;
-  /** The OS "reduce motion" accessibility setting. When true, the marker
-   * throttles to `FlightCard`'s own 1 Hz tick instead of a per-frame loop —
-   * it never hides the marker, only slows how often it refreshes. */
+  /** When true, the marker throttles to `FlightCard`'s own 1 Hz tick instead
+   * of a per-frame loop — it never hides the marker, only slows how often it
+   * refreshes. Left out, it follows the system's own "reduce motion" setting
+   * (`[M5-04]`), so no caller can forget to pass it. */
   readonly reducedMotion?: boolean;
 }
 
@@ -68,8 +72,10 @@ export function FlightScreen({
   viewport,
   unit = 'imperial',
   now,
-  reducedMotion = false,
+  reducedMotion: reducedMotionProp,
 }: FlightScreenProps) {
+  const systemReducedMotion = useReducedMotion();
+  const reducedMotion = reducedMotionProp ?? systemReducedMotion;
   const [nowMs, setNowMs] = useState(() => now());
 
   // Read through refs, not effect deps, so a caller passing a fresh `now`
@@ -139,6 +145,12 @@ export function FlightScreen({
         progress={state.progress}
         markerPoint={markerPoint}
         maxZoom={maxZoom}
+        accessibilityLabel={t({
+          key: 'flightMapLabel',
+          originName,
+          destinationName,
+          timeLeft: formatEtaSpoken(state.remainingMs),
+        })}
       />
       <Text style={styles.title} testID="flight-title">
         {APP_NAME}

@@ -78,6 +78,10 @@ export interface FlightMapProps {
    * viewport — this component only clamps a live gesture value against the
    * number it is handed, it never derives the number itself. */
   readonly maxZoom: number;
+  /** `[M5-04]` What the chart shows, in words: the whole drawing is one image
+   * to a screen reader. The caller's, because this component knows points on
+   * a screen and not whose journey they are. */
+  readonly accessibilityLabel?: string;
 }
 
 function toPointsAttr(points: readonly ProjectedPoint[]): string {
@@ -131,7 +135,14 @@ function renderPolylines(
  * `maxZoomForMinVisibleKm` and handed in as a prop. This component never
  * derives that number — it only clamps a live gesture value against it.
  */
-export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }: FlightMapProps) {
+export function FlightMap({
+  segments,
+  viewport,
+  progress,
+  markerPoint,
+  maxZoom,
+  accessibilityLabel,
+}: FlightMapProps) {
   const { flown, remaining } = splitAtProgress(segments, progress);
 
   const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -275,7 +286,14 @@ export function FlightMap({ segments, viewport, progress, markerPoint, maxZoom }
   const cy = viewport.height / 2;
 
   return (
-    <View style={styles.container} testID="flight-map" {...panResponder.panHandlers}>
+    <View
+      style={styles.container}
+      testID="flight-map"
+      accessible={accessibilityLabel !== undefined}
+      accessibilityRole={accessibilityLabel === undefined ? undefined : 'image'}
+      accessibilityLabel={accessibilityLabel}
+      {...panResponder.panHandlers}
+    >
       <Svg width={viewport.width} height={viewport.height}>
         <Rect x={0} y={0} width={viewport.width} height={viewport.height} fill={COLORS.chartWater} />
         <G

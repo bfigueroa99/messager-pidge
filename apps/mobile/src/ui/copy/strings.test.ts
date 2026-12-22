@@ -15,6 +15,8 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   death: { key: 'death', birdName: 'Wren', place: 'Altoona, Pennsylvania', time: '11:41 PM' },
   loftEmpty: { key: 'loftEmpty', birdName: 'Sparrow', dueAt: '6:20 AM' },
   offline: { key: 'offline' },
+  flightMapLabel: { key: 'flightMapLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: '6 hours 40 minutes away' },
+  flightCardLabel: { key: 'flightCardLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: 'arriving', distance: '2,446 miles' },
   loftPickerTitle: { key: 'loftPickerTitle' },
   loftPickerSearchLabel: { key: 'loftPickerSearchLabel' },
   loftPickerNoResults: { key: 'loftPickerNoResults' },

@@ -1,7 +1,15 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { flightStateAt, formatDistance, formatEta, type PublicFlight } from '@pidge/flight-sim';
+import {
+  flightStateAt,
+  formatDistance,
+  formatDistanceSpoken,
+  formatEta,
+  formatEtaSpoken,
+  type PublicFlight,
+} from '@pidge/flight-sim';
 
+import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 
@@ -54,7 +62,22 @@ function FlightCardImpl({ flight, originName, destinationName, unit = 'imperial'
   const state = flightStateAt(flight, nowMs);
 
   return (
-    <View style={styles.card} testID="flight-card">
+    // `[M5-04]` One element to a screen reader, not three fragments. The time
+    // left changes once a minute, so that is how often it is announced.
+    <View
+      style={styles.card}
+      testID="flight-card"
+      accessible
+      role="group"
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={t({
+        key: 'flightCardLabel',
+        originName,
+        destinationName,
+        timeLeft: formatEtaSpoken(state.remainingMs),
+        distance: formatDistanceSpoken(flight.distanceKm, unit),
+      })}
+    >
       <Text style={styles.route}>
         {originName} → {destinationName}
       </Text>
