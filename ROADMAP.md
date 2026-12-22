@@ -1983,9 +1983,9 @@ Altoona, Pennsylvania." Open the Atlas and see both routes on one chart.
 
 ---
 
-### [ ] M2-01 — The flight home: plan the unladen return leg in the engine
+### [x] M2-01 — The flight home: plan the unladen return leg in the engine
 
-**Status:** proposed · **Size:** M · **Depends on:** M0-03 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M0-03 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** §7 makes the return leg canon — "on arrival it rests, then flies home
@@ -2008,10 +2008,10 @@ and sending costs nothing.
   outbound leg had it.
 
 **Acceptance criteria:**
-- [ ] the home leg departs exactly restMs after arrival and covers the same distance
-- [ ] the home leg flies the reversed route, correct across the antimeridian
-- [ ] the home leg's death probability is half the outbound leg's for the same distance
-- [ ] the same seed always plans the same home leg
+- [x] the home leg departs exactly restMs after arrival and covers the same distance
+- [x] the home leg flies the reversed route, correct across the antimeridian
+- [x] the home leg's death probability is half the outbound leg's for the same distance
+- [x] the same seed always plans the same home leg
 
 **Touches:** `packages/flight-sim/src/plan.ts`, `packages/flight-sim/src/hazard.ts`,
 `packages/flight-sim/src/types.ts`, `packages/flight-sim/src/plan.test.ts`

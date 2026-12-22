@@ -9,7 +9,19 @@ export interface HazardInput {
   /** 0..1 */
   readonly predatorPressure: number;
   readonly isFirstEverFlight: boolean;
+  /**
+   * Scales the per-kilometre hazard rate. 1 (the default) for a laden bird
+   * flying out; `HOME_LEG_HAZARD_FACTOR` for the unladen flight home.
+   */
+  readonly hazardFactor?: number;
 }
+
+/**
+ * PRODUCT.md §7: "return-leg hazard is half rate". It halves the hazard *rate*
+ * per kilometre, so for the same distance the chance of dying is very nearly —
+ * not exactly — half the outbound chance.
+ */
+export const HOME_LEG_HAZARD_FACTOR = 0.5;
 
 /**
  * Probability that a bird does not arrive.
@@ -25,7 +37,8 @@ export function deathProbability(i: HazardInput): number {
   const lambda =
     BASE_HAZARD_PER_KM *
     (1 + 1.5 * clamp(i.stormIntensity, 0, 1)) *
-    (1 + 1.0 * clamp(i.predatorPressure, 0, 1));
+    (1 + 1.0 * clamp(i.predatorPressure, 0, 1)) *
+    (i.hazardFactor ?? 1);
 
   return Math.min(MAX_DEATH_PROBABILITY, 1 - Math.exp(-lambda * i.distanceKm));
 }
