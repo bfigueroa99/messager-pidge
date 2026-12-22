@@ -2120,9 +2120,18 @@ this same gap.
   `saveLoft` that upserts `profiles.home_lat`/`home_lon`.
 - Replace `compose-deps.ts`'s placeholder too, and tell its failures apart with
   `ReleaseFailure` (M5-05): `notReached` only when the request never went out,
-  `refused` for a 4xx, and nothing for a request that went unanswered.
+  `refused` for a 4xx, and nothing for a request that went unanswered. A 5xx is
+  unanswered as well: the function, or the gateway in front of it, broke without
+  saying whether the bird had left, and it may have. What the database refuses
+  on purpose (a bird in the air, dead, or not the sender's) comes back as a 409
+  or a 422, never as a 5xx.
 - Replace `in-flight-deps.ts`'s placeholder with the query
-  `supabase/tests/rls/in-flight.test.ts` already runs (M5-02).
+  `supabase/tests/rls/in-flight.test.ts` already runs (M5-02). It must filter by
+  sender itself (`sender_id = auth.uid()`; from the client, `.eq('sender_id',
+  <the caller's own id>)`). RLS will not do it: it also returns the flights on
+  their way *to* the caller, whom nobody has decided to tell (Q-007). The filter
+  lives only in that test's SQL until then, so carry over its "a bird on its way
+  to someone is not in their list" as a test of the real query.
 
 **Do NOT:**
 - Do not stub a fake Supabase client that "succeeds" without a real project —
@@ -2769,7 +2778,7 @@ one already released.
 **Do:**
 - `ReleasedScreen`: "Released 4:12 PM. Due tomorrow, 2:14 PM.", and the way to
   the birds in the air. The release function now answers with when the bird
-  left, by the server's clock.
+  left and is due, as the database wrote them down.
 - `InFlightScreen` (`/in-flight`): the caller's own birds, each with who it is
   for and the time it has left, the next to land first; opening one shows its
   flight (`/flight/[id]`).
@@ -2795,6 +2804,8 @@ one already released.
 - [x] an answer that comes late does not put back a bird a newer one had let go
 - [x] the bird pressed in the list is the one its page shows
 - [x] a bird released before the app was closed is one press away when it opens
+- [x] a release answers with the times the database wrote down, whatever this function's clock says
+- [x] a bird that left is never reported as anything else because its times could not be read back
 - [x] a released bird can be found again: its route, its time left and where it is
 - [x] a bird that is not in the air says only that, whatever became of it
 - [x] says over which place the bird is only when it really is over it
@@ -2946,8 +2957,11 @@ what to do; the same words whatever the reason; and never announced (WCAG
 - [x] every notice is announced, and an unreachable loft says what to do about it
 - [x] a loft that cannot be reached is announced
 - [x] an unreachable loft is announced
+- [x] a release the database refuses is a refusal, in words of our own, never a 500
+- [x] a database error that is not a known refusal is never answered as one
 
-**Touches:** `apps/mobile/src/data/release-failure.ts`,
+**Touches:** `supabase/functions/release-pigeon/handler.ts`,
+`apps/mobile/src/data/release-failure.ts`,
 `apps/mobile/src/data/compose-deps.ts`, `apps/mobile/src/ui/alert.ts`,
 `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/strings.ts`
 
@@ -2956,6 +2970,11 @@ true when the request never went out, so it is what that case says and no
 other. Releasing the same note twice after an unanswered request would still
 make two flights: only an idempotency key on `release_pigeon` can stop that,
 and that is a schema change nobody has asked for yet.
+
+`release_pigeon` raises its refusals without a code of their own, so the
+function knows them by their text; giving them one is a migration.
+`supabase/tests/rls/release-answers.test.ts` runs the function over the real
+one, and fails if either side is reworded.
 
 ---
 

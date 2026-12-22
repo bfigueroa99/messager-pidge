@@ -106,8 +106,19 @@ const deps: ReleaseDeps = {
       p_pigeon_id: args.pigeonId,
       p_sim_version: plan.pub.simVersion,
     });
+    // The message as it came: handler.ts knows a refusal by it.
     if (error || !data) throw new Error(error?.message ?? 'release_pigeon returned no id');
     return { flightId: data as string };
+  },
+
+  async getFlightTimes(flightId) {
+    const { data, error } = await admin
+      .from('flights')
+      .select('departs_at, arrives_at')
+      .eq('id', flightId)
+      .single();
+    if (error || data === null) return null;
+    return { departsAtMs: Date.parse(data.departs_at), arrivesAtMs: Date.parse(data.arrives_at) };
   },
 };
 
@@ -125,8 +136,9 @@ Deno.serve(async (req: Request) => {
   } catch {
     // Malformed JSON, or a dependency (release_pigeon's RPC, most likely)
     // rejecting an input handleRelease's own checks let through — e.g. a
-    // pigeonId that is a non-empty string but not a valid uuid. This
-    // boundary covers several unrelated failure classes, so its message
+    // pigeonId that is a non-empty string but not a valid uuid. What
+    // release_pigeon refuses on purpose never gets here: handler.ts answers
+    // it with a 409 or a 422. This boundary covers several unrelated failure classes, so its message
     // stays generic rather than naming one of them (a loft, specifically)
     // as though it were the cause every time it fires. Either way this must
     // not leak the underlying error text to the caller.
