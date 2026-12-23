@@ -4,12 +4,12 @@ import type { City } from '../../data/cities';
 import { toInFlightEntries } from '../../data/in-flight';
 import type { InFlightDeps } from '../../data/in-flight-deps';
 import { useInFlight } from '../../data/use-in-flight';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 
 export interface InFlightScreenProps {
   readonly deps: InFlightDeps;
@@ -33,12 +33,8 @@ export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProp
   return (
     <ScrollView style={sharedStyles.screen} testID="in-flight-screen">
       <ScreenTitle>{t({ key: 'inFlightTitle' })}</ScreenTitle>
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={styles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
-      {load.state === 'ready' && entries.length === 0 && <Text style={styles.line}>{t({ key: 'inFlightEmpty' })}</Text>}
+      {load.state === 'offline' && <Unreachable />}
+      {load.state === 'ready' && entries.length === 0 && <Text style={sharedStyles.line}>{t({ key: 'inFlightEmpty' })}</Text>}
       {entries.map(({ id, birdName, recipientName, timeLeft, timeLeftSpoken }) => (
         <Pressable
           key={id}
@@ -47,7 +43,7 @@ export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProp
           onPress={() => onOpen(id)}
           style={styles.row}
         >
-          <Text style={styles.line}>{t({ key: 'inFlightBird', birdName, recipientName })}</Text>
+          <Text style={sharedStyles.line}>{t({ key: 'inFlightBird', birdName, recipientName })}</Text>
           <Text style={styles.timeLeft}>{timeLeft}</Text>
         </Pressable>
       ))}
@@ -56,11 +52,6 @@ export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProp
 }
 
 const styles = StyleSheet.create({
-  line: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-  },
   row: {
     minHeight: TOUCH_TARGET,
     paddingVertical: SPACING.md,

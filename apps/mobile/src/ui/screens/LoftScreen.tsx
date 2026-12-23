@@ -4,10 +4,10 @@ import { ScrollView, Text } from 'react-native';
 import { toLoftView } from '../../data/loft';
 import type { LoftDeps } from '../../data/loft-deps';
 import { useLoad } from '../../data/use-load';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 
 export interface LoftScreenProps {
   readonly deps: LoftDeps;
@@ -32,11 +32,7 @@ export function LoftScreen({ deps, now, offsetMinutesAt }: LoftScreenProps) {
   return (
     <ScrollView style={sharedStyles.screen} testID="loft-screen">
       <ScreenTitle>{t({ key: 'loftTitle' })}</ScreenTitle>
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={sharedStyles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
+      {load.state === 'offline' && <Unreachable />}
       {load.state === 'ready' && load.value.empty?.state === 'due' && (
         <Text style={sharedStyles.line}>{t({ key: 'loftEmpty', birdName: load.value.empty.name, dueAt: load.value.empty.dueAt })}</Text>
       )}

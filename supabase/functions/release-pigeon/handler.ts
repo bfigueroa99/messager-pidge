@@ -93,7 +93,7 @@ export interface ReleaseDeps {
   readonly getFlightTimes: (flightId: string) => Promise<FlightTimes | null>;
 }
 
-export interface FlightTimes {
+interface FlightTimes {
   readonly departsAtMs: number;
   readonly arrivesAtMs: number;
 }

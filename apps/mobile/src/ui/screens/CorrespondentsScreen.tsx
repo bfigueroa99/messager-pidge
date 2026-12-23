@@ -4,10 +4,10 @@ import { Pressable, ScrollView, Text } from 'react-native';
 import { toCorrespondents } from '../../data/correspondents';
 import type { CorrespondentsDeps } from '../../data/correspondents-deps';
 import { useLoad } from '../../data/use-load';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 
 export interface CorrespondentsScreenProps {
   readonly deps: CorrespondentsDeps;
@@ -27,11 +27,7 @@ export function CorrespondentsScreen({ deps, onChoose, onSetHome, onInvite }: Co
   return (
     <ScrollView style={sharedStyles.screen} testID="correspondents-screen">
       <ScreenTitle>{t({ key: 'correspondentsTitle' })}</ScreenTitle>
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={sharedStyles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
+      {load.state === 'offline' && <Unreachable />}
       {load.state === 'ready' && !load.value.hasHome && (
         <>
           <Text style={sharedStyles.line}>{t({ key: 'correspondentsNoHome' })}</Text>

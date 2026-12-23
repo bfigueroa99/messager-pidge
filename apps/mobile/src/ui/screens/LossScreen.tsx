@@ -1,11 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { PublicFlight, Viewport } from '@pidge/flight-sim';
 
 import type { ResolutionDeps } from '../../data/resolution-deps';
 import { useResolutionPoll } from '../../data/use-resolution-poll';
 import { t } from '../copy/strings';
-import { COLORS } from '../theme/tokens';
-import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 import { FlightScreen } from './FlightScreen';
 
@@ -63,7 +61,7 @@ export function LossScreen({
   if (memorial !== null) {
     return (
       <View style={sharedStyles.screen} testID="loss-screen">
-        <Text style={styles.body}>{t({ key: 'death', birdName, place: memorial.place, time: memorial.time })}</Text>
+        <Text style={sharedStyles.line}>{t({ key: 'death', birdName, place: memorial.place, time: memorial.time })}</Text>
       </View>
     );
   }
@@ -80,11 +78,3 @@ export function LossScreen({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  body: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-  },
-});

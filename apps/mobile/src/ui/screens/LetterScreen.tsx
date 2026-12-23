@@ -4,9 +4,9 @@ import { Text, View } from 'react-native';
 import { toLetters } from '../../data/letters';
 import type { LettersDeps } from '../../data/letters-deps';
 import { useLoad } from '../../data/use-load';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 import { ArrivalScene } from './ArrivalScene';
 
 export interface LetterScreenProps {
@@ -32,11 +32,7 @@ export function LetterScreen({ deps, flightId, offsetMinutesAt }: LetterScreenPr
 
   return (
     <View style={sharedStyles.screen} testID="letter-screen">
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={sharedStyles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
+      {load.state === 'offline' && <Unreachable />}
       {load.state === 'ready' && <Text style={sharedStyles.line}>{t({ key: 'letterNotHere' })}</Text>}
     </View>
   );

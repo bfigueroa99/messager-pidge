@@ -4,10 +4,10 @@ import { Pressable, Text, View } from 'react-native';
 import { toCorrespondents } from '../../data/correspondents';
 import type { CorrespondentsDeps } from '../../data/correspondents-deps';
 import { useLoad } from '../../data/use-load';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 import { ComposeScreen, type ComposeDeps, type ComposeReleaseResult } from './ComposeScreen';
 import { ReleasedScreen } from './ReleasedScreen';
 
@@ -65,11 +65,7 @@ export function WriteToScreen({
   return (
     <View style={sharedStyles.screen} testID="write-to-screen">
       <ScreenTitle>{t({ key: 'composePageTitle' })}</ScreenTitle>
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={sharedStyles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
+      {load.state === 'offline' && <Unreachable />}
       {load.state === 'ready' && (
         <>
           <Text style={sharedStyles.line}>{t({ key: 'writeToNobody' })}</Text>

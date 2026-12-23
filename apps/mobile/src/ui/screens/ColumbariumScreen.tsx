@@ -5,10 +5,10 @@ import type { City } from '../../data/cities';
 import { toColumbariumEntry } from '../../data/columbarium';
 import type { ColumbariumDeps } from '../../data/columbarium-deps';
 import { useLoad } from '../../data/use-load';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 
 export interface ColumbariumScreenProps {
   readonly deps: ColumbariumDeps;
@@ -34,11 +34,7 @@ export function ColumbariumScreen({ deps, cities, unit = 'imperial' }: Columbari
   return (
     <ScrollView style={sharedStyles.screen} testID="columbarium-screen">
       <ScreenTitle>{t({ key: 'columbariumTitle' })}</ScreenTitle>
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={sharedStyles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
+      {load.state === 'offline' && <Unreachable />}
       {load.state === 'ready' && load.value.length === 0 && (
         <Text style={sharedStyles.line}>{t({ key: 'columbariumEmpty' })}</Text>
       )}

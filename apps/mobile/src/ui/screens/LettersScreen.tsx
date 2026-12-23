@@ -4,10 +4,10 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { toLetters } from '../../data/letters';
 import type { LettersDeps } from '../../data/letters-deps';
 import { useLoad } from '../../data/use-load';
-import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
+import { Unreachable } from '../Unreachable';
 import { COLORS } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 
@@ -30,11 +30,7 @@ export function LettersScreen({ deps, offsetMinutesAt, onOpen }: LettersScreenPr
   return (
     <ScrollView style={sharedStyles.screen} testID="letters-screen">
       <ScreenTitle>{t({ key: 'lettersTitle' })}</ScreenTitle>
-      {load.state === 'offline' && (
-        <Text {...ALERT} style={sharedStyles.line}>
-          {t({ key: 'offline' })}
-        </Text>
-      )}
+      {load.state === 'offline' && <Unreachable />}
       {load.state === 'ready' && load.value.length === 0 && (
         <Text style={sharedStyles.line}>{t({ key: 'lettersEmpty' })}</Text>
       )}

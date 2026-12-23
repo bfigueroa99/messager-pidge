@@ -28,6 +28,58 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
+### [ ] M0-38 — The loft kept is the last city chosen
+
+**Status:** todo · **Size:** S · **Depends on:** M1-03
+**Found by:** HARDENING, iteration 85
+
+**Why:** `LoftPicker` saves each city the moment it is tapped. Two taps in a row send
+two writes at once, and nothing says which one the database takes last. The screen
+ticks the last city tapped; the loft can stay in the first. Every distance is then
+measured from a town the person was told they had left.
+
+**Do:**
+- One save at a time: a city tapped while another is being saved waits for it, and
+  only the last one tapped is saved after it.
+
+**Do NOT:**
+- Do not disable the list while saving, nor add a confirm step.
+
+**Acceptance criteria:**
+- [ ] a second city tapped during a save is saved after it, never beside it
+- [ ] of several cities tapped during a save, only the last is saved
+- [ ] a save that did not go through does not stop the city waiting behind it
+
+**Touches:** `apps/mobile/src/ui/screens/LoftPicker.tsx` and its test
+
+---
+
+### [ ] M0-39 — Every foreign key can be followed backwards
+
+**Status:** todo · **Size:** S · **Depends on:** M0-37
+**Found by:** HARDENING, iteration 85
+
+**Why:** Six foreign keys that a deleted account walks backwards have no index:
+`blocks.blocked_id`, `conversation_members.user_id`, `invites.redeemed_by`,
+`messages.conversation_id`, `messages.sender_id` and `push_outbox.user_id`. Each one
+is a scan of the whole table per person deleted, and the first, second and fourth
+are also what RLS and the correspondents' list look up on every read.
+
+**Do:**
+- A forward-only migration with one index for each.
+- A test that asks the catalogue, so that the next foreign key cannot forget it.
+
+**Do NOT:**
+- Do not index `profiles.city_id`: no city is ever deleted. The test names it as the
+  one exception.
+
+**Acceptance criteria:**
+- [ ] every foreign key into a row that can be deleted has an index that starts with it
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
 ### [x] M0-34 — The loft says when a bird is really due home
 
 **Status:** done · **Size:** M · **Depends on:** M2-02, M3-04

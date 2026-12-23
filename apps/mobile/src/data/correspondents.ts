@@ -15,7 +15,7 @@ export interface CorrespondentRow {
 }
 
 /** The two halves of a loft on the caller's own `profiles` row. */
-export interface OwnLoftRow {
+interface OwnLoftRow {
   readonly home_lat: number | null;
   readonly home_lon: number | null;
 }
@@ -25,7 +25,7 @@ export interface CorrespondentsAnswer {
   readonly rows: readonly CorrespondentRow[];
 }
 
-export interface Correspondent {
+interface Correspondent {
   readonly id: string;
   readonly name: string;
   readonly city: string | null;
