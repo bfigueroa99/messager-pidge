@@ -28,6 +28,110 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
+### [ ] M0-34 — The loft says when a bird is really due home
+
+**Status:** todo · **Size:** M · **Depends on:** M2-02, M3-04
+**Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
+
+**Why:** §5: "The loft is empty. Sparrow is due home at 6:20 AM." §7: a bird arrives,
+rests, and flies home the same distance. While a bird is on its way out the loft
+still takes its *arrival* for that time, almost a day early on LA→NYC.
+
+**Do:**
+- One engine function: when a bird that left and arrives at given times is due
+  home (arrival, `HOME_REST_MS`, the same time back). The same for every bird,
+  whatever will become of it (INV-5).
+- A `security invoker` view of the caller's living birds: id, name, the times of
+  the flight it is out on, and `due_home_at`. `toLoftView` takes that row.
+
+**Do NOT:**
+- Do not say that a bird will not come back before the database does. No counts.
+
+**Acceptance criteria:**
+- [ ] a bird on its way out is due home after its arrival, its rest and the same way back
+- [ ] the time the loft gives does not change when the bird arrives
+- [ ] a doomed bird's line in the loft reads like any other until it falls
+- [ ] the loft lists the caller's own living birds and nobody else's
+
+**Touches:** `packages/flight-sim/src/`, `supabase/migrations/` (new file),
+`supabase/tests/rls/`, `apps/mobile/src/data/loft.ts`
+
+---
+
+### [ ] M0-35 — A correspondent sees a name and a city, not when you were there
+
+**Status:** todo · **Size:** S · **Depends on:** M4-01
+**Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
+
+**Why:** §8 (no presence) and §9.1 ("a loft, not a location"). RLS gives a
+correspondent the whole `profiles` row: when they joined, when they agreed to
+share a city, and when they last moved.
+
+**Do:**
+- A forward-only migration: clients may select only the columns a correspondent
+  or the person needs (`id`, `handle`, `display_name`, the snapped loft and its
+  label and id). The three times stay in the table, for the server.
+
+**Do NOT:**
+- Do not change who may read which row.
+
+**Acceptance criteria:**
+- [ ] a correspondent cannot read when a person joined, consented or moved
+- [ ] a person's name, city and loft still read as before, by them and by a correspondent
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M0-36 — A screen's title is a heading, and every field has a name
+
+**Status:** todo · **Size:** S · **Depends on:** M5-04
+**Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
+
+**Why:** M5's promise is that the screens say what they are to whoever cannot see
+them. No title is a heading, so nobody can move by headings, and the invite field
+has a placeholder and no name.
+
+**Do:**
+- The title of each screen carries the heading role, from one place. The invite
+  field gets a name and the border every other field has.
+
+**Do NOT:**
+- No new words on any screen.
+
+**Acceptance criteria:**
+- [ ] every screen with a title has exactly one heading, and it is the title
+- [ ] every text field has a name that does not depend on its placeholder
+
+**Touches:** `apps/mobile/src/ui/`
+
+---
+
+### [ ] M0-37 — Leaving takes a person's data with them
+
+**Status:** blocked · **Size:** M · **Depends on:** M0-05
+**Blocked by:** Q-008 — what becomes of the birds and letters of somebody who leaves.
+**Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
+
+**Why:** §5 names "data-deletion screens" and §9 calls this "not a toy's threat
+model". Deleting an account fails for anyone who has ever sent or received a bird.
+
+**Do:**
+- What `Q-008`'s answer says, in a forward-only migration, and a plain-English
+  screen for it behind injected deps.
+
+**Do NOT:**
+- Do not tell a correspondent that someone left (§9.5's silence is the model).
+
+**Acceptance criteria:**
+- [ ] an account with flights can be deleted, and its letters, loft and birds go with it
+- [ ] a bird on its way from a correspondent still comes home to them
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
+`apps/mobile/src/ui/screens/`
+
+---
+
 ### [x] M0-28 — A release reaches the database with a whole number of milliseconds
 
 **Status:** done · **Size:** S · **Depends on:** M1-02

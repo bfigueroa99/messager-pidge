@@ -232,3 +232,25 @@ to the recipient, both at landing. The `[M0-05]` tests count one push per
 delivered flight, so this too is a person's call.
 
 **Answer:**
+
+---
+
+## Q-008 — [open] — iteration 76 — item M0-37
+**Question:** When somebody deletes their account, what becomes of the birds and letters they sent and received?
+
+**Why blocking:** today the deletion fails outright: `flights` refers to both
+people and refuses to lose either. Any rule that makes it work destroys something
+that is also the other person's, and PRODUCT.md does not say which way to go.
+
+**Options:** (a) everything goes: every letter they sent disappears, those already
+read included, and a bird a correspondent had in the air to them turns up at home;
+(b) what they wrote and had delivered stays with whoever received it, under their
+name as it was, and only their profile, loft, birds and undelivered notes go;
+(c) as (b), with the sender's name removed.
+
+**My recommendation if you do not answer:** none the loop can take: it decides what
+happens to people's letters, and it cannot be taken back once it has run. If asked,
+(a): it is what "delete my account" means, it holds the least, and the app stores
+expect it.
+
+**Answer:**
