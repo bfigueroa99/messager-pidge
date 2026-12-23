@@ -2782,9 +2782,9 @@ Eli's letters read "A pigeon has arrived from Dana." and open to the note.
 
 ---
 
-### [ ] M4-01 — Correspondents: who you can write to, from the database
+### [x] M4-01 — Correspondents: who you can write to, from the database
 
-**Status:** todo · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** done · **Size:** S · **Depends on:** M3-05 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §8 (No strangers in v1: invite-link only)
 
 **Why:** an invite makes a conversation, but nothing lists them: the compose
@@ -2801,9 +2801,9 @@ you met by invite — no directory.
   one the caller has not met by invite.
 
 **Acceptance criteria:**
-- [ ] a person sees each correspondent once, by name and city
-- [ ] a stranger never appears, and neither does someone the caller blocked
-- [ ] the list carries no time a correspondent was last seen or active
+- [x] a person sees each correspondent once, by name and city
+- [x] a stranger never appears, and neither does someone the caller blocked
+- [x] the list carries no time a correspondent was last seen or active
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
