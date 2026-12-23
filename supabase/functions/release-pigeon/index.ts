@@ -80,9 +80,9 @@ const deps: ReleaseDeps = {
     // user as already having released, so `isFirstEverFlight` comes out
     // `false` (normal risk) rather than incorrectly granting death-immunity.
     // A flight that should never die still can't; the reverse is not true.
-    const { data, error } = await admin.from('flights').select('id').eq('sender_id', userId).limit(1);
+    const { data, error } = await admin.from('profiles').select('has_released').eq('id', userId).single();
     if (error || data === null) return true;
-    return data.length > 0;
+    return data.has_released;
   },
 
   async releasePigeon(args: ReleaseArgs) {

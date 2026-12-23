@@ -1,6 +1,6 @@
 import type { ReleaseArgs } from './handler';
 
-/** What `release_pigeon` (`0022_the_way_home.sql`) takes, by name. */
+/** What `release_pigeon` (`0030_one_bird_spared.sql`) takes, by name. */
 export interface ReleaseRpcArgs {
   readonly p_conversation_id: string;
   readonly p_sender_id: string;
@@ -29,6 +29,7 @@ export interface ReleaseRpcArgs {
   readonly p_home_death_lat: number | null;
   readonly p_home_death_lon: number | null;
   readonly p_home_cause: string | null;
+  readonly p_first_ever: boolean;
 }
 
 /**
@@ -70,5 +71,6 @@ export function toReleaseRpcArgs({ plan, home, ...args }: ReleaseArgs): ReleaseR
     p_home_death_lat: home?.secret.deathPoint?.lat ?? null,
     p_home_death_lon: home?.secret.deathPoint?.lon ?? null,
     p_home_cause: home?.secret.cause ?? null,
+    p_first_ever: args.isFirstEverFlight,
   };
 }

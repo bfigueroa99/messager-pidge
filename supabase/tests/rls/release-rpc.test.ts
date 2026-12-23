@@ -56,6 +56,7 @@ describe('a planned release, handed to the database', () => {
       plan,
       home: planHomeLeg({ outbound: plan, seed: input.seed }),
       seed: input.seed,
+      isFirstEverFlight: input.isFirstEverFlight ?? false,
     };
   }
 

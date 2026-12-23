@@ -59,9 +59,9 @@ when it is due, and in the end that it was lost.
 
 ---
 
-### [ ] M0-41 — Only one bird is ever spared
+### [x] M0-41 — Only one bird is ever spared
 
-**Status:** todo · **Size:** S · **Depends on:** M0-37, M1-10
+**Status:** done · **Size:** S · **Depends on:** M0-37, M1-10
 **Found by:** AUDIT, iteration 86 (`docs/AUDIT.md`)
 
 **Why:** §6: a person's "first-ever flight never dies". `hasEverReleased` asks whether
@@ -79,9 +79,9 @@ Two releases sent together both find no flight, and both birds are spared.
 - Do not keep anything of the flight or of who it went to.
 
 **Acceptance criteria:**
-- [ ] a person whose only flights went with a deleted account is not spared again
-- [ ] of two releases planned as a first bird, only one is taken
-- [ ] no client can read or change whether a person has released a bird
+- [x] a person whose only flights went with a deleted account is not spared again
+- [x] of two releases planned as a first bird, only one is taken
+- [x] no client can read or change whether a person has released a bird
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
 `supabase/functions/release-pigeon/`

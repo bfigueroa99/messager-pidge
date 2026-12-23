@@ -205,6 +205,29 @@ describe('handleRelease', () => {
     expect(seenInput?.isFirstEverFlight).toBe(false);
   });
 
+  it('[M0-41] a bird that turns out not to be the first is planned again as any other, and leaves once', async () => {
+    const planned: (boolean | undefined)[] = [];
+    const left: ReleaseArgs[] = [];
+    const deps = makeDeps({
+      planFlight: (input: PlanInput) => {
+        planned.push(input.isFirstEverFlight);
+        return stubPlan(input);
+      },
+      releasePigeon: async (args) => {
+        if (args.isFirstEverFlight) throw new Error('release_pigeon: not the first bird');
+        left.push(args);
+        return { flightId: 'flight-1' };
+      },
+    });
+
+    const { status } = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, deps);
+
+    expect(status).toBe(200);
+    expect(planned).toEqual([true, false]);
+    // The same seed both times: the fate is still one roll (INV-4).
+    expect(left.map(({ seed }) => seed)).toEqual([42]);
+  });
+
   it('[M1-02] the handler rejects an empty-string pigeonId before touching the database', async () => {
     const deps = makeDeps({
       authenticate: async () => fail('must not authenticate a rejected request'),

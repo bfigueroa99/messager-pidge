@@ -44,6 +44,9 @@ export interface ReleaseArgs {
    * alongside the plan rather than be re-derived from it.
    */
   readonly seed: number;
+  /** Whether the plan spares this bird as the sender's first. The database refuses
+   * it if another has left in the meantime (M0-41). */
+  readonly isFirstEverFlight: boolean;
 }
 
 export interface ReleaseDeps {
@@ -79,7 +82,7 @@ export interface ReleaseDeps {
    * Whether this user has ever released a bird before. PRODUCT.md §6: a
    * user's first-ever flight never dies — `planFlight` already honors
    * `isFirstEverFlight` (see `packages/flight-sim/src/hazard.ts`), this is
-   * the query that tells it the truth. See M1-10.
+   * the query that tells it, before `release_pigeon` has the last word. See M1-10.
    */
   readonly hasEverReleased: (userId: string) => Promise<boolean>;
   /**
@@ -106,7 +109,7 @@ export interface ReleaseResult {
 const NOT_THEIRS: ReleaseResult = { status: 422, body: { error: 'that bird is not yours to release' } };
 
 /**
- * What `release_pigeon` raises (`supabase/migrations/0022_the_way_home.sql`)
+ * What `release_pigeon` raises (`supabase/migrations/0030_one_bird_spared.sql`)
  * when the answer is no, and how each is told to the caller (M5-05). Every
  * other error is left to be a 500, which says that nobody knows whether the
  * bird left; these say that it did not. The raise's own text stays here.
@@ -126,6 +129,9 @@ const REFUSALS: ReadonlyMap<string, ReleaseResult> = new Map([
   ['release_pigeon: no such pigeon', NOT_THEIRS],
 ]);
 
+/** Not told to anyone: the bird is planned again, as any other. */
+const NOT_THE_FIRST = 'release_pigeon: not the first bird';
+
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
 }
@@ -142,15 +148,16 @@ export async function handleRelease(
   payload: ReleaseRequestBody,
   deps: ReleaseDeps,
 ): Promise<ReleaseResult> {
-  if (!isNonEmptyString(payload.body) || deps.noteLength(payload.body) > MAX_MESSAGE_LENGTH) {
+  const { body, conversationId, recipientId, pigeonId } = payload;
+  if (!isNonEmptyString(body) || deps.noteLength(body) > MAX_MESSAGE_LENGTH) {
     return { status: 400, body: { error: 'body must be between 1 and 280 characters' } };
   }
-  if (!isNonEmptyString(payload.conversationId) || !isNonEmptyString(payload.recipientId)) {
+  if (!isNonEmptyString(conversationId) || !isNonEmptyString(recipientId)) {
     return { status: 400, body: { error: 'conversationId and recipientId are required' } };
   }
   // PRODUCT.md §7: three birds to a loft is what makes spam structurally
   // impossible, and `release_pigeon` itself would fly a note with no bird.
-  if (!isNonEmptyString(payload.pigeonId)) {
+  if (!isNonEmptyString(pigeonId)) {
     return { status: 400, body: { error: 'pigeonId is required: a note is carried by a bird' } };
   }
 
@@ -159,20 +166,20 @@ export async function handleRelease(
     return { status: 401, body: { error: 'unauthenticated' } };
   }
 
-  const memberIds = await deps.getConversationMemberIds(payload.conversationId);
-  if (!memberIds.includes(senderId) || !memberIds.includes(payload.recipientId)) {
+  const memberIds = await deps.getConversationMemberIds(conversationId);
+  if (!memberIds.includes(senderId) || !memberIds.includes(recipientId)) {
     return { status: 403, body: { error: 'sender and recipient must both belong to the conversation' } };
   }
 
   // §1: a message crosses the real distance to the person being written to. The
   // sender is a member too, so membership alone lets a bird fly to nobody else.
-  if (payload.recipientId === senderId) {
+  if (recipientId === senderId) {
     return { status: 403, body: { error: 'a bird is sent to somebody else' } };
   }
 
   const [origin, destination, hasEverReleased] = await Promise.all([
     deps.getLoft(senderId),
-    deps.getLoft(payload.recipientId),
+    deps.getLoft(recipientId),
     deps.hasEverReleased(senderId),
   ]);
   if (origin === null) {
@@ -184,36 +191,38 @@ export async function handleRelease(
 
   // The server owns the clock and the seed; nothing in `payload` reaches
   // `planFlight` beyond the note text and the two ids already validated above.
-  const isFirstEverFlight = !hasEverReleased;
   const seed = deps.generateSeed();
-  const plan = deps.planFlight({
-    origin,
-    destination,
-    departsAtMs: deps.now(),
-    seed,
-    isFirstEverFlight,
-  });
-
-  // Decided now, with the flight out, so nothing is ever rolled later (INV-4).
-  const home = deps.planHomeLeg({ outbound: plan, seed, isFirstEverFlight });
-
-  let flightId: string;
-  try {
-    ({ flightId } = await deps.releasePigeon({
-      conversationId: payload.conversationId,
+  const release = async (isFirstEverFlight: boolean) => {
+    const plan = deps.planFlight({ origin, destination, departsAtMs: deps.now(), seed, isFirstEverFlight });
+    // Decided now, with the flight out, so nothing is ever rolled later (INV-4).
+    const home = deps.planHomeLeg({ outbound: plan, seed, isFirstEverFlight });
+    const { flightId } = await deps.releasePigeon({
+      conversationId,
       senderId,
-      recipientId: payload.recipientId,
-      pigeonId: payload.pigeonId,
-      body: payload.body,
+      recipientId,
+      pigeonId,
+      body,
       plan,
       home,
       seed,
-    }));
+      isFirstEverFlight,
+    });
+    return { flightId, plan };
+  };
+
+  let released: Awaited<ReturnType<typeof release>>;
+  try {
+    released = await release(!hasEverReleased).catch((error: unknown) => {
+      // Nothing was written down, so this is still the first time it is asked.
+      if (error instanceof Error && error.message === NOT_THE_FIRST) return release(false);
+      throw error;
+    });
   } catch (error) {
     const refusal = error instanceof Error ? REFUSALS.get(error.message) : undefined;
     if (refusal === undefined) throw error;
     return refusal;
   }
+  const { flightId, plan } = released;
 
   // `release_pigeon` departs the bird at the database's `now()`, not at the
   // `deps.now()` the plan was made with. The bird has left by now, so failing

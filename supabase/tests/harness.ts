@@ -146,6 +146,8 @@ export interface ReleaseOptions {
   /** What happens on the way home, for a bird that arrives. It lands, by default. */
   homeOutcome?: 'delivered' | 'died';
   homeDeathFraction?: number;
+  /** Planned as the sender's first bird, which cannot die. Not by default. */
+  firstEver?: boolean;
 }
 
 /** Release a bird from Alice to Bob via the real `release_pigeon` function. */
@@ -164,7 +166,7 @@ export async function release(
        $5,$6,$7,$8,
        $9,$10,$11,$12,$13,
        $14::flight_outcome,$15,$16,$17,$18::death_cause,$19,
-       1, $20,$21,$22::flight_outcome,$23
+       1, $20,$21,$22::flight_outcome,$23, p_first_ever => $24
      ) as release_pigeon`,
     [
       fx.conversationId,
@@ -190,6 +192,7 @@ export async function release(
       fliesHome ? durationMs : null,
       fliesHome ? homeOutcome : null,
       fliesHome && homeOutcome === 'died' ? (opts.homeDeathFraction ?? 0.5) : null,
+      opts.firstEver ?? false,
     ],
   );
   return rows[0]!.release_pigeon;
