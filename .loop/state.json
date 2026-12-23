@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "paused": false,
+  "iteration": 118,
+  "current_item": null,
+  "claimed_at": null,
+  "claimed_by": null,
+  "max_parallel": 1,
+  "last_outcome": "ArrivalScreen and LossScreen are gone; 22 tests went and 5 came",
+  "consecutive_failures": 0,
+  "last_hardening_iteration": 114,
+  "last_audit_iteration": 115,
+  "plan_exhausted_for": null,
+  "test_count_floor": 722,
+  "branch": "claude/app-development-loop-szg7yj",
+  "budget": {
+    "max_iterations": 118,
+    "stop_after": "2027-03-31T00:00:00Z"
+  },
+  "pr_number": 1
+}
