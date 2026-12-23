@@ -88,6 +88,35 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
+### [ ] M0-44 — A person's name can be read, and is only a name
+
+**Status:** todo · **Size:** S · **Depends on:** M6-02
+**Found by:** HARDENING, iteration 100 (`docs/journal/`)
+
+**Why:** a bird's name may hold no hidden character (`0016`); a person's may. "Ana" and
+"Ana" with a zero-width space are two people with one name in the list of who to write
+to, a right-to-left override turns the line around it, and a name of nothing but spaces
+is taken when it is changed later: only `open_loft` asks, and `profiles.display_name`
+can be updated directly. A bird goes to the wrong person and cannot be called back.
+
+**Do:**
+- The table itself refuses a name that is blank, or that holds a control character, a
+  change of direction, or one that is never seen. The engine says the same.
+
+**Do NOT:**
+- Do not refuse the joiners (U+200C, U+200D): Persian, Hindi and many emoji are written
+  with them.
+- Two people may still have the same name.
+
+**Acceptance criteria:**
+- [ ] a name that is blank or holds a hidden character is refused, when a loft is opened and when it is changed
+- [ ] names written with joiners, accents and in any script are taken
+- [ ] the screen and the database agree, form by form
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`, `packages/flight-sim/src/open-loft.ts`
+
+---
+
 ### [x] M0-43 — An answer the server does not have is not made up
 
 **Status:** done · **Size:** S · **Depends on:** M0-41, M5-05

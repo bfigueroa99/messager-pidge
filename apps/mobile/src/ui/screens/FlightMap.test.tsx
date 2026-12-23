@@ -59,6 +59,11 @@ function panOf(container: HTMLElement): { x: number; y: number } {
   return { x: Number(match[1]), y: Number(match[2]) };
 }
 
+/** That route, two fifths flown, as most of the gestures below find it. */
+function renderMap(maxZoom: number) {
+  return render(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={maxZoom} />);
+}
+
 describe('FlightMap', () => {
   it('[M1-13] keeps a Tokyo to LA route\'s two segments visually separated, with no line connecting across the seam', () => {
     const segments = arcSegments(TOKYO, LAX);
@@ -143,10 +148,6 @@ describe('FlightMap', () => {
 });
 
 describe('FlightMap pinch-to-zoom', () => {
-  function renderMap(maxZoom: number) {
-    return render(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={maxZoom} />);
-  }
-
   it('[M1-17] starts at zoom 1 (M1-12\'s own fit-to-bounds view) before any gesture', () => {
     const { container } = renderMap(10);
     expect(zoomOf(container)).toBe(1);
@@ -202,9 +203,7 @@ describe('FlightMap pinch-to-zoom', () => {
   });
 
   it('[M1-17] re-clamps an already-pinched-in zoom the moment maxZoom shrinks, with no further gesture', () => {
-    const { container, getByTestId, rerender } = render(
-      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
-    );
+    const { container, getByTestId, rerender } = renderMap(10);
     const target = getByTestId('flight-map');
 
     fireEvent.touchStart(target, touchEvent([touch(140, 100), touch(160, 100)]));
@@ -340,9 +339,7 @@ describe('FlightMap marker and route line at high zoom', () => {
 
 describe('FlightMap pan/zoom reconciliation on route or viewport change', () => {
   it("[M1-19] a viewport change (simulating a device rotation) after a pan gesture leaves the route framed within the new viewport's bounds, not shifted off it", () => {
-    const { container, getByTestId, rerender } = render(
-      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
-    );
+    const { container, getByTestId, rerender } = renderMap(10);
     const target = getByTestId('flight-map');
 
     // A one-finger pan (no pinch) — moves 50px right and 30px down.
@@ -364,9 +361,7 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
   });
 
   it('[M1-19] a route change (a new segments reference) after a pinch and pan resets both zoom and pan to the resting view', () => {
-    const { container, getByTestId, rerender } = render(
-      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
-    );
+    const { container, getByTestId, rerender } = renderMap(10);
     const target = getByTestId('flight-map');
 
     fireEvent.touchStart(target, touchEvent([touch(140, 100), touch(160, 100)]));
@@ -393,9 +388,7 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
   });
 
   it('[M1-19] a maxZoom-only re-render (identical segments/viewport) does not reset an in-progress zoom — the M1-17 re-clamp scenario is unaffected', () => {
-    const { container, getByTestId, rerender } = render(
-      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
-    );
+    const { container, getByTestId, rerender } = renderMap(10);
     const target = getByTestId('flight-map');
 
     fireEvent.touchStart(target, touchEvent([touch(140, 100), touch(160, 100)]));
@@ -410,9 +403,7 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
   });
 
   it('[M1-19] a route/viewport change mid-gesture does not let the still-active gesture re-apply its stale pre-change offset on its next move', () => {
-    const { container, getByTestId, rerender } = render(
-      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
-    );
+    const { container, getByTestId, rerender } = renderMap(10);
     const target = getByTestId('flight-map');
 
     // A one-finger pan gesture, still in progress — no touchEnd/terminate,
