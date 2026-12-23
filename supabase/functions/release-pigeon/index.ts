@@ -1,9 +1,9 @@
 // Deno entry point. Runs as a Supabase Edge Function — see ADR-001 and M1-02.
 //
-// All business logic lives in handler.ts, which is plain TypeScript tested
-// under Jest with a stubbed ReleaseDeps. This file's only job is to build a
-// real ReleaseDeps (a live Supabase client, the server clock, a real seed)
-// and turn Deno's Request/Response into handleRelease's plain-data shape.
+// Nothing here is reached by a test, so there is nothing here to test: the
+// logic is in handler.ts, what is asked of the database in queries.ts and the
+// HTTP around them in respond.ts, all three run under Jest. This file only
+// makes the real client, clock and seed and hands them over.
 //
 // `release_pigeon` is revoked from `authenticated` (see
 // supabase/migrations/0006_release_guards.sql) — only the service role can
@@ -17,9 +17,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // workspace package, and this keeps the flight math to exactly one
 // implementation. See scripts/build-engine.mjs and ADR-010.
 import { noteLength, planFlight, planHomeLeg } from '../_shared/flight-sim.js';
-import { handleRelease } from './handler.ts';
-import type { ReleaseArgs, ReleaseDeps } from './handler.ts';
-import { toReleaseRpcArgs } from './rpc-args.ts';
+import type { ReleaseDeps } from './handler.ts';
+import { releaseQueries } from './queries.ts';
+import { respond } from './respond.ts';
 
 // Deno is not declared anywhere Node/Jest can see, on purpose — this file is
 // never imported by a test. The shape below is only what this file calls.
@@ -46,86 +46,7 @@ const deps: ReleaseDeps = {
   noteLength,
   now: () => Date.now(),
   generateSeed: randomSeed,
-
-  async authenticate(authorizationHeader) {
-    if (authorizationHeader === null) return null;
-    const jwt = authorizationHeader.replace(/^Bearer\s+/i, '');
-    if (jwt.length === 0) return null;
-    const { data, error } = await admin.auth.getUser(jwt);
-    if (error || !data.user) return null;
-    return data.user.id;
-  },
-
-  async getLoft(userId) {
-    const { data, error } = await admin
-      .from('profiles')
-      .select('home_lat, home_lon')
-      .eq('id', userId)
-      .single();
-    if (error || data === null || data.home_lat === null || data.home_lon === null) return null;
-    return { lat: data.home_lat, lon: data.home_lon };
-  },
-
-  async getConversationMemberIds(conversationId) {
-    const { data, error } = await admin
-      .from('conversation_members')
-      .select('user_id')
-      .eq('conversation_id', conversationId);
-    if (error || data === null) return [];
-    return data.map((row: { user_id: string }) => row.user_id);
-  },
-
-  async hasEverReleased(userId) {
-    // On a query error, fail toward the safe side of the invariant: treat the
-    // user as already having released, so `isFirstEverFlight` comes out
-    // `false` (normal risk) rather than incorrectly granting death-immunity.
-    // A flight that should never die still can't; the reverse is not true.
-    const { data, error } = await admin.from('profiles').select('has_released').eq('id', userId).single();
-    if (error || data === null) return true;
-    return data.has_released;
-  },
-
-  async releasePigeon(args: ReleaseArgs) {
-    const { data, error } = await admin.rpc('release_pigeon', toReleaseRpcArgs(args));
-    // The message as it came: handler.ts knows a refusal by it.
-    if (error || !data) throw new Error(error?.message ?? 'release_pigeon returned no id');
-    return { flightId: data as string };
-  },
-
-  async getFlightTimes(flightId) {
-    const { data, error } = await admin
-      .from('flights')
-      .select('departs_at, arrives_at')
-      .eq('id', flightId)
-      .single();
-    if (error || data === null) return null;
-    return { departsAtMs: Date.parse(data.departs_at), arrivesAtMs: Date.parse(data.arrives_at) };
-  },
+  ...releaseQueries(admin),
 };
 
-Deno.serve(async (req: Request) => {
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'method not allowed' }), { status: 405 });
-  }
-  try {
-    const payload = await req.json();
-    const result = await handleRelease(req.headers.get('Authorization'), payload, deps);
-    return new Response(JSON.stringify(result.body), {
-      status: result.status,
-      headers: { 'content-type': 'application/json' },
-    });
-  } catch {
-    // Malformed JSON, or a dependency (release_pigeon's RPC, most likely)
-    // rejecting an input handleRelease's own checks let through — e.g. a
-    // pigeonId that is a non-empty string but not a valid uuid. What
-    // release_pigeon refuses on purpose never gets here: handler.ts answers
-    // it with a 409 or a 422. This boundary covers several unrelated failure classes, so its message
-    // stays generic rather than naming one of them (a loft, specifically)
-    // as though it were the cause every time it fires. Either way this must
-    // not leak the underlying error text to the caller.
-    return new Response(JSON.stringify({ error: 'the release could not be completed' }), {
-      status: 500,
-      headers: { 'content-type': 'application/json' },
-    });
-  }
-});
+Deno.serve((req: Request) => respond(req, deps));

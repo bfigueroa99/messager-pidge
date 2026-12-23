@@ -129,8 +129,19 @@ const REFUSALS: ReadonlyMap<string, ReleaseResult> = new Map([
   ['release_pigeon: no such pigeon', NOT_THEIRS],
 ]);
 
+/** Whatever went wrong, it did before `release_pigeon` was called (M0-43). Said in
+ * the body and not by the status alone, which a gateway can answer with too. */
+const NO_BIRD_LEFT: ReleaseResult = {
+  status: 503,
+  body: { error: 'the loft could not be asked', released: false },
+};
+
 /** Not told to anyone: the bird is planned again, as any other. */
 const NOT_THE_FIRST = 'release_pigeon: not the first bird';
+
+function isObject(value: unknown): value is Partial<Record<keyof ReleaseRequestBody, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
@@ -138,16 +149,39 @@ function isNonEmptyString(value: unknown): value is string {
 
 /**
  * The Edge Function's business logic. Deliberately not a network handler —
- * `index.ts` is the thin Deno adapter that parses a real `Request`, builds
- * the real `ReleaseDeps`, and turns this into a `Response`. Keeping this
- * function's inputs and outputs plain data is what lets it run under Jest
+ * `respond.ts` parses the `Request` and turns this into a `Response`. Keeping
+ * this function's inputs and outputs plain data is what lets it run under Jest
  * with a stubbed Supabase client instead of a live one.
+ *
+ * It rejects only when nobody knows whether a bird left: `release_pigeon` was
+ * called and what came back is neither a flight nor a refusal.
  */
 export async function handleRelease(
   authorizationHeader: string | null,
-  payload: ReleaseRequestBody,
+  payload: unknown,
   deps: ReleaseDeps,
 ): Promise<ReleaseResult> {
+  let asked = false;
+  const releasePigeon: ReleaseDeps['releasePigeon'] = (args) => {
+    asked = true;
+    return deps.releasePigeon(args);
+  };
+  try {
+    return await decide(authorizationHeader, payload, { ...deps, releasePigeon });
+  } catch (error) {
+    if (asked) throw error;
+    return NO_BIRD_LEFT;
+  }
+}
+
+async function decide(
+  authorizationHeader: string | null,
+  payload: unknown,
+  deps: ReleaseDeps,
+): Promise<ReleaseResult> {
+  if (!isObject(payload)) {
+    return { status: 400, body: { error: 'the request must be a JSON object' } };
+  }
   const { body, conversationId, recipientId, pigeonId } = payload;
   if (!isNonEmptyString(body) || deps.noteLength(body) > MAX_MESSAGE_LENGTH) {
     return { status: 400, body: { error: 'body must be between 1 and 280 characters' } };

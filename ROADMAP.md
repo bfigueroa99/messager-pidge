@@ -88,9 +88,9 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
-### [ ] M0-43 — An answer the server does not have is not made up
+### [x] M0-43 — An answer the server does not have is not made up
 
-**Status:** todo · **Size:** S · **Depends on:** M0-41, M5-05
+**Status:** done · **Size:** S · **Depends on:** M0-41, M5-05
 **Found by:** HARDENING, iteration 95 (`docs/journal/`)
 
 **Why:** the adapter in `release-pigeon/index.ts` turns a query that did not work into
@@ -112,10 +112,10 @@ bird left, when nothing had been asked yet.
 - Do not put the database's own words in an answer.
 
 **Acceptance criteria:**
-- [ ] a query that errors is never read as an answer, for each of the four asked before a release
-- [ ] an outage before the release answers 503, and no bird is released
-- [ ] a payload that is `null`, a list, a string or not JSON answers 400
-- [ ] an unknown error from the release itself is still a 500
+- [x] a query that errors is never read as an answer, for each of the four asked before a release
+- [x] an outage before the release answers 503, and no bird is released
+- [x] a payload that is `null`, a list, a string or not JSON answers 400
+- [x] an unknown error from the release itself is still a 500
 
 **Touches:** `supabase/functions/release-pigeon/`
 
@@ -2553,7 +2553,8 @@ this same gap.
   `ReleaseFailure` (M5-05): `notReached` only when the request never went out,
   `refused` for a 4xx, and nothing for a request that went unanswered. A 5xx is
   unanswered as well: the function, or the gateway in front of it, broke without
-  saying whether the bird had left, and it may have. What the database refuses
+  saying whether the bird had left, and it may have. The one exception is a 5xx whose
+  body says `released: false` (M0-43): `notReached`. What the database refuses
   on purpose (a bird in the air, dead, or not the sender's) comes back as a 409
   or a 422, never as a 5xx.
 - Replace `in-flight-deps.ts`'s placeholder with the query

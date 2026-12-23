@@ -1,4 +1,4 @@
-import type { ReleaseArgs } from './handler';
+import type { ReleaseArgs } from './handler.ts';
 
 /** What `release_pigeon` (`0030_one_bird_spared.sql`) takes, by name. */
 export interface ReleaseRpcArgs {
