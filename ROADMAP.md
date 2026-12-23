@@ -28,6 +28,161 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
+### [ ] M0-28 — A release reaches the database with a whole number of milliseconds
+
+**Status:** todo · **Size:** S · **Depends on:** M1-02
+**Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
+
+**Why:** INV-1. `planFlight` returns a fractional duration (87,165,928.0808… ms for
+LA→NYC) and `release-pigeon/index.ts` passes it to `release_pigeon`'s
+`p_duration_ms bigint`. PostgREST reads RPC arguments with `json_to_record`,
+which refuses a fraction for a `bigint`: against a real project **every release
+would fail** with a 500. No test runs a planned duration through that door.
+
+**Do:**
+- Build the RPC's arguments in a pure, tested function beside `handler.ts`, with
+  the duration rounded up to a whole millisecond (never down: a wait is never
+  shortened, §8). `index.ts` only passes it on.
+- Test it against the real `release_pigeon` through `json_to_record`, the way
+  PostgREST calls it.
+
+**Do NOT:**
+- Do not change the engine's own times, the golden tests or a merged migration.
+
+**Acceptance criteria:**
+- [ ] a planned flight's arguments pass through JSON into the real release_pigeon, and the bird leaves
+- [ ] the duration handed over is a whole number of milliseconds and never shorter than the plan
+- [ ] a doomed flight's arguments carry its fate into the vault
+
+**Touches:** `supabase/functions/release-pigeon/`, `supabase/tests/rls/`
+
+---
+
+### [ ] M0-29 — No note leaves without a bird to carry it
+
+**Status:** todo · **Size:** S · **Depends on:** M0-28
+**Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
+
+**Why:** §7: "releasing one sends it carrying your note", three birds to a loft,
+which "makes spam structurally impossible". `handleRelease` accepts
+`pigeonId: null`, and `release_pigeon` then flies a flight with no bird: as
+many as anyone likes, at no cost.
+
+**Do:**
+- `handleRelease` refuses a request that names no bird, before anything is
+  read, with a 400.
+
+**Do NOT:**
+- Do not touch `release_pigeon`: its default is what the RLS suite flies
+  birdless fixtures with, and only the service role can call it.
+
+**Acceptance criteria:**
+- [ ] a release that names no bird is refused before anything is asked of the database
+- [ ] a release that names a bird still leaves
+
+**Touches:** `supabase/functions/release-pigeon/`
+
+---
+
+### [ ] M0-30 — A bird is never sent to its own sender
+
+**Status:** todo · **Size:** S · **Depends on:** M0-28
+**Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
+
+**Why:** §1: a message crosses "the real distance between you and the person you are
+writing to". `handleRelease` checks that sender and recipient both belong to
+the conversation, and the sender does: a bird can be sent to oneself, for a
+ninety-second flight that also spends the first-ever flight that never dies.
+
+**Do:**
+- `handleRelease` answers 403, as for any other wrong recipient, when the
+  recipient is the caller.
+
+**Do NOT:**
+- Do not refuse two different people who live in the same city.
+
+**Acceptance criteria:**
+- [ ] a release to oneself is refused before a flight is planned
+- [ ] two people in the same city can still write to each other
+
+**Touches:** `supabase/functions/release-pigeon/`
+
+---
+
+### [ ] M0-31 — A note is counted the same way everywhere
+
+**Status:** todo · **Size:** S · **Depends on:** M1-07
+**Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
+
+**Why:** §6: 280 characters. The database counts characters; the compose screen and
+`handleRelease` count UTF-16 units, so an emoji costs two, and the screen's
+`slice(0, 280)` can cut one in half and send a broken character.
+
+**Do:**
+- One pure counter and one pure trim in `packages/flight-sim`, by code point as
+  Postgres counts, used by the compose screen and the handler.
+
+**Do NOT:**
+- Do not raise or lower 280. No new dependency for grapheme clusters.
+
+**Acceptance criteria:**
+- [ ] a note of 280 emoji is accepted by the handler and by the database, and one more is refused by both
+- [ ] trimming a note never cuts a character in half
+- [ ] the counter on the compose screen counts an emoji as one
+
+**Touches:** `packages/flight-sim/src/`, `supabase/functions/`, `apps/mobile/src/ui/screens/ComposeScreen.tsx`
+
+---
+
+### [ ] M0-32 — Nobody can tell when a letter was read
+
+**Status:** todo · **Size:** S · **Depends on:** M0-05
+**Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
+
+**Why:** §8: "no read receipts beyond arrival", "no presence".
+`conversation_members.last_read_at` (0002) is one, readable by the other
+member under `members_select`. Nothing writes it; it is an invitation to.
+
+**Do:**
+- A forward-only migration that drops the column.
+
+**Do NOT:**
+- Do not touch `delivered_at`: arrival is the one receipt §8 allows.
+
+**Acceptance criteria:**
+- [ ] no table a client can read holds when a letter was read or a person was last active
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M0-33 — A phone hears only about the birds of whoever is signed in on it
+
+**Status:** todo · **Size:** S · **Depends on:** M0-05
+**Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
+
+**Why:** §9 and §6 ("death visibility: sender only"). `devices` is unique on
+`(user_id, expo_push_token)`, so when a second person signs in on a phone its
+token belongs to both, and the first person's losses are announced to the
+second.
+
+**Do:**
+- A forward-only migration: a token belongs to one person, the last to
+  register it, through a security definer function that acts only for
+  `auth.uid()`; clients lose the direct insert and update.
+
+**Do NOT:**
+- Do not tell the caller that the token was somebody else's.
+
+**Acceptance criteria:**
+- [ ] registering a phone takes its token from whoever had it before
+- [ ] the same phone registered twice is one device
+- [ ] a client cannot write a device row directly, nor read anyone else's
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
 ### [x] M0-22 — A death event is the sender's alone
 
 **Status:** done · **Size:** S · **Depends on:** M0-05
@@ -2194,9 +2349,9 @@ and sending costs nothing.
 
 ### [ ] M2-02 — A bird is unavailable until it has flown home
 
-**Status:** blocked · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** todo · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
-**Blocked by:** Q-006
+**Unblocked:** Q-006, by ADR-012 (`HOME_REST_MS`, one hour)
 
 **Why:** The engine's home leg (M2-01) only matters if the database honours
 it. Today `release_pigeon` refuses a bird that is in flight, dead or not

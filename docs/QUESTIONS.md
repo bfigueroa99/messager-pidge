@@ -224,4 +224,11 @@ constant.
 
 **My recommendation if you do not answer:** none the loop can take — every option edits PRODUCT.md or an existing test, both a person's call. Until answered, M2-09 stays blocked and nothing queues `arriving`.
 
+**Also found (iteration 65, AUDIT):** pillar 5's first notice, "your pigeon
+arrived", reads as the *sender's* — it is their pigeon. The reaper sends
+`arrived` to the recipient ("A pigeon has arrived") and nothing to the sender. If
+(c) is the answer, the natural completion is: `arrived` to the sender, `arriving`
+to the recipient, both at landing. The `[M0-05]` tests count one push per
+delivered flight, so this too is a person's call.
+
 **Answer:**
