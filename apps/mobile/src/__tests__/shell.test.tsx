@@ -28,13 +28,13 @@ describe('the app shell', () => {
 
   it('[M0-07] the shell renders the app name, the ways into the app, and nothing else', () => {
     // An extra element here quietly becomes a convention nobody chose. These were
-    // chosen: the first by M5-02, the rest by M6-01, because a page nothing leads to
+    // chosen: the first by M5-02, `Open a loft` by M6-02, the rest by M6-01, because a page nothing leads to
     // is a page nobody has.
     const { container } = render(<Index />);
     expect(container.textContent).toBe(
       [
         APP_NAME,
-        ...['See the birds in the air', 'Write to someone', 'Your letters', 'The loft', 'The Columbarium', 'Invite someone'],
+        ...['See the birds in the air', 'Write to someone', 'Your letters', 'The loft', 'The Columbarium', 'Invite someone', 'Open a loft'],
         ...['Your account', 'Set your home location', 'Delete your account'],
       ].join(''),
     );

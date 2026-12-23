@@ -25,6 +25,7 @@ import { InviteScreen } from './screens/InviteScreen';
 import { LettersScreen } from './screens/LettersScreen';
 import { LoftPicker } from './screens/LoftPicker';
 import { LoftScreen } from './screens/LoftScreen';
+import { OpenLoftScreen } from './screens/OpenLoftScreen';
 import { ReleasedScreen } from './screens/ReleasedScreen';
 
 const nothing = () => undefined;
@@ -90,6 +91,10 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
   'delete account': {
     element: <DeleteAccountScreen deps={{ deleteAccount: () => Promise.resolve() }} />,
     title: 'Delete your account',
+  },
+  'open a loft': {
+    element: <OpenLoftScreen deps={{ openLoft: () => Promise.resolve('opened') }} onOpened={nothing} />,
+    title: 'Open a loft',
   },
   loft: { element: <LoftScreen deps={createFakeLoftDeps([])} now={now} offsetMinutesAt={utc} />, title: 'The loft' },
   columbarium: { element: <ColumbariumScreen deps={createFakeColumbariumDeps([])} cities={CITIES} />, title: 'The Columbarium' },

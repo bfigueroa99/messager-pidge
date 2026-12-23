@@ -23,6 +23,7 @@ const LOFT: readonly Way[] = [
   { to: '/loft', label: { key: 'loftTitle' } },
   { to: '/columbarium', label: { key: 'columbariumTitle' } },
   { to: '/invite', label: { key: 'inviteTitle' } },
+  { to: '/open-loft', label: { key: 'openLoftTitle' } },
 ];
 
 /** Plain English, and apart from the rest (PRODUCT.md §5's exception). */

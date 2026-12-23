@@ -3653,9 +3653,9 @@ the app leads to any of them. §7's mechanics exist only for whoever types an ad
 
 ---
 
-### [ ] M6-02 — Open a loft of your own
+### [x] M6-02 — Open a loft of your own
 
-**Status:** todo · **Size:** M · **Depends on:** M6-01, M3-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** M · **Depends on:** M6-01, M3-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** §7: "Three named birds." `open_loft` has existed since `M3-02` and no screen
@@ -3670,10 +3670,10 @@ calls it, so nobody can name a bird.
 - No suggested names with traits, no breeds, no portraits (§8: no gacha).
 
 **Acceptance criteria:**
-- [ ] three birds are named and the loft is opened with exactly those names
-- [ ] a name the database would refuse is said to be so before anything is asked of it
-- [ ] a loft that could not be opened keeps what was written
-- [ ] two presses open one loft
+- [x] three birds are named and the loft is opened with exactly those names
+- [x] a name the database would refuse is said to be so before anything is asked of it
+- [x] a loft that could not be opened keeps what was written
+- [x] two presses open one loft
 
 **Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
 

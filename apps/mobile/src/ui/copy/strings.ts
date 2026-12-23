@@ -124,6 +124,19 @@ export type Copy =
   | { key: 'letterPageTitle' }
   | { key: 'lettersEmpty' }
   | { key: 'letterNotHere' }
+  /** Opening a loft (M6-02): what `open_loft` takes, and what it would refuse. */
+  | { key: 'openLoftTitle' }
+  | { key: 'openLoftNote' }
+  | { key: 'openLoftHandle' }
+  | { key: 'openLoftHandleRule' }
+  | { key: 'openLoftHandleTaken' }
+  | { key: 'openLoftName' }
+  | { key: 'openLoftNameRule' }
+  | { key: 'openLoftBird'; place: 0 | 1 | 2 }
+  | { key: 'openLoftBirdRule' }
+  | { key: 'openLoftBirdTwice' }
+  | { key: 'openLoftLabel' }
+  | { key: 'openLoftAlready' }
   /** Deleting an account (M0-37): plain, literal English, by §5's exception. */
   | { key: 'deleteAccountTitle' }
   | { key: 'deleteAccountWhatGoes' }
@@ -256,6 +269,30 @@ export function t(copy: Copy): string {
       return 'No pigeon has arrived yet.';
     case 'letterNotHere':
       return 'This letter is not here.';
+    case 'openLoftTitle':
+      return 'Open a loft';
+    case 'openLoftNote':
+      return 'A loft holds three birds. The names you give them cannot be changed.';
+    case 'openLoftHandle':
+      return 'Handle';
+    case 'openLoftHandleRule':
+      return 'A handle is 3 to 20 small letters, digits or underscores.';
+    case 'openLoftHandleTaken':
+      return 'Somebody else has this handle.';
+    case 'openLoftName':
+      return 'Your name';
+    case 'openLoftNameRule':
+      return 'A name is 1 to 40 characters.';
+    case 'openLoftBird':
+      return (['First bird', 'Second bird', 'Third bird'] as const)[copy.place];
+    case 'openLoftBirdRule':
+      return 'A bird has a name of 1 to 24 characters, none of them hidden.';
+    case 'openLoftBirdTwice':
+      return 'Another bird has this name.';
+    case 'openLoftLabel':
+      return 'Open the loft';
+    case 'openLoftAlready':
+      return 'This loft is already open.';
     case 'deleteAccountTitle':
       return 'Delete your account';
     case 'deleteAccountWhatGoes':

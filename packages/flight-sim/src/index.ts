@@ -17,3 +17,4 @@ export * from './due-at';
 export * from './in-flight';
 export * from './invite-link';
 export * from './note';
+export * from './open-loft';
