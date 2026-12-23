@@ -52,9 +52,9 @@ function epochMs(value: string, what: string): number {
 }
 
 /** Lofts are snapped to a city (INV-7), so the nearest one is the loft's own. */
-function cityNameAt(at: LatLng, cities: readonly City[]): string {
+export function cityNameAt(at: LatLng, cities: readonly City[]): string {
   const city = nearestPlace(cities, at);
-  if (city === null) throw new RangeError('in-flight row: no cities to name its ends after');
+  if (city === null) throw new RangeError('no cities to name a place after');
   return city.name;
 }
 

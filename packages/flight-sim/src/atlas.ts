@@ -8,6 +8,16 @@ export interface AtlasRoute {
   readonly destination: LatLng;
 }
 
+/**
+ * `[M6-06]` The size to draw the Atlas at, in a window with `margin` on both sides:
+ * as wide as there is, never taller than it is wide, and never more than half the
+ * window, so that the routes in words begin where they can be seen.
+ */
+export function atlasViewport(window: Viewport, margin: number): Viewport {
+  const width = Math.max(window.width - 2 * margin, 1);
+  return { width, height: Math.max(Math.min(width, window.height / 2), 1) };
+}
+
 /** Longitude brought into [-180, 180). */
 function wrap180(lon: number): number {
   return ((((lon + 180) % 360) + 360) % 360) - 180;

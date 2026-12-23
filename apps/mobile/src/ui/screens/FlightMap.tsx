@@ -20,7 +20,7 @@ const REMAINING_DASH_PATTERN = '6,6';
 const MARKER_RADIUS = 5;
 /** The side of the square that marks each end of the route: square, so it is
  * never taken for the bird. */
-const END_SIZE = 6;
+export const END_SIZE = 6;
 /** How the names of the two ends are set, and how far from them. Exported for
  * whoever fits the route: it has to leave them room. */
 export const END_LABEL_FONT_SIZE = FONT_SIZES.footnote;
@@ -104,7 +104,7 @@ function toPointsAttr(points: readonly ProjectedPoint[]): string {
  * `vectorEffect="non-scaling-stroke"` (`[M1-18]`) keeps `strokeWidth` a constant on-screen
  * size regardless of the enclosing `<G>`'s pinch-to-zoom `scale(...)` — without it, the
  * line's visual width is multiplied by `displayZoom` along with the geometry it draws. */
-function renderPolylines(
+export function renderPolylines(
   segmentsList: readonly (readonly ProjectedPoint[])[],
   keyPrefix: string,
   strokeDasharray?: string,

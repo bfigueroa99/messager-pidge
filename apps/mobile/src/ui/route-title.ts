@@ -5,6 +5,7 @@ import { t, type Copy } from './copy/strings';
  * file under `app/` needs a line here; `route-title.test.ts` reads the folder
  * and says so. */
 const PAGE_TITLES: ReadonlyMap<string, Copy> = new Map<string, Copy>([
+  ['atlas', { key: 'atlasTitle' }],
   ['columbarium', { key: 'columbariumTitle' }],
   ['compose', { key: 'composePageTitle' }],
   ['correspondents', { key: 'correspondentsTitle' }],

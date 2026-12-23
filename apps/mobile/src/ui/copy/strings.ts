@@ -96,6 +96,12 @@ export type Copy =
   | { key: 'columbariumTitle' }
   | { key: 'columbariumEntry'; birdName: string; years: string; distance: string; place: string | null }
   | { key: 'columbariumEmpty' }
+  /** The Atlas (M6-06, PRODUCT.md §7): every route your birds have flown. The
+   * chart is one image to a screen reader, and the routes follow it in words. */
+  | { key: 'atlasTitle' }
+  | { key: 'atlasChart' }
+  | { key: 'atlasRoute'; originName: string; destinationName: string; timesFlown: number; lastFlownOn: string }
+  | { key: 'atlasEmpty' }
   /** The loft (M3-04, PRODUCT.md §7): each living bird home or due back.
    * `loftEmpty` above is §5's row for when none is home; `loftEmptyNoneDue`
    * is a loft whose birds are all lost — §5 has no row for it, so it says
@@ -239,6 +245,16 @@ export function t(copy: Copy): string {
         : `${copy.birdName}. ${copy.years}. ${copy.distance}. Fell near ${copy.place}.`;
     case 'columbariumEmpty':
       return 'No bird has been lost.';
+    case 'atlasTitle':
+      return 'The Atlas';
+    case 'atlasChart':
+      return 'A chart of every route your birds have flown. The same routes follow in words.';
+    case 'atlasRoute': {
+      const flown = copy.timesFlown === 1 ? 'Flown once, on' : `Flown ${copy.timesFlown} times, last on`;
+      return `${copy.originName} to ${copy.destinationName}. ${flown} ${copy.lastFlownOn}.`;
+    }
+    case 'atlasEmpty':
+      return 'No route has been flown.';
     case 'loftTitle':
       return 'The loft';
     case 'loftBirdHome':

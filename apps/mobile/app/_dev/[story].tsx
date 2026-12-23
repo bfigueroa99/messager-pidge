@@ -3,7 +3,9 @@ import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { arcSegments, maxZoomForMinVisibleKm, projectSegments, type PublicFlight, type Viewport } from '@pidge/flight-sim';
 
+import { createFakeAtlasDeps } from '../../src/data/atlas-deps';
 import { CITIES, toPlaces } from '../../src/data/cities';
+import { AtlasScreen } from '../../src/ui/screens/AtlasScreen';
 import { FlightMap } from '../../src/ui/screens/FlightMap';
 import { FlightScreen, MIN_VISIBLE_KM } from '../../src/ui/screens/FlightScreen';
 import { useChartViewport } from '../../src/ui/screens/use-chart-viewport';
@@ -100,9 +102,33 @@ function FlightScreenStory({ frozenAtMs }: StoryProps) {
   );
 }
 
+const LONDON = { lat: 51.5074, lon: -0.1278 };
+const ATLAS_FLOWN = { origin_label: null, dest_label: null, times_flown: 1, last_flown_at: '2026-12-23T10:00:00Z' };
+/** Four routes, one over the seam and one there and back. */
+const ATLAS_DEPS = createFakeAtlasDeps(
+  [[LAX, NYC], [NYC, LAX], [TOKYO, LAX], [NYC, LONDON]].map(([from, to], index) => ({
+    ...ATLAS_FLOWN,
+    origin_lat: from!.lat,
+    origin_lon: from!.lon,
+    dest_lat: to!.lat,
+    dest_lon: to!.lon,
+    times_flown: 4 - index,
+  })),
+);
+const atUtc = () => 0;
+
+function AtlasStory() {
+  return (
+    <View style={styles.page} testID="ready">
+      <AtlasScreen deps={ATLAS_DEPS} cities={CITIES} offsetMinutesAt={atUtc} />
+    </View>
+  );
+}
+
 const STORIES: Record<string, ComponentType<StoryProps>> = {
   // The route itself, which marks itself ready.
   index: Index,
+  atlas: AtlasStory,
   'flight-map': FlightMapStory,
   'flight-screen': FlightScreenStory,
 };
@@ -131,6 +157,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: COLORS.paper,
+  },
+  page: {
+    flex: 1,
     backgroundColor: COLORS.paper,
   },
   title: {

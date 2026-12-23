@@ -3839,9 +3839,9 @@ routes (`M2-05`) and nothing in the database gives them.
 
 ---
 
-### [ ] M6-06 — The Atlas, on one chart
+### [x] M6-06 — The Atlas, on one chart
 
-**Status:** todo · **Size:** M · **Depends on:** M6-05, M6-01 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** M · **Depends on:** M6-05, M6-01 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Atlas)
 
 **Why:** §7 calls it "the app's profile page, its long-term hook, and its shareable
@@ -3856,9 +3856,9 @@ artifact". There is no such page.
 - Sharing it is not part of this.
 
 **Acceptance criteria:**
-- [ ] every route is drawn on one chart, whole
-- [ ] the routes are also there in words, the last flown first
-- [ ] an Atlas with no routes says so in the voice of §5
+- [x] every route is drawn on one chart, whole
+- [x] the routes are also there in words, the last flown first
+- [x] an Atlas with no routes says so in the voice of §5
 
 **Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
 

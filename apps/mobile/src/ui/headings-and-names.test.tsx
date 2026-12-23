@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { APP_NAME } from '../config/app-name';
 import { RELEASED_AT, WREN_TO_ANA } from '../data/__fixtures__/in-flight';
 import { CITIES } from '../data/cities';
+import { createFakeAtlasDeps } from '../data/atlas-deps';
 import { createFakeColumbariumDeps } from '../data/columbarium-deps';
 import { createFakeCorrespondentsDeps } from '../data/correspondents-deps';
 import { ANA_AND_ELI } from '../data/__fixtures__/correspondents';
@@ -15,6 +16,7 @@ import { createFakeLettersDeps } from '../data/letters-deps';
 import { createFakeLoftDeps } from '../data/loft-deps';
 import { createFakeResolutionDeps } from '../data/resolution-deps';
 import { ArrivalScreen } from './screens/ArrivalScreen';
+import { AtlasScreen } from './screens/AtlasScreen';
 import { ColumbariumScreen } from './screens/ColumbariumScreen';
 import { ComposeScreen } from './screens/ComposeScreen';
 import { CorrespondentsScreen } from './screens/CorrespondentsScreen';
@@ -97,6 +99,7 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
     title: 'Open a loft',
   },
   loft: { element: <LoftScreen deps={createFakeLoftDeps([])} now={now} offsetMinutesAt={utc} />, title: 'The loft' },
+  atlas: { element: <AtlasScreen deps={createFakeAtlasDeps([])} cities={CITIES} offsetMinutesAt={utc} />, title: 'The Atlas' },
   columbarium: { element: <ColumbariumScreen deps={createFakeColumbariumDeps([])} cities={CITIES} />, title: 'The Columbarium' },
   'in the air': {
     element: <InFlightScreen deps={createFakeInFlightDeps([WREN_TO_ANA])} cities={CITIES} now={now} onOpen={nothing} />,

@@ -21,6 +21,7 @@ const LOFT: readonly Way[] = [
   { to: '/correspondents', label: { key: 'correspondentsTitle' } },
   { to: '/letters', label: { key: 'lettersTitle' } },
   { to: '/loft', label: { key: 'loftTitle' } },
+  { to: '/atlas', label: { key: 'atlasTitle' } },
   { to: '/columbarium', label: { key: 'columbariumTitle' } },
   { to: '/invite', label: { key: 'inviteTitle' } },
   { to: '/open-loft', label: { key: 'openLoftTitle' } },

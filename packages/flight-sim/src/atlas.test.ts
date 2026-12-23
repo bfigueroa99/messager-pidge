@@ -1,4 +1,4 @@
-import { computeAtlasFit, projectAtlas, type AtlasRoute } from './atlas';
+import { atlasViewport, computeAtlasFit, projectAtlas, type AtlasRoute } from './atlas';
 import { arcSegments } from './geo';
 import { computeFit, projectPointWithFit, unwrapLongitudes } from './project';
 import { mulberry32 } from './rng';
@@ -113,5 +113,20 @@ describe('the Atlas', () => {
     // A single route's fit is always narrower, and still places points.
     const one = computeFit(arcSegments(TOKYO, LAX), VIEWPORT, PADDING_RATIO);
     expect(() => projectPointWithFit(TOKYO, one)).not.toThrow();
+  });
+
+  it('[M6-06] a flight within one town is drawn in the middle, and not in a corner', () => {
+    for (const segment of projectAtlas([{ origin: LAX, destination: LAX }], VIEWPORT, PADDING_RATIO)[0]!) {
+      for (const point of segment) {
+        expect(point.x).toBeCloseTo(VIEWPORT.width / 2, 6);
+        expect(point.y).toBeCloseTo(VIEWPORT.height / 2, 6);
+      }
+    }
+  });
+
+  it('[M6-06] the chart leaves half the window to the words, and is never taller than it is wide', () => {
+    expect(atlasViewport({ width: 390, height: 844 }, 16)).toEqual({ width: 358, height: 358 });
+    expect(atlasViewport({ width: 844, height: 390 }, 16)).toEqual({ width: 812, height: 195 });
+    expect(atlasViewport({ width: 0, height: 0 }, 16)).toEqual({ width: 1, height: 1 });
   });
 });

@@ -143,8 +143,10 @@ export function fitUnwrapped(
   // distort the route's true curvature instead of merely fitting it.
   const scale = Math.min(drawableWidth / spanLon, drawableHeight / spanLat);
 
-  const originX = (viewport.width - spanLon * scale) / 2;
-  const originY = (viewport.height - spanLat * scale) / 2;
+  // By the span there is, not the least one allowed above: a hop within one town
+  // is a point, and belongs in the middle and not in a corner (M6-06).
+  const originX = (viewport.width - (maxLon - minLon) * scale) / 2;
+  const originY = (viewport.height - (maxLat - minLat) * scale) / 2;
 
   return { scale, originX, originY, minLon, maxLon, minLat, maxLat, unwrappedLons };
 }

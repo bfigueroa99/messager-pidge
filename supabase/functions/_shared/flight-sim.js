@@ -159,8 +159,8 @@ function fitUnwrapped(segments, unwrappedLons, viewport, paddingRatio) {
   const drawableWidth = viewport.width * (1 - 2 * clampedPaddingRatio);
   const drawableHeight = viewport.height * (1 - 2 * clampedPaddingRatio);
   const scale = Math.min(drawableWidth / spanLon, drawableHeight / spanLat);
-  const originX = (viewport.width - spanLon * scale) / 2;
-  const originY = (viewport.height - spanLat * scale) / 2;
+  const originX = (viewport.width - (maxLon - minLon) * scale) / 2;
+  const originY = (viewport.height - (maxLat - minLat) * scale) / 2;
   return { scale, originX, originY, minLon, maxLon, minLat, maxLat, unwrappedLons };
 }
 function unwrapLonToFit(lon, fit) {
@@ -626,6 +626,10 @@ function nearestPlace(places, at) {
 }
 
 // packages/flight-sim/src/atlas.ts
+function atlasViewport(window, margin) {
+  const width = Math.max(window.width - 2 * margin, 1);
+  return { width, height: Math.max(Math.min(width, window.height / 2), 1) };
+}
 function wrap180(lon) {
   return ((lon + 180) % 360 + 360) % 360 - 180;
 }
@@ -919,6 +923,7 @@ export {
   R_EARTH_KM,
   SIM_VERSION,
   arcSegments,
+  atlasViewport,
   bearingDeg,
   buildInviteLink,
   chartAndFeed,
