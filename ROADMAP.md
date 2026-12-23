@@ -3926,11 +3926,13 @@ function with its network behind a stub. Turning the notices on waits on `Q-002`
 **Demo:** Dana's phone runs ten minutes fast. Wren is on the chart where she is. When she
 lands, Eli is told once, on both of his phones, and Dana is told once as well.
 
+Approved by the owner on 2026-12-23, before the 24 hours were up.
+
 ---
 
 ### [ ] M7-01 — The clock is the loft's, not the phone's
 
-**Status:** proposed · **Size:** M · **Depends on:** M1-09, M5-02 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** todo · **Size:** M · **Depends on:** M1-09, M5-02 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §3 (INV-6)
 
 **Why:** a phone with its clock set wrong shows the bird somewhere it is not, by as much
@@ -3958,7 +3960,7 @@ audit has listed this part as unbuilt since iteration 106.
 
 ### [ ] M7-02 — A notice is handed out once
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-09, M0-33 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** todo · **Size:** M · **Depends on:** M2-09, M0-33 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §4 (Design pillars, 5)
 
 **Why:** the reaper writes each notice down in `push_outbox` and nothing ever takes one out.
@@ -3985,7 +3987,7 @@ Whatever does must not tell somebody twice, nor lose one because it stopped half
 
 ### [ ] M7-03 — The notices leave
 
-**Status:** proposed · **Size:** M · **Depends on:** M7-02 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** todo · **Size:** M · **Depends on:** M7-02 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §4 (Design pillars, 5)
 
 **Why:** §4 names three notices and none has ever been able to leave the database.
@@ -4010,7 +4012,7 @@ Whatever does must not tell somebody twice, nor lose one because it stopped half
 
 ### [ ] M7-04 — Take away the two screens nobody can reach
 
-**Status:** proposed · **Size:** S · **Depends on:** M6-03, Q-007 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** todo · **Size:** S · **Depends on:** M6-03, Q-007 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §6 (Canon: the physics)
 
 **Why:** `ArrivalScreen` shows a recipient a bird still in the air, which §6 and the owner's
