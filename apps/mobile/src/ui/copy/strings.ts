@@ -286,7 +286,7 @@ export function t(copy: Copy): string {
     case 'openLoftName':
       return 'Your name';
     case 'openLoftNameRule':
-      return 'A name is 1 to 40 characters.';
+      return 'A name is 1 to 40 characters, none of them hidden.';
     case 'openLoftBird':
       return (['First bird', 'Second bird', 'Third bird'] as const)[copy.place];
     case 'openLoftBirdRule':

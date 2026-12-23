@@ -48,12 +48,12 @@ describe('opening a loft', () => {
     expect(openLoft).not.toHaveBeenCalled();
     expect(fields().map((field) => field.getAttribute('aria-label'))).toEqual([
       'Handle. A handle is 3 to 20 small letters, digits or underscores.',
-      'Your name. A name is 1 to 40 characters.',
+      'Your name. A name is 1 to 40 characters, none of them hidden.',
       'First bird',
       'Second bird. Another bird has this name.',
       'Third bird. A bird has a name of 1 to 24 characters, none of them hidden.',
     ]);
-    for (const said of ['Another bird has this name.', 'A name is 1 to 40 characters.']) {
+    for (const said of ['Another bird has this name.', 'A name is 1 to 40 characters, none of them hidden.']) {
       expect(screen.getByText(said)).toBeTruthy();
     }
   });

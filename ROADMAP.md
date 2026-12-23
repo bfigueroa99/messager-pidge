@@ -88,9 +88,9 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
-### [ ] M0-44 — A person's name can be read, and is only a name
+### [x] M0-44 — A person's name can be read, and is only a name
 
-**Status:** todo · **Size:** S · **Depends on:** M6-02
+**Status:** done · **Size:** S · **Depends on:** M6-02
 **Found by:** HARDENING, iteration 100 (`docs/journal/`)
 
 **Why:** a bird's name may hold no hidden character (`0016`); a person's may. "Ana" and
@@ -109,9 +109,9 @@ can be updated directly. A bird goes to the wrong person and cannot be called ba
 - Two people may still have the same name.
 
 **Acceptance criteria:**
-- [ ] a name that is blank or holds a hidden character is refused, when a loft is opened and when it is changed
-- [ ] names written with joiners, accents and in any script are taken
-- [ ] the screen and the database agree, form by form
+- [x] a name that is blank or holds a hidden character is refused, when a loft is opened and when it is changed
+- [x] names written with joiners, accents and in any script are taken
+- [x] the screen and the database agree, form by form
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`, `packages/flight-sim/src/open-loft.ts`
 

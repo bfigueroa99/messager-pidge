@@ -866,7 +866,9 @@ var MAX_BIRD_NAME_LENGTH = 24;
 var MAX_DISPLAY_NAME_LENGTH = 40;
 var HANDLE = /^[a-z0-9_]{3,20}$/;
 var EDGE_SPACE = /^[\t-\r \u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+|[\t-\r \u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+$/g;
-var HIDDEN = /[\p{Cc}\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/u;
+var HIDDEN_IN_A_BIRD = /[\p{Cc}\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/u;
+var HIDDEN_IN_A_PERSON = /[\p{Cc}\u00AD\u061C\u200B\u200E\u200F\u2028-\u202E\u2060-\u206F\u3164\uFEFF]/u;
+var NOTHING_TO_READ = /^[\s\u200C\u200D]*$/;
 var tidy = (text) => text.normalize("NFC").replace(EDGE_SPACE, "");
 function tidyLoft({ handle, displayName, birdNames: [first, second, third] }) {
   return {
@@ -879,9 +881,9 @@ function loftFaults({ handle, displayName, birdNames }) {
   const lower = birdNames.map((name) => name.toLowerCase());
   return {
     handle: !HANDLE.test(handle),
-    displayName: displayName === "" || noteLength(displayName) > MAX_DISPLAY_NAME_LENGTH,
+    displayName: NOTHING_TO_READ.test(displayName) || noteLength(displayName) > MAX_DISPLAY_NAME_LENGTH || HIDDEN_IN_A_PERSON.test(displayName),
     birdNames: birdNames.map((name, i) => {
-      if (name === "" || noteLength(name) > MAX_BIRD_NAME_LENGTH || HIDDEN.test(name)) return "unusable";
+      if (name === "" || noteLength(name) > MAX_BIRD_NAME_LENGTH || HIDDEN_IN_A_BIRD.test(name)) return "unusable";
       return lower.indexOf(lower[i]) < i ? "twice" : null;
     })
   };
