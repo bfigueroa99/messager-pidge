@@ -233,6 +233,38 @@ describe('handleRelease', () => {
     expect(carriedBy).toBe('pigeon-1');
   });
 
+  it('[M0-30] a release to oneself is refused before a flight is planned', async () => {
+    const deps = makeDeps({
+      getLoft: async () => fail('must not resolve a loft for a bird to oneself'),
+      planFlight: () => fail('must not plan a flight to oneself'),
+      releasePigeon: async () => fail('must not release a bird to oneself'),
+    });
+
+    const result = await handleRelease(
+      'Bearer sender-1-token',
+      { ...BASE_PAYLOAD, recipientId: 'sender-1' },
+      deps,
+    );
+
+    expect(result.status).toBe(403);
+  });
+
+  it('[M0-30] two people in the same city can still write to each other', async () => {
+    let planned: PlanInput | null = null;
+    const deps = makeDeps({
+      getLoft: async () => SENDER_LOFT,
+      planFlight: (input: PlanInput) => {
+        planned = input;
+        return stubPlan(input);
+      },
+    });
+
+    const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, deps);
+
+    expect(result.status).toBe(200);
+    expect(planned).toMatchObject({ origin: SENDER_LOFT, destination: SENDER_LOFT });
+  });
+
   it('[M5-02] a release answers with when the bird left and when it is due, and nothing about its fate', async () => {
     const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps());
 

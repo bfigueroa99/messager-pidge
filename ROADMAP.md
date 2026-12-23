@@ -84,9 +84,9 @@ many as anyone likes, at no cost.
 
 ---
 
-### [ ] M0-30 — A bird is never sent to its own sender
+### [x] M0-30 — A bird is never sent to its own sender
 
-**Status:** todo · **Size:** S · **Depends on:** M0-28
+**Status:** done · **Size:** S · **Depends on:** M0-28
 **Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
 
 **Why:** §1: a message crosses "the real distance between you and the person you are
@@ -102,8 +102,8 @@ ninety-second flight that also spends the first-ever flight that never dies.
 - Do not refuse two different people who live in the same city.
 
 **Acceptance criteria:**
-- [ ] a release to oneself is refused before a flight is planned
-- [ ] two people in the same city can still write to each other
+- [x] a release to oneself is refused before a flight is planned
+- [x] two people in the same city can still write to each other
 
 **Touches:** `supabase/functions/release-pigeon/`
 

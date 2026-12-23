@@ -154,6 +154,12 @@ export async function handleRelease(
     return { status: 403, body: { error: 'sender and recipient must both belong to the conversation' } };
   }
 
+  // §1: a message crosses the real distance to the person being written to. The
+  // sender is a member too, so membership alone lets a bird fly to nobody else.
+  if (payload.recipientId === senderId) {
+    return { status: 403, body: { error: 'a bird is sent to somebody else' } };
+  }
+
   const [origin, destination, hasEverReleased] = await Promise.all([
     deps.getLoft(senderId),
     deps.getLoft(payload.recipientId),
