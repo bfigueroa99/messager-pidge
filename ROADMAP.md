@@ -3679,9 +3679,9 @@ calls it, so nobody can name a bird.
 
 ---
 
-### [ ] M6-03 — What became of the bird you were watching
+### [x] M6-03 — What became of the bird you were watching
 
-**Status:** todo · **Size:** M · **Depends on:** M5-02, M2-03, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** M · **Depends on:** M5-02, M2-03, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §5 (Tone of voice: Arrival, Death)
 
 **Why:** §5 writes the line of a death: "Wren did not arrive. Taken near Altoona,
@@ -3698,9 +3698,9 @@ no route shows it.
 - No way to send it again from there (§8).
 
 **Acceptance criteria:**
-- [ ] a bird that arrived says so, and when
-- [ ] a bird that fell is told of in the words of §5, with its place and time
-- [ ] until the database says which, neither is said
+- [x] a bird that arrived says so, and when
+- [x] a bird that fell is told of in the words of §5, with its place and time
+- [x] until the database says which, neither is said
 
 **Touches:** `apps/mobile/src/ui/screens/SentFlightScreen.tsx`, `apps/mobile/src/data/`, `supabase/migrations/` if a view is needed
 

@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { CITIES } from '../../src/data/cities';
 import { createClockDeps } from '../../src/data/clock-deps';
 import { realInFlightDeps } from '../../src/data/in-flight-deps';
+import { deviceOffsetMinutesAt } from '../../src/data/loft';
+import { realSentFlightDeps } from '../../src/data/sent-flight-deps';
 import { SentFlightScreen } from '../../src/ui/screens/SentFlightScreen';
 import { useChartViewport } from '../../src/ui/screens/use-chart-viewport';
 
@@ -14,6 +16,14 @@ export default function SentFlightRoute() {
   const clock = useMemo(() => createClockDeps(Date.now()), []);
   const viewport = useChartViewport();
   return (
-    <SentFlightScreen deps={realInFlightDeps} flightId={id} cities={CITIES} now={clock.now} viewport={viewport} />
+    <SentFlightScreen
+      deps={realInFlightDeps}
+      ends={realSentFlightDeps}
+      flightId={id}
+      cities={CITIES}
+      now={clock.now}
+      offsetMinutesAt={deviceOffsetMinutesAt}
+      viewport={viewport}
+    />
   );
 }

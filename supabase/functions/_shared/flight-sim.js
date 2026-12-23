@@ -797,6 +797,12 @@ function formatDate(atMs, offsetMinutesAt) {
   const { year, month, day } = civil(localTime(atMs, offsetMinutesAt).day);
   return `${MONTHS[month]} ${day}, ${year}`;
 }
+function formatPastAt(atMs, nowMs, offsetMinutesAt) {
+  const { day, clock } = localTime(atMs, offsetMinutesAt);
+  const daysAgo = localTime(nowMs, offsetMinutesAt).day - day;
+  if (daysAgo === 0) return clock;
+  return daysAgo === 1 ? `${clock} yesterday` : `${clock} on ${formatDate(atMs, offsetMinutesAt)}`;
+}
 function formatDueDayFirst(dueAtMs, nowMs, offsetMinutesAt) {
   const { clock, day } = due(dueAtMs, nowMs, offsetMinutesAt);
   return day.kind === "today" ? clock : `${day.name}, ${clock}`;
@@ -927,6 +933,7 @@ export {
   formatDueDayFirst,
   formatEta,
   formatEtaSpoken,
+  formatPastAt,
   hasLoftFaults,
   hashString,
   haversineKm,

@@ -3,11 +3,16 @@ import { act, render, screen } from '@testing-library/react';
 import { RELEASED_AT, UNNAMED_TO_ELI, WREN_TO_ANA } from '../../data/__fixtures__/in-flight';
 import { CITIES } from '../../data/cities';
 import { createFakeInFlightDeps, type InFlightDeps } from '../../data/in-flight-deps';
+import type { SentFlightRow } from '../../data/sent-flight';
+import type { SentFlightDeps } from '../../data/sent-flight-deps';
 import { InFlightScreen } from './InFlightScreen';
 import { SentFlightScreen } from './SentFlightScreen';
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
+const utc = () => 0;
+/** A database that has not said what became of any bird. */
+const UNTOLD: SentFlightDeps = { read: () => Promise.resolve(null) };
 
 describe('SentFlightScreen', () => {
   async function open(deps: InFlightDeps, flightId = WREN_TO_ANA.id) {
@@ -16,7 +21,9 @@ describe('SentFlightScreen', () => {
         deps={deps}
         flightId={flightId}
         cities={CITIES}
+        ends={UNTOLD}
         now={() => RELEASED_AT + HOUR}
+        offsetMinutesAt={utc}
         viewport={{ width: 390, height: 600 }}
       />,
     );
@@ -75,9 +82,11 @@ describe('the list and the page of a flight', () => {
         <InFlightScreen deps={deps} cities={CITIES} now={now} onOpen={() => undefined} />
         <SentFlightScreen
           deps={deps}
+          ends={UNTOLD}
           flightId={WREN_TO_ANA.id}
           cities={CITIES}
           now={now}
+          offsetMinutesAt={utc}
           viewport={{ width: 390, height: 600 }}
         />
       </>,
@@ -132,5 +141,92 @@ describe('the list and the page of a flight', () => {
     expect(said.at(-1)).toEqual({ list: 'gone', page: 'gone' });
     expect(screen.getByText('This bird is no longer in the air.')).toBeTruthy();
     expect(screen.getByText('No bird is in the air.')).toBeTruthy();
+  });
+});
+
+describe('what became of the bird', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const ARRIVES_AT = RELEASED_AT + 22 * HOUR;
+  const FELL_AT = RELEASED_AT + 11 * HOUR;
+  const { recipient_name, bird_name, origin_lat, origin_lon, dest_lat, dest_lon, departs_at, arrives_at } = WREN_TO_ANA;
+  const PENDING: SentFlightRow = {
+    ...{ recipient_name, bird_name, origin_lat, origin_lon, dest_lat, dest_lon, departs_at, arrives_at },
+    outcome: 'pending',
+    landed_at: null,
+    died_at: null,
+  };
+  const ARRIVED: SentFlightRow = { ...PENDING, outcome: 'delivered', landed_at: arrives_at };
+  const FELL: SentFlightRow = { ...PENDING, outcome: 'died', died_at: new Date(FELL_AT).toISOString() };
+
+  /** Watched from `fromMs`; the bird is in the air until `atMs`. */
+  function watch(atMs: number, answer: () => Promise<SentFlightRow | null>, fromMs = atMs + MINUTE) {
+    let nowMs = fromMs;
+    const read = jest.fn(answer);
+    render(
+      <SentFlightScreen
+        deps={{ list: () => Promise.resolve(nowMs < atMs ? [WREN_TO_ANA] : []) }}
+        ends={{ read }}
+        flightId={WREN_TO_ANA.id}
+        cities={CITIES}
+        now={() => nowMs}
+        offsetMinutesAt={utc}
+        viewport={{ width: 390, height: 600 }}
+      />,
+    );
+    const pass = async (ms: number) => {
+      nowMs += ms;
+      // What is asked is asked within three minutes; the rest of the day is the clock's.
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(Math.min(ms, 3 * MINUTE));
+      });
+    };
+    return { read, pass };
+  }
+  const said = () => screen.getByTestId('sent-flight-screen').textContent;
+
+  it('[M6-03] a bird that arrived says so, and when', async () => {
+    const { read, pass } = watch(ARRIVES_AT, () => Promise.resolve(ARRIVED), ARRIVES_AT - HOUR);
+    await pass(0);
+    expect(screen.getByTestId('flight-map')).toBeTruthy();
+    expect(read).not.toHaveBeenCalled();
+    await pass(HOUR + 3 * MINUTE);
+    expect(said()).toBe('Wren reached Ana at 2:12 PM.');
+    // It is known now, and is not asked again; the day is named once it is another.
+    const asked = read.mock.calls.length;
+    await pass(24 * HOUR);
+    expect(read).toHaveBeenCalledTimes(asked);
+    expect(said()).toBe('Wren reached Ana at 2:12 PM yesterday.');
+  });
+
+  it('[M6-03] a bird that fell is told of in the words of §5, with its place and time', async () => {
+    const { pass } = watch(FELL_AT, () => Promise.resolve(FELL));
+    await pass(0);
+    expect(said()).toMatch(/^Wren did not arrive\. Taken near [A-Z][^,]+, [A-Z][^,]+, at 3:12 AM\. The note was not recovered\.$/);
+    expect(screen.queryAllByRole('button')).toEqual([]);
+  });
+
+  it('[M6-03] until the database says which, neither is said, and then it is without being asked', async () => {
+    let row: SentFlightRow | Error = new Error('down');
+    const { pass } = watch(ARRIVES_AT, () => (row instanceof Error ? Promise.reject(row) : Promise.resolve(row)));
+    await pass(0);
+    expect(said()).toBe('This bird is no longer in the air.');
+    row = PENDING;
+    await pass(MINUTE);
+    expect(said()).toBe('This bird is no longer in the air.');
+    row = ARRIVED;
+    await pass(MINUTE);
+    expect(said()).toBe('Wren reached Ana at 2:12 PM.');
+  });
+
+  it('[M6-03] a row that does not say when, or where, is not told of', async () => {
+    let row: SentFlightRow = { ...ARRIVED, landed_at: null };
+    const { pass } = watch(ARRIVES_AT, () => Promise.resolve(row));
+    await pass(0);
+    expect(said()).toBe('This bird is no longer in the air.');
+    row = { ...FELL, died_at: null };
+    await pass(MINUTE);
+    expect(said()).toBe('This bird is no longer in the air.');
   });
 });

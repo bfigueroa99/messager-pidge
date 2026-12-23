@@ -100,6 +100,15 @@ export function formatDate(atMs: number, offsetMinutesAt: OffsetMinutesAt): stri
   return `${MONTHS[month]} ${day}, ${year}`;
 }
 
+/** When something happened, for §5's "at 11:41 PM" (M6-03): the day is named when it
+ * is not today. A clock that is behind has it still to come, and says the same. */
+export function formatPastAt(atMs: number, nowMs: number, offsetMinutesAt: OffsetMinutesAt): string {
+  const { day, clock } = localTime(atMs, offsetMinutesAt);
+  const daysAgo = localTime(nowMs, offsetMinutesAt).day - day;
+  if (daysAgo === 0) return clock;
+  return daysAgo === 1 ? `${clock} yesterday` : `${clock} on ${formatDate(atMs, offsetMinutesAt)}`;
+}
+
 /** `formatDueAt` with the day first, for §5's "Due tomorrow, 2:14 PM" (M5-02). */
 export function formatDueDayFirst(dueAtMs: number, nowMs: number, offsetMinutesAt: OffsetMinutesAt): string {
   const { clock, day } = due(dueAtMs, nowMs, offsetMinutesAt);

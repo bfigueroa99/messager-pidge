@@ -67,7 +67,13 @@ function yearsOf(from: number, to: number): string {
   return `${from}–${to}`;
 }
 
-function placeOfDeath(row: ColumbariumRow, cities: readonly City[]): string | null {
+type FatalRoute = Pick<
+  ColumbariumRow,
+  'origin_lat' | 'origin_lon' | 'dest_lat' | 'dest_lon' | 'departs_at' | 'arrives_at' | 'died_at'
+>;
+
+/** `null` for a bird with no fatal flight on record, or a time that cannot be read. */
+export function placeOfDeath(row: FatalRoute, cities: readonly City[]): string | null {
   if (
     row.origin_lat === null || row.origin_lon === null ||
     row.dest_lat === null || row.dest_lon === null ||

@@ -24,6 +24,7 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   inFlightBirdLabel: { key: 'inFlightBirdLabel', birdName: null, recipientName: 'Ana', timeLeft: 'arriving' },
   inFlightEmpty: { key: 'inFlightEmpty' },
   inFlightGone: { key: 'inFlightGone' },
+  sentArrived: { key: 'sentArrived', birdName: 'Wren', recipientName: 'Ana', time: '2:12 PM' },
   composePageTitle: { key: 'composePageTitle' },
   flightPageTitle: { key: 'flightPageTitle' },
   flightDemoPageTitle: { key: 'flightDemoPageTitle' },

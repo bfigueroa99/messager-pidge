@@ -65,7 +65,7 @@ export function OpenLoftScreen({ deps, onOpened }: OpenLoftScreenProps) {
       value: form.handle,
       fault: handleFault(),
       write: (handle) => setForm((now) => ({ ...now, handle })),
-      keyboard: { autoCapitalize: 'none', autoComplete: 'username-new', autoCorrect: false },
+      keyboard: { autoCapitalize: 'none', autoComplete: 'username', autoCorrect: false },
     },
     {
       label: t({ key: 'openLoftName' }),

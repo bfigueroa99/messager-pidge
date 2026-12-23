@@ -1,4 +1,4 @@
-import { formatDate, formatClockTime, formatDueAt, formatDueDayFirst } from './due-at';
+import { formatDate, formatClockTime, formatDueAt, formatDueDayFirst, formatPastAt } from './due-at';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -91,5 +91,18 @@ describe('formatDate', () => {
       const expected = date.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
       if (formatDate(at, utc) !== expected) throw new Error(`${formatDate(at, utc)} is not ${expected}`);
     }
+  });
+});
+
+describe('formatPastAt', () => {
+  it('[M6-03] names the day of what is over, unless it was today', () => {
+    const at = Date.UTC(2026, 11, 22, 23, 41);
+    expect(formatPastAt(at, at + 10 * 60_000, utc)).toBe('11:41 PM');
+    expect(formatPastAt(at, at + HOUR, utc)).toBe('11:41 PM yesterday');
+    expect(formatPastAt(at, at + 25 * HOUR, utc)).toBe('11:41 PM on December 22, 2026');
+    // Where the reader is, both are the same day.
+    expect(formatPastAt(at, at + HOUR, () => 60)).toBe('12:41 AM');
+    // On a clock that is an hour behind, it has yet to happen.
+    expect(formatPastAt(at + HOUR, at, utc)).toBe('12:41 AM on December 23, 2026');
   });
 });
