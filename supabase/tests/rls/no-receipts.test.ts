@@ -24,6 +24,10 @@ const TIMES_A_CLIENT_CAN_READ = [
   'flights.created_at',
   'flights.departs_at',
   'flights.landed_at',
+  // The same times of the caller's own birds, together (0024).
+  'loft.arrives_at',
+  'loft.departs_at',
+  'loft.due_home_at',
   // `delivered_at` is the one receipt §8 allows: arrival.
   'messages.created_at',
   'messages.delivered_at',

@@ -10,11 +10,13 @@ const now = () => NOW;
 const utc = () => 0;
 const iso = (ms: number) => new Date(ms).toISOString();
 
-const row = (pigeon_id: string, name: string, available_at: string | null, is_alive = true): LoftRow => ({
+const row = (pigeon_id: string, name: string, due_home_at: string | null, is_alive = true): LoftRow => ({
   pigeon_id,
   name,
   is_alive,
-  available_at,
+  departs_at: null,
+  arrives_at: null,
+  due_home_at,
 });
 
 describe('LoftScreen', () => {
@@ -47,6 +49,17 @@ describe('LoftScreen', () => {
     expect(screen.getByText('Ash is due home at 6:20 AM tomorrow.')).toBeTruthy();
     // Sparrow is named once, by the empty line — not again on a line of its own.
     expect(screen.queryByText('Sparrow is due home at 6:20 PM.')).toBeNull();
+  });
+
+  it('[M0-34] a bird on its way to someone is due home when it has come all the way back, not when it arrives', async () => {
+    // Out at 06:00, there at 10:00, rests until 11:00, home at 15:00.
+    const out = {
+      ...row('p1', 'Wren', null),
+      departs_at: iso(Date.UTC(2026, 11, 22, 6, 0)),
+      arrives_at: iso(Date.UTC(2026, 11, 22, 10, 0)),
+    };
+    render(<LoftScreen deps={createFakeLoftDeps([out])} now={now} offsetMinutesAt={utc} />);
+    await waitFor(() => expect(screen.getByText('The loft is empty. Wren is due home at 3:00 PM.')).toBeTruthy());
   });
 
   it('[M3-04] a loft whose birds are all lost says only that it is empty', async () => {

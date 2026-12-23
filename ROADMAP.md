@@ -28,9 +28,9 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
-### [ ] M0-34 — The loft says when a bird is really due home
+### [x] M0-34 — The loft says when a bird is really due home
 
-**Status:** todo · **Size:** M · **Depends on:** M2-02, M3-04
+**Status:** done · **Size:** M · **Depends on:** M2-02, M3-04
 **Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
 
 **Why:** §5: "The loft is empty. Sparrow is due home at 6:20 AM." §7: a bird arrives,
@@ -48,10 +48,10 @@ still takes its *arrival* for that time, almost a day early on LA→NYC.
 - Do not say that a bird will not come back before the database does. No counts.
 
 **Acceptance criteria:**
-- [ ] a bird on its way out is due home after its arrival, its rest and the same way back
-- [ ] the time the loft gives does not change when the bird arrives
-- [ ] a doomed bird's line in the loft reads like any other until it falls
-- [ ] the loft lists the caller's own living birds and nobody else's
+- [x] a bird on its way out is due home after its arrival, its rest and the same way back
+- [x] the time the loft gives does not change when the bird arrives
+- [x] a doomed bird's line in the loft reads like any other until it falls
+- [x] the loft lists the caller's own living birds and nobody else's
 
 **Touches:** `packages/flight-sim/src/`, `supabase/migrations/` (new file),
 `supabase/tests/rls/`, `apps/mobile/src/data/loft.ts`

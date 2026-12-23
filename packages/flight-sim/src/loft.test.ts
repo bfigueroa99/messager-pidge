@@ -1,4 +1,6 @@
-import { loftStatus, type LoftBird } from './loft';
+import { HOME_REST_MS } from './constants';
+import { planFlight, planHomeLeg } from './plan';
+import { dueHomeAtMs, loftStatus, type LoftBird } from './loft';
 
 const T = Date.UTC(2026, 11, 22, 12, 0, 0);
 const HOUR = 3_600_000;
@@ -76,5 +78,19 @@ describe('loftStatus', () => {
   it('[M3-03] one living bird home is enough: a dead one beside it does not make the loft empty', () => {
     const s = loftStatus([bird('Wren', T + HOUR, false), bird('Ash', T - HOUR)], T);
     expect(s).toEqual({ birds: [{ name: 'Ash', state: 'home' }], empty: false, nextDue: null });
+  });
+});
+
+describe('dueHomeAtMs', () => {
+  it('[M0-34] a bird on its way out is due home after its arrival, its rest and the same way back', () => {
+    const LAX = { lat: 34.0522, lon: -118.2437 };
+    const NYC = { lat: 40.7128, lon: -74.006 };
+    const outbound = planFlight({ origin: LAX, destination: NYC, departsAtMs: 1_700_000_000_000, seed: 1 });
+    const { departsAtMs, arrivesAtMs } = outbound.pub;
+
+    expect(dueHomeAtMs({ departsAtMs: 0, arrivesAtMs: 4 * HOUR })).toBe(4 * HOUR + HOME_REST_MS + 4 * HOUR);
+    // What the engine then plans for it, to the millisecond.
+    const home = planHomeLeg({ outbound, seed: 1 });
+    expect(Math.abs(home!.pub.arrivesAtMs - dueHomeAtMs({ departsAtMs, arrivesAtMs }))).toBeLessThan(1);
   });
 });

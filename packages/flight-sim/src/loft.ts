@@ -1,12 +1,26 @@
+import { HOME_REST_MS } from './constants';
+
 /**
  * Who is home. PRODUCT.md §7, The Loft: a released bird is unavailable until
  * it is back; §5's row "The loft is empty. Sparrow is due home at 6:20 AM."
  * needs a rule for which bird is named. A component must not compute it.
  *
  * The engine does not decide *when* a bird is back. The caller supplies
- * `availableAtMs`: the outbound arrival while the bird is on its way out,
- * `pigeons.due_home_at` (M2-02) once it has arrived. The rule here is the same.
+ * `availableAtMs`: `dueHomeAtMs` while the bird is on its way out,
+ * `pigeons.due_home_at` (M2-02) once it has arrived.
  */
+
+/**
+ * When a bird that is out will be home again: once it has arrived, rested and
+ * flown the same way back (PRODUCT.md §7).
+ *
+ * Told from the flight's two public times and nothing else, so it is the same for
+ * every bird, whatever is to become of it (INV-5). It is also what `planHomeLeg`
+ * plans, so the time does not change when the bird arrives.
+ */
+export function dueHomeAtMs(flight: { readonly departsAtMs: number; readonly arrivesAtMs: number }): number {
+  return flight.arrivesAtMs + HOME_REST_MS + (flight.arrivesAtMs - flight.departsAtMs);
+}
 
 /** A bird as the loft sees it. `availableAtMs` null: never flown, or back. */
 export interface LoftBird {

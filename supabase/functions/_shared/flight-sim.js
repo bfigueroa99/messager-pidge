@@ -699,6 +699,9 @@ function dispatches(flight, places, nowMs, options = {}) {
 }
 
 // packages/flight-sim/src/loft.ts
+function dueHomeAtMs(flight) {
+  return flight.arrivesAtMs + HOME_REST_MS + (flight.arrivesAtMs - flight.departsAtMs);
+}
 function requireFinite(value, what) {
   if (!Number.isFinite(value)) throw new RangeError(`loftStatus: ${what} must be a finite epoch ms, got ${value}`);
 }
@@ -874,6 +877,7 @@ export {
   deathProbability,
   densify,
   dispatches,
+  dueHomeAtMs,
   durationMs,
   effectiveSpeedKmh,
   endLabelPaddingRatio,

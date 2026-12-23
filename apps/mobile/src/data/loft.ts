@@ -1,16 +1,24 @@
-import { formatDueAt, loftStatus } from '@pidge/flight-sim';
+import { dueHomeAtMs, formatDueAt, loftStatus } from '@pidge/flight-sim';
 
 /**
- * One of the caller's birds, as the loft reads it. `available_at` is when it
- * is back: today the arrival of the flight it is on (the reaper frees a bird
- * the instant it lands, `0006`); once M2-02 lands (Q-006), the landing at
- * home. `null` for a bird that is not out.
+ * One row of `public.loft` (`supabase/migrations/0024_loft_view.sql`): one of
+ * the caller's birds. The two flight times are there while it is on its way to
+ * someone, `due_home_at` once it has arrived and is coming back, and none of the
+ * three when it is home.
  */
 export interface LoftRow {
   readonly pigeon_id: string;
   readonly name: string;
   readonly is_alive: boolean;
-  readonly available_at: string | null;
+  readonly departs_at: string | null;
+  readonly arrives_at: string | null;
+  readonly due_home_at: string | null;
+}
+
+function availableAtMs({ departs_at, arrives_at, due_home_at }: LoftRow): number | null {
+  if (due_home_at !== null) return Date.parse(due_home_at);
+  if (departs_at === null || arrives_at === null) return null;
+  return dueHomeAtMs({ departsAtMs: Date.parse(departs_at), arrivesAtMs: Date.parse(arrives_at) });
 }
 
 /** One line per living bird, already in words, plus the §5 empty line. */
@@ -37,7 +45,7 @@ export function toLoftView(
     rows.map((r) => ({
       name: r.name,
       isAlive: r.is_alive,
-      availableAtMs: r.available_at === null ? null : Date.parse(r.available_at),
+      availableAtMs: availableAtMs(r),
     })),
     nowMs,
   );
