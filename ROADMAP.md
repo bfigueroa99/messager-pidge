@@ -28,6 +28,92 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
+### [ ] M0-40 — The person written to sees nothing until a bird lands
+
+**Status:** todo · **Size:** M · **Depends on:** M2-09
+**Found by:** AUDIT, iteration 86 (`docs/AUDIT.md`)
+
+**Why:** §6: "The recipient never learns the message existed." `Q-007` left open
+whether they may see `outcome = 'lost'`; the answer of 2026-12-23 is that a bird is
+told of only when it lands. But RLS still gives the recipient the `flights` row and
+the `messages` row from the moment of release: that a bird is coming, from whom,
+when it is due, and in the end that it was lost.
+
+**Do:**
+- The recipient reads a flight, its message and its events only once it has been
+  delivered (`flight_delivered_to_recipient`, which does not wait for the reaper).
+- The sender's side does not change.
+- Three older tests read the row as the recipient. Each is rewritten to expect no
+  row, which is stricter; none is dropped.
+
+**Do NOT:**
+- Do not tell the recipient, in any answer, that a bird is on its way or was lost.
+
+**Acceptance criteria:**
+- [ ] the recipient of a bird in the air reads no flight, no message and no event of it
+- [ ] the recipient of a lost bird never reads that there was one
+- [ ] once it lands the recipient reads the flight, the message and the note, with the reaper never run
+- [ ] the sender reads what they read before
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M0-41 — Only one bird is ever spared
+
+**Status:** todo · **Size:** S · **Depends on:** M0-37, M1-10
+**Found by:** AUDIT, iteration 86 (`docs/AUDIT.md`)
+
+**Why:** §6: a person's "first-ever flight never dies". `hasEverReleased` asks whether
+the sender has a flight today. Deleting an account now deletes the flights to it, so
+somebody whose only correspondent has left is given a second bird that cannot die.
+Two releases sent together both find no flight, and both birds are spared.
+
+**Do:**
+- The database remembers, on the sender, that a bird has been released, and
+  `release_pigeon` is where it is decided: a release planned as the first that turns
+  out not to be is refused as one that can be tried again.
+- No client can read or write what is remembered.
+
+**Do NOT:**
+- Do not keep anything of the flight or of who it went to.
+
+**Acceptance criteria:**
+- [ ] a person whose only flights went with a deleted account is not spared again
+- [ ] of two releases planned as a first bird, only one is taken
+- [ ] no client can read or change whether a person has released a bird
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
+`supabase/functions/release-pigeon/`
+
+---
+
+### [ ] M0-42 — What a client may write is a list
+
+**Status:** todo · **Size:** S · **Depends on:** M0-35
+**Found by:** AUDIT, iteration 86 (`docs/AUDIT.md`)
+
+**Why:** `anon` and `authenticated` still hold insert, update and delete on `flights`,
+`messages`, `message_bodies`, `pigeons` and four more tables. No policy lets them
+use it, so nothing is open today; one policy written too wide would open it. INV-2
+and INV-5 should not hang on the absence of a line.
+
+**Do:**
+- Revoke every write no policy needs, and every read from `anon`.
+- A test that reads the catalogue and compares it with the whole list of what each
+  role may read, write and call.
+
+**Do NOT:**
+- Do not change what any screen can do.
+
+**Acceptance criteria:**
+- [ ] what a signed-in person may read, write and call is exactly the list in the test
+- [ ] a signed-out visitor may read, write and call nothing
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
 ### [ ] M0-38 — The loft kept is the last city chosen
 
 **Status:** todo · **Size:** S · **Depends on:** M1-03
