@@ -110,7 +110,7 @@ has a placeholder and no name.
 ### [ ] M0-37 — Leaving takes a person's data with them
 
 **Status:** blocked · **Size:** M · **Depends on:** M0-05
-**Blocked by:** Q-008 — what becomes of the birds and letters of somebody who leaves.
+**Blocked by:** Q-008 (answered: everything goes, delivered letters included).
 **Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
 
 **Why:** §5 names "data-deletion screens" and §9 calls this "not a toy's threat
@@ -2639,28 +2639,29 @@ two; the third does not exist, and nothing stops a fourth kind being added.
 
 ---
 
-### [ ] M2-09 — A pigeon is arriving for you
+### [ ] M2-09 — Both people are told when a pigeon lands
 
 **Status:** blocked · **Size:** S · **Depends on:** M2-08 · **Proposed:** 2026-12-22T12:00:00Z
 **From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
-**Blocked by:** Q-007
+**Blocked by:** Q-007 (answered)
 
-**Why:** Pillar 5's third notification. Split from M2-08 (iteration 54): sent
-at release it tells a recipient that a bird which will die existed, which §6
-forbids and the `[M0-05]` tests pin; sent only for survivors it leaks the
-fate (INV-5). A person decides which promise gives way.
+**Why:** Pillar 5's third notification. Sent at release it would tell a recipient
+that a bird which will die existed (§6), and sent only for survivors it would leak
+the fate (INV-5). The owner chose (c): it is told at landing.
 
-**Do:** whatever Q-007's answer says. If (a): an after-insert trigger on
-`flights` queuing one identical `arriving` push per flight, with
-`data.flight_id` so 0013's block trigger applies, and a unique partial index
-for "once".
+**Do:**
+- The reaper queues two notices for a bird that has landed: to the recipient, that
+  a pigeon has arrived for them, as today; to the sender, that theirs arrived.
 
-**Do NOT:** queue it later than release or only for some flights (INV-5).
-Do not edit the `[M0-05]` tests without the answer saying so.
+**Do NOT:**
+- Nothing at release, and nothing about a loss to anybody but its sender. Weaken no
+  `[M0-05]` test: where one counts a single notice per delivered flight, it counts
+  the recipient's.
 
 **Acceptance criteria:**
-- [ ] the recipient is told a pigeon is arriving, once, whatever its fate
-- [ ] a bird from someone the recipient has blocked does not announce itself
+- [ ] when a bird lands its sender and its recipient are each told once
+- [ ] until it lands, and if it never does, the recipient is told nothing
+- [ ] a bird from someone the recipient has blocked does not announce itself to them
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 

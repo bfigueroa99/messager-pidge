@@ -215,7 +215,7 @@ already exists.
 fixed rest of one hour, `HOME_REST_MS`. A person changes it by changing that
 constant.
 
-## Q-007 — [open] — iteration 54 — item M2-09
+## Q-007 — [answered] — iteration 54 — item M2-09
 **Question:** Should the recipient be told "a pigeon is arriving for you" when the bird will die on the way?
 
 **Why blocking:** PRODUCT.md §4 pillar 5 lists the notice; §6 says death visibility is sender only — "the recipient never learns the message existed" — and the `[M0-05]` tests pin that. Announcing every bird at release tells the recipient a lost message existed; announcing only the ones that will live leaks the fate before it happens (INV-5). No timing satisfies both.
@@ -231,11 +231,13 @@ arrived", reads as the *sender's* — it is their pigeon. The reaper sends
 to the recipient, both at landing. The `[M0-05]` tests count one push per
 delivered flight, so this too is a person's call.
 
-**Answer:**
+**Answer:** (c), chosen by the owner on 2026-12-23: tell the recipient only once the
+bird has landed, and tell the sender then that their pigeon arrived. A loss stays
+the sender's alone.
 
 ---
 
-## Q-008 — [open] — iteration 76 — item M0-37
+## Q-008 — [answered] — iteration 76 — item M0-37
 **Question:** When somebody deletes their account, what becomes of the birds and letters they sent and received?
 
 **Why blocking:** today the deletion fails outright: `flights` refers to both
@@ -253,4 +255,6 @@ happens to people's letters, and it cannot be taken back once it has run. If ask
 (a): it is what "delete my account" means, it holds the least, and the app stores
 expect it.
 
-**Answer:**
+**Answer:** (a), chosen by the owner on 2026-12-23: everything goes, the letters they
+had already delivered included, and a bird that was on its way to them comes home
+to its owner by itself.
