@@ -1,7 +1,8 @@
-import { execFile, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execFile } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { cloneWorkers, createLoopOrigin, git, GIT_ENV, LOOP_BRANCH, loopFiles, todo, type LoopOrigin } from './fixtures/loop-origin';
 
 /**
  * `scripts/loop-claim.mjs` against a real git origin in a temp directory:
@@ -11,7 +12,6 @@ import { join } from 'node:path';
  */
 
 const SCRIPT = join(__dirname, '..', 'scripts', 'loop-claim.mjs');
-const LOOP_BRANCH = 'claude/app-development-loop-szg7yj';
 
 interface ClaimResult {
   claimed: string | null;
@@ -19,57 +19,10 @@ interface ClaimResult {
   decision?: { action: string; reason: string };
 }
 
-function git(cwd: string, ...args: string[]): string {
-  return execFileSync(
-    'git',
-    ['-c', 'user.name=loop', '-c', 'user.email=loop@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main', '-C', cwd, ...args],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_ALLOW_PROTOCOL: 'file' } },
-  ).trim();
-}
-
-const todo = (id: string, deps = 'none'): string =>
-  `### [ ] ${id} — Fixture ${id}\n\n**Status:** todo · **Size:** S · **Depends on:** ${deps}\n\n---\n\n`;
-
 /** A bare origin whose loop branch holds `roadmap`, and `n` clones of it. */
-function setup(roadmap: string, maxParallel: number, n: number): { root: string; origin: string; clones: string[] } {
-  const root = mkdtempSync(join(tmpdir(), 'loop-claim-'));
-  const origin = join(root, 'origin.git');
-  const seed = join(root, 'seed');
-  git(root, 'init', '--bare', '-q', origin);
-  git(root, 'clone', '-q', origin, seed);
-  git(seed, 'checkout', '-q', '-b', LOOP_BRANCH);
-  mkdirSync(join(seed, '.loop'));
-  mkdirSync(join(seed, 'docs'));
-  const state = {
-    version: 1,
-    paused: false,
-    iteration: 10,
-    current_item: null,
-    claimed_at: null,
-    claimed_by: null,
-    consecutive_failures: 0,
-    last_hardening_iteration: 9,
-    last_audit_iteration: 9,
-    test_count_floor: 0,
-    max_parallel: maxParallel,
-    branch: LOOP_BRANCH,
-    budget: { max_iterations: 60, stop_after: '2030-01-01T00:00:00Z' },
-  };
-  writeFileSync(join(seed, '.loop', 'state.json'), JSON.stringify(state, null, 2));
-  writeFileSync(join(seed, 'ROADMAP.md'), `# Roadmap\n\n${roadmap}`);
-  writeFileSync(join(seed, 'docs', 'QUESTIONS.md'), '# Questions\n');
-  writeFileSync(join(seed, 'docs', 'PRODUCT.md'), '# Loft\n\n## 7. The mechanics we add\n');
-  git(seed, 'add', '-A');
-  git(seed, 'commit', '-q', '-m', 'M0-01: bootstrap');
-  git(seed, 'push', '-q', 'origin', LOOP_BRANCH);
-  const clones = Array.from({ length: n }, (_, i) => {
-    const dir = join(root, `w${i + 1}`);
-    git(root, 'clone', '-q', '-b', LOOP_BRANCH, origin, dir);
-    git(dir, 'config', 'user.name', `w${i + 1}`);
-    git(dir, 'config', 'user.email', `w${i + 1}@example.invalid`);
-    return dir;
-  });
-  return { root, origin, clones };
+function setup(roadmap: string, maxParallel: number, n: number): LoopOrigin & { clones: string[] } {
+  const at = createLoopOrigin(loopFiles(roadmap, { max_parallel: maxParallel }));
+  return { ...at, clones: cloneWorkers(at, n) };
 }
 
 /** Run loop-claim in every clone at once. */
@@ -83,7 +36,7 @@ function race(clones: string[]): Promise<Array<{ code: number; result: ClaimResu
             [SCRIPT],
             {
               encoding: 'utf8',
-              env: { ...process.env, GIT_ALLOW_PROTOCOL: 'file', LOOP_ROOT: dir, LOOP_RUN_ID: `w${i + 1}`, LOOP_MAX_PARALELO: '', LOOP_CLAIM_RETRIES: '10' },
+              env: { ...GIT_ENV, LOOP_ROOT: dir, LOOP_RUN_ID: `w${i + 1}`, LOOP_CLAIM_RETRIES: '10' },
             },
             (err, stdout) => {
               const code = err === null ? 0 : typeof err.code === 'number' ? err.code : 1;

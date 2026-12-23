@@ -1,7 +1,8 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { createLoopOrigin, git, LOOP_BRANCH } from './fixtures/loop-origin';
 
 /**
  * `scripts/loop-orphans.mjs` against a real git origin in a temp directory,
@@ -11,7 +12,6 @@ import { join } from 'node:path';
  */
 
 const SCRIPT = join(__dirname, '..', 'scripts', 'loop-orphans.mjs');
-const LOOP_BRANCH = 'claude/app-development-loop-szg7yj';
 
 interface Orphan {
   branch: string;
@@ -21,32 +21,16 @@ interface Orphan {
   items: string[];
 }
 
-function git(cwd: string, ...args: string[]): string {
-  return execFileSync(
-    'git',
-    ['-c', 'user.name=loop', '-c', 'user.email=loop@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main', '-C', cwd, ...args],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-  ).trim();
-}
-
 const roadmap = (m901: string): string =>
   `# Roadmap\n\n### [${m901 === 'done' ? 'x' : ' '}] M9-01 — Fixture item\n\n**Status:** ${m901} · **Size:** S · **Depends on:** none\n`;
 
 /** A bare origin plus a clone whose loop branch holds M9-01 as todo. */
 function setup(): { root: string; work: string } {
-  const root = mkdtempSync(join(tmpdir(), 'loop-orphans-'));
-  const origin = join(root, 'origin.git');
-  const work = join(root, 'work');
-  git(root, 'init', '--bare', '-q', origin);
-  git(root, 'clone', '-q', origin, work);
-  git(work, 'checkout', '-q', '-b', LOOP_BRANCH);
-  mkdirSync(join(work, '.loop'));
-  writeFileSync(join(work, '.loop', 'state.json'), JSON.stringify({ branch: LOOP_BRANCH }));
-  writeFileSync(join(work, 'ROADMAP.md'), roadmap('todo'));
-  git(work, 'add', '-A');
-  git(work, 'commit', '-q', '-m', 'M0-01: bootstrap');
-  git(work, 'push', '-q', 'origin', LOOP_BRANCH);
-  return { root, work };
+  const { root, seed } = createLoopOrigin({
+    '.loop/state.json': JSON.stringify({ branch: LOOP_BRANCH }),
+    'ROADMAP.md': roadmap('todo'),
+  });
+  return { root, work: seed };
 }
 
 /** An iteration that claims M9-01 and lands it, on `branch`. */

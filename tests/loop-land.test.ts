@@ -1,7 +1,8 @@
-import { execFile, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execFile } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { cloneWorkers, createLoopOrigin, git, GIT_ENV, LOOP_BRANCH, loopFiles, todo, type LoopOrigin } from './fixtures/loop-origin';
 
 /**
  * `scripts/loop-land.mjs` against a real git origin in a temp directory: two
@@ -10,8 +11,6 @@ import { join } from 'node:path';
  */
 
 const SCRIPTS = join(__dirname, '..', 'scripts');
-const LOOP_BRANCH = 'claude/app-development-loop-szg7yj';
-const GIT_ENV = { ...process.env, GIT_ALLOW_PROTOCOL: 'file', LOOP_MAX_PARALELO: '' };
 
 interface Result {
   landed?: string | null;
@@ -21,58 +20,17 @@ interface Result {
   conflicts?: string[];
 }
 
-function git(cwd: string, ...args: string[]): string {
-  return execFileSync(
-    'git',
-    ['-c', 'user.name=loop', '-c', 'user.email=loop@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main', '-C', cwd, ...args],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: GIT_ENV },
-  ).trim();
-}
-
-const todo = (id: string): string => `### [ ] ${id} — Fixture ${id}\n\n**Status:** todo · **Size:** S · **Depends on:** none\n\n---\n\n`;
-
-function setup(n: number, stateOverrides: Record<string, unknown> = {}): { root: string; origin: string; clones: string[] } {
-  const root = mkdtempSync(join(tmpdir(), 'loop-land-'));
-  const origin = join(root, 'origin.git');
-  const seed = join(root, 'seed');
-  git(root, 'init', '--bare', '-q', origin);
-  git(root, 'clone', '-q', origin, seed);
-  git(seed, 'checkout', '-q', '-b', LOOP_BRANCH);
-  mkdirSync(join(seed, '.loop'));
-  mkdirSync(join(seed, 'docs'));
-  const state = {
-    version: 1,
-    paused: false,
-    iteration: 10,
-    current_item: null,
-    claimed_at: null,
-    claimed_by: null,
-    max_parallel: 3,
-    last_outcome: 'bootstrap',
-    consecutive_failures: 1,
-    last_hardening_iteration: 9,
-    last_audit_iteration: 9,
-    test_count_floor: 0,
-    branch: LOOP_BRANCH,
-    budget: { max_iterations: 60, stop_after: '2030-01-01T00:00:00Z' },
-    ...stateOverrides,
-  };
-  writeFileSync(join(seed, '.loop', 'state.json'), `${JSON.stringify(state, null, 2)}\n`);
-  writeFileSync(join(seed, 'ROADMAP.md'), `# Roadmap\n\n${todo('M9-01')}${todo('M9-02')}${todo('M9-03')}`);
-  writeFileSync(join(seed, 'docs', 'QUESTIONS.md'), '# Questions\n');
-  writeFileSync(join(seed, 'docs', 'PRODUCT.md'), '# Loft\n\n## 7. The mechanics we add\n');
-  writeFileSync(join(seed, 'shared.txt'), 'one line everyone edits\n');
-  git(seed, 'add', '-A');
-  git(seed, 'commit', '-q', '-m', 'M0-01: bootstrap');
-  git(seed, 'push', '-q', 'origin', LOOP_BRANCH);
-  const clones = Array.from({ length: n }, (_, i) => {
-    const dir = join(root, `w${i + 1}`);
-    git(root, 'clone', '-q', '-b', LOOP_BRANCH, origin, dir);
-    git(dir, 'config', 'user.name', `w${i + 1}`);
-    git(dir, 'config', 'user.email', `w${i + 1}@example.invalid`);
-    return dir;
+function setup(n: number, stateOverrides: Record<string, unknown> = {}): LoopOrigin & { clones: string[] } {
+  const at = createLoopOrigin({
+    ...loopFiles(`${todo('M9-01')}${todo('M9-02')}${todo('M9-03')}`, {
+      max_parallel: 3,
+      last_outcome: 'bootstrap',
+      consecutive_failures: 1,
+      ...stateOverrides,
+    }),
+    'shared.txt': 'one line everyone edits\n',
   });
-  return { root, origin, clones };
+  return { ...at, clones: cloneWorkers(at, n) };
 }
 
 function run(script: string, dir: string, args: string[] = []): Promise<{ code: number; result: Result }> {
