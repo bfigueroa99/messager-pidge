@@ -1,26 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { AccessibilityInfo } from 'react-native';
-import { arcSegments, flightStateAt, projectPoint, type PublicFlight, type Viewport } from '@pidge/flight-sim';
+import { arcSegments, flightStateAt, projectPoint } from '@pidge/flight-sim';
 
+import { FLIGHT, T0, VIEWPORT } from './__fixtures__/la-to-nyc';
 import { FlightScreen, PADDING_RATIO } from './FlightScreen';
-
-const T0 = 1_700_000_000_000;
-
-// Same fixture shape as FlightCard.test.tsx's own FLIGHT constant — a
-// PublicFlight, not a real planFlight() output, since this screen only ever
-// consumes the public half.
-const FLIGHT: PublicFlight = {
-  origin: { lat: 34.0522, lon: -118.2437 },
-  destination: { lat: 40.7128, lon: -74.006 },
-  departsAtMs: T0,
-  arrivesAtMs: T0 + 79_380_000,
-  distanceKm: 3936,
-  initialBearingDeg: 66,
-  effectiveSpeedKmh: 178.3,
-  simVersion: 1,
-};
-
-const VIEWPORT: Viewport = { width: 393, height: 400 };
 
 function expectedMarker(nowMs: number) {
   const state = flightStateAt(FLIGHT, nowMs);

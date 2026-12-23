@@ -7,17 +7,8 @@ import { realComposeDeps } from '../../data/compose-deps';
 import { ReleaseFailure } from '../../data/release-failure';
 import { contrastRatio, toHex } from '../theme/__fixtures__/contrast';
 import { COLORS } from '../theme/tokens';
+import { deferred } from './__fixtures__/deferred';
 import { ComposeScreen, type ComposeDeps, type ComposeReleaseResult } from './ComposeScreen';
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
 
 const RESULT: ComposeReleaseResult = {
   flightId: 'flight-1',

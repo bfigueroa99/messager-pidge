@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import type { City } from '../../data/cities';
 import { IN_FICTION_WORDS } from '../copy/in-fiction-words';
+import { deferred } from './__fixtures__/deferred';
 import { LoftPicker, type LoftPickerDeps } from './LoftPicker';
 
 const SPRINGFIELD_IL: City = {
@@ -23,16 +24,6 @@ const SPRINGFIELD_MA: City = {
   population: 155929,
 };
 const FIXTURE_CITIES: City[] = [SPRINGFIELD_IL, SPRINGFIELD_MA];
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
 
 describe('LoftPicker', () => {
   it('[M1-03] renders the plain-English title, privacy note and search field — no in-fiction language', () => {

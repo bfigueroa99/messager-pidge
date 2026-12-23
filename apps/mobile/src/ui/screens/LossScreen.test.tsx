@@ -1,23 +1,9 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
-import type { PublicFlight, Viewport } from '@pidge/flight-sim';
+import type { PublicFlight } from '@pidge/flight-sim';
 
 import { createFakeResolutionDeps, type ResolutionResult } from '../../data/resolution-deps';
+import { FLIGHT, T0, VIEWPORT } from './__fixtures__/la-to-nyc';
 import { LossScreen } from './LossScreen';
-
-const T0 = 1_700_000_000_000;
-
-const FLIGHT: PublicFlight = {
-  origin: { lat: 34.0522, lon: -118.2437 },
-  destination: { lat: 40.7128, lon: -74.006 },
-  departsAtMs: T0,
-  arrivesAtMs: T0 + 79_380_000,
-  distanceKm: 3936,
-  initialBearingDeg: 66,
-  effectiveSpeedKmh: 178.3,
-  simVersion: 1,
-};
-
-const VIEWPORT: Viewport = { width: 393, height: 400 };
 
 const DIED_RESULT: ResolutionResult = {
   outcome: 'died',
