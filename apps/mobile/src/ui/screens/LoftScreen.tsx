@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useCallback } from 'react';
+import { ScrollView, Text } from 'react-native';
 
-import { toLoftView, type LoftView } from '../../data/loft';
+import { toLoftView } from '../../data/loft';
 import type { LoftDeps } from '../../data/loft-deps';
+import { useLoad } from '../../data/use-load';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
-import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
 export interface LoftScreenProps {
@@ -15,8 +14,6 @@ export interface LoftScreenProps {
   readonly offsetMinutesAt: (epochMs: number) => number;
 }
 
-type Load = { readonly state: 'loading' } | { readonly state: 'offline' } | { readonly state: 'ready'; readonly view: LoftView };
-
 /**
  * `[M3-04]` The loft (PRODUCT.md §7): each bird by name, home or due back, and
  * §5's "The loft is empty. Sparrow is due home at 6:20 AM." when none is home.
@@ -24,47 +21,34 @@ type Load = { readonly state: 'loading' } | { readonly state: 'offline' } | { re
  * counts, progress bars or percentages (§6).
  */
 export function LoftScreen({ deps, now, offsetMinutesAt }: LoftScreenProps) {
-  const [load, setLoad] = useState<Load>({ state: 'loading' });
-
-  useEffect(() => {
-    let live = true;
-    // A row the engine refuses (a malformed time) reads as unreachable too,
-    // never as a loading screen that never ends: the catch is after the then.
-    deps
-      .list()
-      .then((rows) => {
-        const view = toLoftView(rows, now(), offsetMinutesAt);
-        if (live) setLoad({ state: 'ready', view });
-      })
-      .catch(() => {
-        if (live) setLoad({ state: 'offline' });
-      });
-    return () => {
-      live = false;
-    };
-  }, [deps, now, offsetMinutesAt]);
+  const load = useLoad(
+    useCallback(
+      () => deps.list().then((rows) => toLoftView(rows, now(), offsetMinutesAt)),
+      [deps, now, offsetMinutesAt],
+    ),
+  );
 
   return (
     <ScrollView style={sharedStyles.screen} testID="loft-screen">
-      <Text style={styles.title}>{t({ key: 'loftTitle' })}</Text>
+      <Text style={sharedStyles.title}>{t({ key: 'loftTitle' })}</Text>
       {load.state === 'offline' && (
-        <Text {...ALERT} style={styles.line}>
+        <Text {...ALERT} style={sharedStyles.line}>
           {t({ key: 'offline' })}
         </Text>
       )}
-      {load.state === 'ready' && load.view.empty?.state === 'due' && (
-        <Text style={styles.line}>{t({ key: 'loftEmpty', birdName: load.view.empty.name, dueAt: load.view.empty.dueAt })}</Text>
+      {load.state === 'ready' && load.value.empty?.state === 'due' && (
+        <Text style={sharedStyles.line}>{t({ key: 'loftEmpty', birdName: load.value.empty.name, dueAt: load.value.empty.dueAt })}</Text>
       )}
-      {load.state === 'ready' && load.view.empty?.state === 'none' && (
-        <Text style={styles.line}>{t({ key: 'loftEmptyNoneDue' })}</Text>
+      {load.state === 'ready' && load.value.empty?.state === 'none' && (
+        <Text style={sharedStyles.line}>{t({ key: 'loftEmptyNoneDue' })}</Text>
       )}
       {load.state === 'ready' &&
-        load.view.birds
+        load.value.birds
           // When the loft is empty its line already names the bird due first;
           // that bird's own line would say the same sentence again.
-          .filter((bird) => !(load.view.empty?.state === 'due' && bird.id === load.view.empty.id))
+          .filter((bird) => !(load.value.empty?.state === 'due' && bird.id === load.value.empty.id))
           .map((bird) => (
-          <Text key={bird.id} style={styles.line}>
+          <Text key={bird.id} style={sharedStyles.line}>
             {bird.state === 'home'
               ? t({ key: 'loftBirdHome', birdName: bird.name })
               : t({ key: 'loftBirdAway', birdName: bird.name, dueAt: bird.dueAt })}
@@ -73,18 +57,3 @@ export function LoftScreen({ deps, now, offsetMinutesAt }: LoftScreenProps) {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    marginBottom: SPACING.md,
-  },
-  line: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    marginBottom: SPACING.sm,
-  },
-});

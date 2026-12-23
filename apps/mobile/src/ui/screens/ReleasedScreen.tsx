@@ -29,7 +29,7 @@ export function ReleasedScreen({ recipientName, result, offsetMinutesAt, onSeeIn
 
   return (
     <View style={sharedStyles.screen} testID="released-screen">
-      <Text style={styles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
+      <Text style={sharedStyles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
       <View ref={statementRef} tabIndex={-1} accessible style={styles.statement}>
         <Text style={styles.statementText}>
           {t({
@@ -47,12 +47,6 @@ export function ReleasedScreen({ recipientName, result, offsetMinutesAt, onSeeIn
 }
 
 const styles = StyleSheet.create({
-  title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.title2,
-    marginBottom: SPACING.md,
-  },
   statement: {
     marginBottom: SPACING.lg,
   },

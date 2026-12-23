@@ -8,6 +8,8 @@ import { FONT_FAMILIES, FONT_SIZES } from './typography';
  * independently, byte-identically defined in both `LoftPicker.tsx` (`M1-03`)
  * and `ComposeScreen.tsx` (`M1-07`) — pulled out here once a second copy made
  * it a real duplication rather than a coincidence, per `docs/LOOP.md` §6.
+ * `title` and `line` were copied by five more screens, two sizes of title among
+ * them, before they came here too.
  * `button` followed when `ReleasedScreen` (`M5-02`) needed `ComposeScreen`'s.
  */
 export const sharedStyles = StyleSheet.create({
@@ -15,6 +17,20 @@ export const sharedStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.paper,
     padding: SPACING.md,
+  },
+  /** What a screen is called, at the top of it. */
+  title: {
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.dispatch,
+    fontSize: FONT_SIZES.title2,
+    marginBottom: SPACING.md,
+  },
+  /** One sentence of the dispatch, on its own line. */
+  line: {
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.dispatch,
+    fontSize: FONT_SIZES.body,
+    marginBottom: SPACING.sm,
   },
   /** A button that is neither the primary one nor the irreversible one. */
   button: {

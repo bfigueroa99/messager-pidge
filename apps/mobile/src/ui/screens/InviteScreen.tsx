@@ -83,16 +83,16 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
 
   return (
     <ScrollView style={sharedStyles.screen} testID="invite-screen">
-      <Text style={styles.title}>{t({ key: 'inviteTitle' })}</Text>
-      <Pressable accessibilityRole="button" onPress={make} disabled={busy} style={styles.button}>
-        <Text style={styles.line}>{t({ key: 'inviteMakeLabel' })}</Text>
+      <Text style={sharedStyles.title}>{t({ key: 'inviteTitle' })}</Text>
+      <Pressable accessibilityRole="button" onPress={make} disabled={busy} style={sharedStyles.button}>
+        <Text style={sharedStyles.buttonLabel}>{t({ key: 'inviteMakeLabel' })}</Text>
       </Pressable>
       {link !== null && (
         <>
-          <Text selectable style={styles.line} testID="invite-link">
+          <Text selectable style={sharedStyles.line} testID="invite-link">
             {link}
           </Text>
-          <Text style={styles.line}>{t({ key: 'inviteLinkNote' })}</Text>
+          <Text style={sharedStyles.line}>{t({ key: 'inviteLinkNote' })}</Text>
         </>
       )}
       <TextInput
@@ -103,19 +103,19 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
         autoCorrect={false}
         style={styles.input}
       />
-      <Pressable accessibilityRole="button" onPress={accept} disabled={busy} style={styles.button}>
-        <Text style={styles.line}>{t({ key: 'inviteAcceptLabel' })}</Text>
+      <Pressable accessibilityRole="button" onPress={accept} disabled={busy} style={sharedStyles.button}>
+        <Text style={sharedStyles.buttonLabel}>{t({ key: 'inviteAcceptLabel' })}</Text>
       </Pressable>
       {notice !== null && (
         <View {...ALERT}>
           {notice === 'offline' && (
             <>
-              <Text style={styles.line}>{t({ key: 'offline' })}</Text>
-              <Text style={styles.line}>{t({ key: 'checkConnection' })}</Text>
+              <Text style={sharedStyles.line}>{t({ key: 'offline' })}</Text>
+              <Text style={sharedStyles.line}>{t({ key: 'checkConnection' })}</Text>
             </>
           )}
-          {notice === 'notALink' && <Text style={styles.line}>{t({ key: 'inviteNotALink' })}</Text>}
-          {notice === 'cannotBeUsed' && <Text style={styles.line}>{t({ key: 'inviteCannotBeUsed' })}</Text>}
+          {notice === 'notALink' && <Text style={sharedStyles.line}>{t({ key: 'inviteNotALink' })}</Text>}
+          {notice === 'cannotBeUsed' && <Text style={sharedStyles.line}>{t({ key: 'inviteCannotBeUsed' })}</Text>}
         </View>
       )}
     </ScrollView>
@@ -123,18 +123,6 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
 }
 
 const styles = StyleSheet.create({
-  title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    marginBottom: SPACING.md,
-  },
-  line: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    marginBottom: SPACING.sm,
-  },
   input: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
@@ -144,10 +132,5 @@ const styles = StyleSheet.create({
     minHeight: TOUCH_TARGET,
     padding: SPACING.sm,
     marginBottom: SPACING.sm,
-  },
-  button: {
-    minHeight: TOUCH_TARGET,
-    justifyContent: 'center',
-    paddingVertical: SPACING.sm,
   },
 });

@@ -31,7 +31,7 @@ export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProp
 
   return (
     <ScrollView style={sharedStyles.screen} testID="in-flight-screen">
-      <Text style={styles.title}>{t({ key: 'inFlightTitle' })}</Text>
+      <Text style={sharedStyles.title}>{t({ key: 'inFlightTitle' })}</Text>
       {load.state === 'offline' && (
         <Text {...ALERT} style={styles.line}>
           {t({ key: 'offline' })}
@@ -55,12 +55,6 @@ export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProp
 }
 
 const styles = StyleSheet.create({
-  title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.title2,
-    marginBottom: SPACING.md,
-  },
   line: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,

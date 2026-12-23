@@ -163,7 +163,7 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
 
   return (
     <View style={sharedStyles.screen}>
-      <Text style={styles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
+      <Text style={sharedStyles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
       {failure !== null ? (
         <View {...ALERT}>
           {failure === 'refused' ? (
@@ -240,12 +240,6 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
 }
 
 const styles = StyleSheet.create({
-  title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.title2,
-    marginBottom: SPACING.md,
-  },
   input: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
