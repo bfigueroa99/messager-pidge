@@ -88,9 +88,9 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
-### [ ] M0-45 — The feed says "over" only of what the bird was over
+### [x] M0-45 — The feed says "over" only of what the bird was over
 
-**Status:** todo · **Size:** S · **Depends on:** M6-04
+**Status:** done · **Size:** S · **Depends on:** M6-04
 **Found by:** M6-04, iteration 102 (`docs/journal/`)
 
 **Why:** from Los Angeles to New York the feed reads "Over Phoenix, AZ." for a bird 318 km
@@ -107,8 +107,8 @@ from Phoenix, on the same screen where the card, for the same moment, would read
 - "Released from" stays: a loft is in the city it was set to.
 
 **Acceptance criteria:**
-- [ ] a report says "Over" only within the reach the card allows, and otherwise how far
-- [ ] the feed and the card say the same of the same moment
+- [x] a report says "Over" only within the reach the card allows, and otherwise how far
+- [x] the feed and the card say the same of the same moment
 
 **Touches:** `packages/flight-sim/src/passage.ts`, its tests, `PassageFeed.tsx`
 

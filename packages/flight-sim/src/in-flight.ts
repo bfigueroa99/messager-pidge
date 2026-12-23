@@ -57,6 +57,17 @@ export function whereabouts(
   nowMs: number,
   unit: 'imperial' | 'metric',
 ): string | null {
+  return nearestNote(flight, places, nowMs, unit)?.note ?? null;
+}
+
+/** `whereabouts`, and the place it names — for the feed, which skips one it has
+ * just named (M0-45). */
+export function nearestNote<T extends DispatchPlace>(
+  flight: PublicFlight,
+  places: readonly T[],
+  nowMs: number,
+  unit: 'imperial' | 'metric',
+): { readonly place: T; readonly note: string } | null {
   const { phase, remainingMs } = flightStateAt(flight, nowMs);
   if (phase !== 'in_flight') return null;
 
@@ -69,9 +80,9 @@ export function whereabouts(
   if (place === null) return null;
 
   const km = haversineKm(position, place);
-  if (km <= OVER_KM) return `Over ${place.label}`;
+  if (km <= OVER_KM) return { place, note: `Over ${place.label}` };
 
   const kmPerUnit = unit === 'imperial' ? KM_PER_MILE : 1;
   const roundedKm = Math.round(km / kmPerUnit / ROUNDED_TO) * ROUNDED_TO * kmPerUnit;
-  return `About ${formatDistance(roundedKm, unit)} from ${place.label}`;
+  return { place, note: `About ${formatDistance(roundedKm, unit)} from ${place.label}` };
 }

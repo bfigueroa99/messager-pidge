@@ -190,6 +190,7 @@ export function FlightScreen({
           now={now}
           offsetMinutesAt={feed.offsetMinutesAt}
           height={feed.height}
+          unit={unit}
         />
       )}
     </View>

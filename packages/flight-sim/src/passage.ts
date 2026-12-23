@@ -1,4 +1,4 @@
-import { flightStateAt } from './state';
+import { nearestNote } from './in-flight';
 import { nearestPlace } from './place';
 import type { LatLng, PublicFlight, RouteConditions } from './types';
 
@@ -27,6 +27,8 @@ export interface DispatchOptions {
    * client cannot know, and must not — that is INV-5.
    */
   readonly endedAtMs?: number;
+  /** What a distance is given in, as the flight card gives its own. */
+  readonly unit?: 'imperial' | 'metric';
 }
 
 /** Position reports per flight, evenly spaced in time between release and arrival. */
@@ -50,6 +52,9 @@ const NOTABLE_STORM = 0.5;
  * - A line exists only once its moment has passed: anything timed after
  *   `nowMs` is dropped, no report is timed at or after arrival, and nothing at
  *   or after `endedAtMs` once the caller knows the flight has resolved.
+ *
+ * A report says where the bird was in the card's own words (`whereabouts`): "over"
+ * a place only when it was, and otherwise how far off (M0-45).
  *
  * A report that would name the same place as the line before it is skipped:
  * a short hop reads "Released from …" and little else.
@@ -77,11 +82,10 @@ export function dispatches(
   for (let k = 1; k <= REPORTS; k++) {
     const atMs = flight.departsAtMs + Math.floor((span * k) / (REPORTS + 1));
     if (atMs <= lines[lines.length - 1]!.atMs) continue;
-    const over = nearestPlace(places, flightStateAt(flight, atMs).position);
-    if (over === null) continue;
-    if (over === lastPlace) continue;
-    lastPlace = over;
-    let text = `Over ${over.label}.`;
+    const report = nearestNote(flight, places, atMs, options.unit ?? 'imperial');
+    if (report === null || report.place === lastPlace) continue;
+    lastPlace = report.place;
+    let text = `${report.note}.`;
     if (k === 1 && wind <= -NOTABLE_WIND_KMH) text += ' Holding against a headwind.';
     if (k === 1 && wind >= NOTABLE_WIND_KMH) text += ' Riding a tailwind.';
     if (k === stormReport && storm >= NOTABLE_STORM) text += ' Weather closing in.';

@@ -18,6 +18,7 @@ export interface PassageFeedProps {
   readonly offsetMinutesAt: (epochMs: number) => number;
   /** How tall it may be. What does not fit scrolls. */
   readonly height: number;
+  readonly unit: 'imperial' | 'metric';
 }
 
 /**
@@ -35,6 +36,7 @@ export const PassageFeed = memo(function PassageFeed({
   now,
   offsetMinutesAt,
   height,
+  unit,
 }: PassageFeedProps) {
   const [nowMs, setNowMs] = useState(() => now());
   const nowRef = useRef(now);
@@ -45,7 +47,7 @@ export const PassageFeed = memo(function PassageFeed({
     return () => clearInterval(id);
   }, []);
 
-  const lines = dispatches(flight, places, nowMs).reverse();
+  const lines = dispatches(flight, places, nowMs, { unit }).reverse();
   if (lines.length === 0) return null;
 
   return (

@@ -673,6 +673,37 @@ function projectAtlas(routes, viewport, paddingRatio) {
   return placed.map((p) => projectSegmentsWithFit(p.segments, { ...fit, unwrappedLons: p.lons }));
 }
 
+// packages/flight-sim/src/in-flight.ts
+var LISTING_HOLDS_MS = 2 * 6e4;
+function inFlight(birds, { listedAtMs, nowMs }) {
+  for (const bird of birds) {
+    if (!Number.isFinite(bird.arrivesAtMs)) {
+      throw new RangeError(`inFlight: arrivesAtMs must be a finite epoch ms, got ${bird.arrivesAtMs}`);
+    }
+  }
+  return birds.filter((bird) => nowMs < Math.max(bird.arrivesAtMs, listedAtMs + LISTING_HOLDS_MS)).sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
+}
+var OVER_KM = 100;
+var ROUNDED_TO = 10;
+var MINUTE2 = 6e4;
+function whereabouts(flight, places, nowMs, unit) {
+  return nearestNote(flight, places, nowMs, unit)?.note ?? null;
+}
+function nearestNote(flight, places, nowMs, unit) {
+  const { phase, remainingMs } = flightStateAt(flight, nowMs);
+  if (phase !== "in_flight") return null;
+  const minuteBeganMs = flight.arrivesAtMs - (Math.floor(remainingMs / MINUTE2) + 1) * MINUTE2;
+  const atMs = Math.max(flight.departsAtMs, minuteBeganMs);
+  const { position } = flightStateAt(flight, atMs);
+  const place = nearestPlace(places, position);
+  if (place === null) return null;
+  const km = haversineKm(position, place);
+  if (km <= OVER_KM) return { place, note: `Over ${place.label}` };
+  const kmPerUnit = unit === "imperial" ? KM_PER_MILE : 1;
+  const roundedKm = Math.round(km / kmPerUnit / ROUNDED_TO) * ROUNDED_TO * kmPerUnit;
+  return { place, note: `About ${formatDistance(roundedKm, unit)} from ${place.label}` };
+}
+
 // packages/flight-sim/src/passage.ts
 var REPORTS = 5;
 var MAX_DISPATCHES = 1 + REPORTS;
@@ -691,11 +722,10 @@ function dispatches(flight, places, nowMs, options = {}) {
   for (let k = 1; k <= REPORTS; k++) {
     const atMs = flight.departsAtMs + Math.floor(span * k / (REPORTS + 1));
     if (atMs <= lines[lines.length - 1].atMs) continue;
-    const over = nearestPlace(places, flightStateAt(flight, atMs).position);
-    if (over === null) continue;
-    if (over === lastPlace) continue;
-    lastPlace = over;
-    let text = `Over ${over.label}.`;
+    const report = nearestNote(flight, places, atMs, options.unit ?? "imperial");
+    if (report === null || report.place === lastPlace) continue;
+    lastPlace = report.place;
+    let text = `${report.note}.`;
     if (k === 1 && wind <= -NOTABLE_WIND_KMH) text += " Holding against a headwind.";
     if (k === 1 && wind >= NOTABLE_WIND_KMH) text += " Riding a tailwind.";
     if (k === stormReport && storm >= NOTABLE_STORM) text += " Weather closing in.";
@@ -815,34 +845,6 @@ function formatDueDayFirst(dueAtMs, nowMs, offsetMinutesAt) {
   return day.kind === "today" ? clock : `${day.name}, ${clock}`;
 }
 
-// packages/flight-sim/src/in-flight.ts
-var LISTING_HOLDS_MS = 2 * 6e4;
-function inFlight(birds, { listedAtMs, nowMs }) {
-  for (const bird of birds) {
-    if (!Number.isFinite(bird.arrivesAtMs)) {
-      throw new RangeError(`inFlight: arrivesAtMs must be a finite epoch ms, got ${bird.arrivesAtMs}`);
-    }
-  }
-  return birds.filter((bird) => nowMs < Math.max(bird.arrivesAtMs, listedAtMs + LISTING_HOLDS_MS)).sort((a, b) => a.arrivesAtMs - b.arrivesAtMs);
-}
-var OVER_KM = 100;
-var ROUNDED_TO = 10;
-var MINUTE2 = 6e4;
-function whereabouts(flight, places, nowMs, unit) {
-  const { phase, remainingMs } = flightStateAt(flight, nowMs);
-  if (phase !== "in_flight") return null;
-  const minuteBeganMs = flight.arrivesAtMs - (Math.floor(remainingMs / MINUTE2) + 1) * MINUTE2;
-  const atMs = Math.max(flight.departsAtMs, minuteBeganMs);
-  const { position } = flightStateAt(flight, atMs);
-  const place = nearestPlace(places, position);
-  if (place === null) return null;
-  const km = haversineKm(position, place);
-  if (km <= OVER_KM) return `Over ${place.label}`;
-  const kmPerUnit = unit === "imperial" ? KM_PER_MILE : 1;
-  const roundedKm = Math.round(km / kmPerUnit / ROUNDED_TO) * ROUNDED_TO * kmPerUnit;
-  return `About ${formatDistance(roundedKm, unit)} from ${place.label}`;
-}
-
 // packages/flight-sim/src/invite-link.ts
 var TOKEN = /^[0-9a-f]{64}$/;
 var SCHEME = /^[a-z][a-z0-9+.-]*$/;
@@ -956,6 +958,7 @@ export {
   maxZoomForMinVisibleKm,
   maxZoomForMinVisibleKmWithFit,
   mulberry32,
+  nearestNote,
   nearestPlace,
   noteLength,
   parseInviteLink,

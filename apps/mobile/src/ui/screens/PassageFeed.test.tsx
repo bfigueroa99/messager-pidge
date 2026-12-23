@@ -43,7 +43,7 @@ describe('the feed under the flight card', () => {
     const said = lines();
     expect(said.at(-1)).toBe('4:13 PM yesterday — Released from Los Angeles, CA.');
     expect(said).toHaveLength(ALL.filter(({ atMs }) => atMs <= FLIGHT.departsAtMs + 8 * HOUR).length);
-    expect(said[0]).toMatch(/^\d+:\d\d [AP]M( yesterday)? — Over [^.]+\.$/);
+    expect(said[0]).toMatch(/^\d+:\d\d [AP]M( yesterday)? — (Over|About \d+0 mi from) [^.]+\.$/);
     expect(said.join()).not.toMatch(/%|wind|Weather/);
     expect(screen.getByRole('region', { name: 'The flight so far' }).tabIndex).toBe(0);
   });
