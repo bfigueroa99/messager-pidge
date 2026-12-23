@@ -6,6 +6,7 @@ import { t, type Copy } from './copy/strings';
  * and says so. */
 const PAGE_TITLES: ReadonlyMap<string, Copy> = new Map<string, Copy>([
   ['atlas', { key: 'atlasTitle' }],
+  ['blocking', { key: 'blockingTitle' }],
   ['columbarium', { key: 'columbariumTitle' }],
   ['compose', { key: 'composePageTitle' }],
   ['correspondents', { key: 'correspondentsTitle' }],

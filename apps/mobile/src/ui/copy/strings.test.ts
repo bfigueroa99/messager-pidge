@@ -93,6 +93,20 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   deleteAccountDeleting: { key: 'deleteAccountDeleting' },
   deleteAccountDone: { key: 'deleteAccountDone' },
   deleteAccountNotDone: { key: 'deleteAccountNotDone' },
+  blockingTitle: { key: 'blockingTitle' },
+  blockingWhat: { key: 'blockingWhat' },
+  blockingNobody: { key: 'blockingNobody' },
+  blockedPeople: { key: 'blockedPeople' },
+  blockKeepLabel: { key: 'blockKeepLabel' },
+  blockLabel: { key: 'blockLabel', name: 'Ana' },
+  blockConfirm: { key: 'blockConfirm', name: 'Ana' },
+  blocking: { key: 'blocking', name: 'Ana' },
+  blocked: { key: 'blocked', name: 'Ana' },
+  blockNotDone: { key: 'blockNotDone', name: 'Ana' },
+  unblockLabel: { key: 'unblockLabel', name: 'Ana' },
+  unblocking: { key: 'unblocking', name: 'Ana' },
+  unblocked: { key: 'unblocked', name: 'Ana' },
+  unblockNotDone: { key: 'unblockNotDone', name: 'Ana' },
 };
 
 /**

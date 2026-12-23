@@ -16,6 +16,7 @@ import { createFakeLettersDeps } from '../data/letters-deps';
 import { createFakeLoftDeps } from '../data/loft-deps';
 import { createFakeResolutionDeps } from '../data/resolution-deps';
 import { ArrivalScreen } from './screens/ArrivalScreen';
+import { BlockingScreen } from './screens/BlockingScreen';
 import { AtlasScreen } from './screens/AtlasScreen';
 import { ColumbariumScreen } from './screens/ColumbariumScreen';
 import { ComposeScreen } from './screens/ComposeScreen';
@@ -93,6 +94,18 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
   'delete account': {
     element: <DeleteAccountScreen deps={{ deleteAccount: () => Promise.resolve() }} />,
     title: 'Delete your account',
+  },
+  blocking: {
+    element: (
+      <BlockingScreen
+        deps={{
+          read: () => Promise.resolve({ correspondents: [], blocked: [] }),
+          block: () => Promise.resolve(),
+          unblock: () => Promise.resolve(),
+        }}
+      />
+    ),
+    title: 'Block someone',
   },
   'open a loft': {
     element: <OpenLoftScreen deps={{ openLoft: () => Promise.resolve('opened') }} onOpened={nothing} />,

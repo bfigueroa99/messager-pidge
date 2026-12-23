@@ -3864,9 +3864,9 @@ artifact". There is no such page.
 
 ---
 
-### [ ] M6-07 — Block somebody from the list of correspondents
+### [x] M6-07 — Block somebody from the list of correspondents
 
-**Status:** todo · **Size:** M · **Depends on:** M2-07, M4-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** M · **Depends on:** M2-07, M4-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §9 (Privacy commitments, 5)
 
 **Why:** §9.5: "Block is immediate and silent." The database does it (`M2-07`) and
@@ -3881,9 +3881,9 @@ no screen asks for it. A person cannot use a protection they cannot reach.
 - Do not tell the blocked person, in any answer.
 
 **Acceptance criteria:**
-- [ ] a person can be blocked in two presses, and is gone from the list at once
-- [ ] who is blocked can be seen and unblocked by whoever blocked them, and by nobody else
-- [ ] a block that did not go through is not shown as one
+- [x] a person can be blocked in two presses, and is gone from the list at once
+- [x] who is blocked can be seen and unblocked by whoever blocked them, and by nobody else
+- [x] a block that did not go through is not shown as one
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`, `supabase/migrations/` (new file), `supabase/tests/rls/`
 

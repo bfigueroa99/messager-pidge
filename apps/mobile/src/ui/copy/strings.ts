@@ -157,7 +157,22 @@ export type Copy =
   | { key: 'deleteAccountConfirm' }
   | { key: 'deleteAccountDeleting' }
   | { key: 'deleteAccountDone' }
-  | { key: 'deleteAccountNotDone' };
+  | { key: 'deleteAccountNotDone' }
+  /** Blocking somebody (M6-07, PRODUCT.md §9.5), in plain English too. */
+  | { key: 'blockingTitle' }
+  | { key: 'blockingWhat' }
+  | { key: 'blockingNobody' }
+  | { key: 'blockedPeople' }
+  | { key: 'blockLabel'; name: string }
+  | { key: 'blockKeepLabel' }
+  | { key: 'blockConfirm'; name: string }
+  | { key: 'blocking'; name: string }
+  | { key: 'blocked'; name: string }
+  | { key: 'blockNotDone'; name: string }
+  | { key: 'unblockLabel'; name: string }
+  | { key: 'unblocking'; name: string }
+  | { key: 'unblocked'; name: string }
+  | { key: 'unblockNotDone'; name: string };
 
 function birdAndRecipient({ birdName, recipientName }: { birdName: string | null; recipientName: string }): string {
   return birdName === null ? `To ${recipientName}` : `${birdName}, to ${recipientName}`;
@@ -337,5 +352,33 @@ export function t(copy: Copy): string {
       return 'Your account has been deleted.';
     case 'deleteAccountNotDone':
       return 'Your account may not have been deleted.';
+    case 'blockingTitle':
+      return 'Block someone';
+    case 'blockingWhat':
+      return 'You do not see anything from someone you have blocked. They are not told. You can unblock them here.';
+    case 'blockingNobody':
+      return 'There is nobody to block.';
+    case 'blockedPeople':
+      return 'People you have blocked:';
+    case 'blockLabel':
+      return `Block ${copy.name}`;
+    case 'blockKeepLabel':
+      return 'Do not block';
+    case 'blockConfirm':
+      return `Block ${copy.name}? You will not see their letters, including those that have already arrived. They will not be told.`;
+    case 'blocking':
+      return `Blocking ${copy.name}.`;
+    case 'blocked':
+      return `${copy.name} is blocked.`;
+    case 'blockNotDone':
+      return `${copy.name} may not be blocked.`;
+    case 'unblockLabel':
+      return `Unblock ${copy.name}`;
+    case 'unblocking':
+      return `Unblocking ${copy.name}.`;
+    case 'unblocked':
+      return `${copy.name} is no longer blocked.`;
+    case 'unblockNotDone':
+      return `${copy.name} may still be blocked.`;
   }
 }

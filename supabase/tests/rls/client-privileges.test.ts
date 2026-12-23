@@ -21,6 +21,7 @@ const SIGNED_IN = [
   'delete devices *',
   'insert blocks *',
   'select atlas *',
+  'select blocked_people *',
   'select blocks *',
   'select cities *',
   'select columbarium *',
