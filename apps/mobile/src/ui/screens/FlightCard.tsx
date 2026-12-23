@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   flightStateAt,
@@ -11,11 +11,10 @@ import {
   type PublicFlight,
 } from '@pidge/flight-sim';
 
+import { useNow } from '../../data/use-now';
 import { t } from '../copy/strings';
 import { COLORS, RADII, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
-
-const TICK_MS = 1000;
 
 export interface FlightCardProps {
   readonly flight: PublicFlight;
@@ -37,9 +36,9 @@ const NO_PLACES: readonly DispatchPlace[] = [];
 
 /**
  * `[M1-04]` Pure presentation over `flightStateAt`/`formatEta`/`formatDistance` —
- * it takes props and computes, it never fetches. Ticks once a second via
- * `setInterval` rather than every frame, so the countdown reads as a clock,
- * not an animation.
+ * it takes props and computes, it never fetches. Ticks once a second
+ * (`useNow`) rather than every frame, so the countdown reads as a clock, not an
+ * animation.
  *
  * Wrapped in `memo`: `M1-16`'s `FlightScreen` re-renders itself up to 60
  * times a second to drive the chart's marker, and without this, mounting
@@ -58,21 +57,7 @@ function FlightCardImpl({
   places = NO_PLACES,
   now,
 }: FlightCardProps) {
-  const [nowMs, setNowMs] = useState(() => now());
-
-  // The interval is created once and never torn down for the life of the
-  // component — reading `now` through a ref, rather than depending on it,
-  // means a caller passing an inline `now={() => ...}` (a new function
-  // identity every render) never causes the effect to restart before its
-  // own 1000ms has elapsed, which would otherwise freeze the countdown.
-  const nowRef = useRef(now);
-  nowRef.current = now;
-
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(nowRef.current()), TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-
+  const nowMs = useNow(now);
   const state = flightStateAt(flight, nowMs);
   const locationNote = whereabouts(flight, places, nowMs, unit);
   // No flight has its weather on record (M5-02), so none is claimed.

@@ -4,11 +4,11 @@ import { inFlight, LISTING_HOLDS_MS } from '@pidge/flight-sim';
 import type { City } from './cities';
 import { toInFlightBird, type InFlightBird } from './in-flight';
 import type { InFlightDeps } from './in-flight-deps';
+import { useNow } from './use-now';
 
 /** A bird can fall while the screen is open. The clock cannot tell (INV-5);
  * only the database, by no longer listing it, can. */
 const REFRESH_MS = LISTING_HOLDS_MS / 2;
-const TICK_MS = 1000;
 
 /** What the loft last answered, and when it was asked, by this device's clock. */
 type Look =
@@ -33,17 +33,10 @@ export type InFlightLoad =
  */
 export function useInFlight(deps: InFlightDeps, cities: readonly City[], now: () => number): InFlightLoad {
   const [look, setLook] = useState<Look>({ state: 'loading' });
-  const [nowMs, setNowMs] = useState(() => now());
-
-  // Read through a ref, as `FlightCard` does, so an inline `now` never
-  // restarts an interval before it has ticked.
+  const nowMs = useNow(now);
+  // As in `useNow`, for the interval below.
   const nowRef = useRef(now);
   nowRef.current = now;
-
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(nowRef.current()), TICK_MS);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     let live = true;

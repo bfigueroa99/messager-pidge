@@ -1,12 +1,11 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { dispatches, formatPastAt, type DispatchPlace, type PublicFlight } from '@pidge/flight-sim';
 
+import { useNow } from '../../data/use-now';
 import { t } from '../copy/strings';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES, LINE_HEIGHT_RATIO } from '../theme/typography';
-
-const TICK_MS = 1000;
 
 export interface PassageFeedProps {
   readonly flight: PublicFlight;
@@ -38,15 +37,7 @@ export const PassageFeed = memo(function PassageFeed({
   height,
   unit,
 }: PassageFeedProps) {
-  const [nowMs, setNowMs] = useState(() => now());
-  const nowRef = useRef(now);
-  nowRef.current = now;
-
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(nowRef.current()), TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-
+  const nowMs = useNow(now);
   const lines = dispatches(flight, places, nowMs, { unit }).reverse();
   if (lines.length === 0) return null;
 
