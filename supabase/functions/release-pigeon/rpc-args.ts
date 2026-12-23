@@ -20,7 +20,7 @@ export interface ReleaseRpcArgs {
   readonly p_death_lat: number | null;
   readonly p_death_lon: number | null;
   readonly p_cause: string | null;
-  readonly p_pigeon_id: string | null;
+  readonly p_pigeon_id: string;
   readonly p_sim_version: number;
 }
 

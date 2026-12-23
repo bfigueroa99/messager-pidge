@@ -26,7 +26,7 @@ describe('what a release is answered', () => {
     await db.close();
   });
 
-  function answer(pigeonId: string | null, overrides: Partial<ReleaseDeps> = {}) {
+  function answer(pigeonId: string, overrides: Partial<ReleaseDeps> = {}) {
     return handleRelease(
       'Bearer alice',
       { conversationId: fx.conversationId, recipientId: fx.bob, pigeonId, body: 'Over Nebraska.' },

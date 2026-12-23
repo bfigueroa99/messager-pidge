@@ -206,6 +206,33 @@ describe('handleRelease', () => {
     expect(result.status).toBe(400);
   });
 
+  it('[M0-29] a release that names no bird is refused before anything is asked of the database', async () => {
+    const deps = makeDeps({
+      authenticate: async () => fail('must not authenticate a rejected request'),
+      getConversationMemberIds: async () => fail('must not read a conversation for a rejected request'),
+      releasePigeon: async () => fail('must not release for a rejected request'),
+    });
+    const { pigeonId: _named, ...birdless } = BASE_PAYLOAD;
+
+    for (const payload of [birdless, { ...birdless, pigeonId: null }, { ...birdless, pigeonId: 0 }]) {
+      const result = await handleRelease('Bearer sender-1-token', payload as unknown as ReleaseRequestBody, deps);
+      expect(result.status).toBe(400);
+    }
+  });
+
+  it('[M0-29] a release that names a bird still leaves, carried by that bird', async () => {
+    let carriedBy: string | null = null;
+    const releasePigeon = async (args: ReleaseArgs) => {
+      carriedBy = args.pigeonId;
+      return { flightId: 'flight-1' };
+    };
+
+    const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps({ releasePigeon }));
+
+    expect(result.status).toBe(200);
+    expect(carriedBy).toBe('pigeon-1');
+  });
+
   it('[M5-02] a release answers with when the bird left and when it is due, and nothing about its fate', async () => {
     const result = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, makeDeps());
 

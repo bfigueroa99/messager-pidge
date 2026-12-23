@@ -12,7 +12,9 @@ export const MAX_MESSAGE_LENGTH = 280;
 export interface ReleaseRequestBody {
   readonly conversationId: string;
   readonly recipientId: string;
-  readonly pigeonId: string | null;
+  /** The bird that carries it. Checked at run time too: the type is only what
+   * a well-behaved client sends (M0-29). */
+  readonly pigeonId: string;
   readonly body: string;
   /**
    * A client may send these — the request type used to decode an arbitrary
@@ -30,7 +32,7 @@ export interface ReleaseArgs {
   readonly conversationId: string;
   readonly senderId: string;
   readonly recipientId: string;
-  readonly pigeonId: string | null;
+  readonly pigeonId: string;
   readonly body: string;
   readonly plan: FlightPlan;
   /**
@@ -136,8 +138,10 @@ export async function handleRelease(
   if (!isNonEmptyString(payload.conversationId) || !isNonEmptyString(payload.recipientId)) {
     return { status: 400, body: { error: 'conversationId and recipientId are required' } };
   }
-  if (payload.pigeonId !== null && !isNonEmptyString(payload.pigeonId)) {
-    return { status: 400, body: { error: 'pigeonId must be a string or null' } };
+  // PRODUCT.md §7: three birds to a loft is what makes spam structurally
+  // impossible, and `release_pigeon` itself would fly a note with no bird.
+  if (!isNonEmptyString(payload.pigeonId)) {
+    return { status: 400, body: { error: 'pigeonId is required: a note is carried by a bird' } };
   }
 
   const senderId = await deps.authenticate(authorizationHeader);

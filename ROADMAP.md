@@ -58,9 +58,9 @@ would fail** with a 500. No test runs a planned duration through that door.
 
 ---
 
-### [ ] M0-29 — No note leaves without a bird to carry it
+### [x] M0-29 — No note leaves without a bird to carry it
 
-**Status:** todo · **Size:** S · **Depends on:** M0-28
+**Status:** done · **Size:** S · **Depends on:** M0-28
 **Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
 
 **Why:** §7: "releasing one sends it carrying your note", three birds to a loft,
@@ -77,8 +77,8 @@ many as anyone likes, at no cost.
   birdless fixtures with, and only the service role can call it.
 
 **Acceptance criteria:**
-- [ ] a release that names no bird is refused before anything is asked of the database
-- [ ] a release that names a bird still leaves
+- [x] a release that names no bird is refused before anything is asked of the database
+- [x] a release that names a bird still leaves
 
 **Touches:** `supabase/functions/release-pigeon/`
 
