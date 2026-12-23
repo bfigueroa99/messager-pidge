@@ -11,7 +11,7 @@
   "last_hardening_iteration": 114,
   "last_audit_iteration": 115,
   "plan_exhausted_for": null,
-  "test_count_floor": 726,
+  "test_count_floor": 739,
   "branch": "claude/app-development-loop-szg7yj",
   "budget": {
     "max_iterations": 118,

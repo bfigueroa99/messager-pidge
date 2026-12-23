@@ -3985,9 +3985,9 @@ Whatever does must not tell somebody twice, nor lose one because it stopped half
 
 ---
 
-### [ ] M7-03 — The notices leave
+### [x] M7-03 — The notices leave
 
-**Status:** todo · **Size:** M · **Depends on:** M7-02 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** done · **Size:** M · **Depends on:** M7-02 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §4 (Design pillars, 5)
 
 **Why:** §4 names three notices and none has ever been able to leave the database.
@@ -4002,9 +4002,9 @@ Whatever does must not tell somebody twice, nor lose one because it stopped half
 - No key in the repository.
 
 **Acceptance criteria:**
-- [ ] each kind of notice reaches every phone of whoever it is for, in the words of §5
-- [ ] a phone that is no longer registered is forgotten, and the others still hear
-- [ ] when the service does not answer nothing is marked as told
+- [x] each kind of notice reaches every phone of whoever it is for, in the words of §5
+- [x] a phone that is no longer registered is forgotten, and the others still hear
+- [x] when the service does not answer nothing is marked as told
 
 **Touches:** `supabase/functions/` (new folder), `supabase/tests/`
 

@@ -190,6 +190,8 @@ having no loop, from 2026-12-14.
 every project's loop ("quiero que en cada proyecto que tengo corras 50 iteraciones
 en cada uno de sus loops"), with 64 used here, so `budget.max_iterations` goes from
 100 to 114. `budget.stop_after` stays at the date he chose.
+Later that day the owner approved the plan of M7, four items, with 114 already used: it
+goes to 118, for the two items left and the hardening and audit that fell due before them.
 
 ## Q-006 — [answered] — iteration 47 — item M2-02
 **Question:** How long does a bird rest at the destination before it flies

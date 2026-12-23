@@ -11,7 +11,8 @@
 
 create role anon;
 create role authenticated;
-create role service_role;
+-- As Supabase makes it: row level security does not apply to the server.
+create role service_role bypassrls;
 
 grant usage on schema public to anon, authenticated, service_role;
 

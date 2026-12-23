@@ -130,6 +130,7 @@ export default tseslint.config(
         Headers: 'readonly',
         URL: 'readonly',
         fetch: 'readonly',
+        AbortSignal: 'readonly',
       },
     },
   },
