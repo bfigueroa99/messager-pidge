@@ -3913,3 +3913,120 @@ no screen asks for it. A person cannot use a protection they cannot reach.
 - [x] every sentence about the database names a test that exists
 
 **Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/strings.ts`
+
+---
+
+## M7 — The right hour, and the word that comes
+
+**Goal:** the time on the screen is the loft's whatever the phone's clock says, the three
+notices of §4 can leave the database, and no screen is left that tells a recipient what
+they are never told. Verifiable here: the pure engine, migrations against PGlite, and a
+function with its network behind a stub. Turning the notices on waits on `Q-002`.
+
+**Demo:** Dana's phone runs ten minutes fast. Wren is on the chart where she is. When she
+lands, Eli is told once, on both of his phones, and Dana is told once as well.
+
+---
+
+### [ ] M7-01 — The clock is the loft's, not the phone's
+
+**Status:** proposed · **Size:** M · **Depends on:** M1-09, M5-02 · **Proposed:** 2026-12-23T19:54:00Z
+**From:** docs/PRODUCT.md §3 (INV-6)
+
+**Why:** a phone with its clock set wrong shows the bird somewhere it is not, by as much
+as the clock is off: ten minutes is 30 km. INV-6 asks for the true position, and the
+audit has listed this part as unbuilt since iteration 106.
+
+**Do:**
+- The engine works out how far a clock is off from what the loft answered and when it was
+  asked, leaving out the time the answer took; `ClockDeps` takes that into account.
+- The pages that show a bird use it.
+
+**Do NOT:**
+- Nothing on the screen says that the phone's clock is wrong.
+- A bird already on the screen does not jump back: INV-6, "never replays or rewinds".
+
+**Acceptance criteria:**
+- [ ] a phone an hour fast or slow shows the bird where the loft has it
+- [ ] an answer that took long to come moves the clock no further than it could be off
+- [ ] with no answer the phone's own clock is used, and says nothing
+- [ ] a correction never moves a bird on the screen backwards
+
+**Touches:** `packages/flight-sim/src/clock.ts`, `apps/mobile/src/data/`, `apps/mobile/app/`
+
+---
+
+### [ ] M7-02 — A notice is handed out once
+
+**Status:** proposed · **Size:** M · **Depends on:** M2-09, M0-33 · **Proposed:** 2026-12-23T19:54:00Z
+**From:** docs/PRODUCT.md §4 (Design pillars, 5)
+
+**Why:** the reaper writes each notice down in `push_outbox` and nothing ever takes one out.
+Whatever does must not tell somebody twice, nor lose one because it stopped halfway.
+
+**Do:**
+- Two functions for the server alone: one hands out what is due, with the phones it is
+  for, and holds it for a while; the other records what became of it.
+- What did not go through is tried again later, a few times, and then left.
+
+**Do NOT:**
+- No fourth kind of notice, and no reminder of one that was not opened (pillar 5).
+- No client can call either, nor read the table.
+
+**Acceptance criteria:**
+- [ ] two workers at once never hold the same notice
+- [ ] a worker that stops halfway loses nothing: the notice is handed out again
+- [ ] a notice that cannot be delivered is given up after a few tries
+- [ ] no client can take, read or settle a notice
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M7-03 — The notices leave
+
+**Status:** proposed · **Size:** M · **Depends on:** M7-02 · **Proposed:** 2026-12-23T19:54:00Z
+**From:** docs/PRODUCT.md §4 (Design pillars, 5)
+
+**Why:** §4 names three notices and none has ever been able to leave the database.
+
+**Do:**
+- An Edge Function that takes what is due, hands it to Expo's push service through an
+  injected `fetch`, and records the answer. A phone that is gone is forgotten.
+- Checked with the network behind a stub, as `release-pigeon` is. Turning it on needs `Q-002`.
+
+**Do NOT:**
+- Nothing of a letter in a notice: neither its words nor how a lost bird died.
+- No key in the repository.
+
+**Acceptance criteria:**
+- [ ] each kind of notice reaches every phone of whoever it is for, in the words of §5
+- [ ] a phone that is no longer registered is forgotten, and the others still hear
+- [ ] when the service does not answer nothing is marked as told
+
+**Touches:** `supabase/functions/` (new folder), `supabase/tests/`
+
+---
+
+### [ ] M7-04 — Take away the two screens nobody can reach
+
+**Status:** proposed · **Size:** S · **Depends on:** M6-03, Q-007 · **Proposed:** 2026-12-23T19:54:00Z
+**From:** docs/PRODUCT.md §6 (Canon: the physics)
+
+**Why:** `ArrivalScreen` shows a recipient a bird still in the air, which §6 and the owner's
+answer to `Q-007` say nobody is told of; `LossScreen` was replaced by `M6-03`. No route
+leads to either, and whoever finds them could take them for the way it works.
+
+**Do:**
+- Remove both, what only they use, and the tests that are about them alone. What a
+  living screen also uses stays, with its tests.
+- Name in the journal every test that goes, and where the same thing is held now.
+
+**Do NOT:**
+- No test of a screen that remains is changed or removed.
+
+**Acceptance criteria:**
+- [ ] no screen in the app shows a recipient a bird that has not landed
+- [ ] every screen under `src/ui/screens` is reached from a route
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
