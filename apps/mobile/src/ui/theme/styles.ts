@@ -49,6 +49,21 @@ export const sharedStyles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.body,
   },
+  /** With `button`: the safe one of two, where a reflex lands (`[M5-06]`). */
+  buttonPrimary: {
+    backgroundColor: COLORS.ink,
+    borderColor: COLORS.ink,
+  },
+  buttonLabelPrimary: {
+    color: COLORS.paper,
+  },
+  /** With `button`: what cannot be taken back. */
+  buttonIrreversible: {
+    borderColor: COLORS.alarm,
+  },
+  buttonLabelIrreversible: {
+    color: COLORS.alarm,
+  },
   /** A field to write in. */
   input: {
     color: COLORS.ink,

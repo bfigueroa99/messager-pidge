@@ -107,9 +107,9 @@ has a placeholder and no name.
 
 ---
 
-### [ ] M0-37 — Leaving takes a person's data with them
+### [x] M0-37 — Leaving takes a person's data with them
 
-**Status:** blocked · **Size:** M · **Depends on:** M0-05
+**Status:** done · **Size:** M · **Depends on:** M0-05
 **Blocked by:** Q-008 (answered: everything goes, delivered letters included).
 **Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
 
@@ -124,8 +124,8 @@ model". Deleting an account fails for anyone who has ever sent or received a bir
 - Do not tell a correspondent that someone left (§9.5's silence is the model).
 
 **Acceptance criteria:**
-- [ ] an account with flights can be deleted, and its letters, loft and birds go with it
-- [ ] a bird on its way from a correspondent still comes home to them
+- [x] an account with flights can be deleted, and its letters, loft and birds go with it
+- [x] a bird on its way from a correspondent still comes home to them
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
 `apps/mobile/src/ui/screens/`

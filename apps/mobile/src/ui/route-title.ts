@@ -8,6 +8,7 @@ const PAGE_TITLES: ReadonlyMap<string, Copy> = new Map<string, Copy>([
   ['columbarium', { key: 'columbariumTitle' }],
   ['compose', { key: 'composePageTitle' }],
   ['correspondents', { key: 'correspondentsTitle' }],
+  ['delete-account', { key: 'deleteAccountTitle' }],
   ['flight-demo', { key: 'flightDemoPageTitle' }],
   ['flight/[id]', { key: 'flightPageTitle' }],
   ['in-flight', { key: 'inFlightTitle' }],

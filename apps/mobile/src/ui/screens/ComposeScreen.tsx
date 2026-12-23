@@ -217,18 +217,18 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
               <Pressable
                 accessibilityRole="button"
                 onPress={dismissConfirm}
-                style={[sharedStyles.button, styles.buttonPrimary]}
+                style={[sharedStyles.button, sharedStyles.buttonPrimary]}
               >
-                <Text style={[sharedStyles.buttonLabel, styles.buttonLabelPrimary]}>
+                <Text style={[sharedStyles.buttonLabel, sharedStyles.buttonLabelPrimary]}>
                   {t({ key: 'composeKeepWritingLabel' })}
                 </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={startRelease}
-                style={[sharedStyles.button, styles.buttonIrreversible]}
+                style={[sharedStyles.button, sharedStyles.buttonIrreversible]}
               >
-                <Text style={[sharedStyles.buttonLabel, styles.buttonLabelIrreversible]}>
+                <Text style={[sharedStyles.buttonLabel, sharedStyles.buttonLabelIrreversible]}>
                   {t({ key: 'composeReleaseLabel' })}
                 </Text>
               </Pressable>
@@ -253,21 +253,8 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     marginBottom: SPACING.md,
   },
-  buttonPrimary: {
-    backgroundColor: COLORS.ink,
-    borderColor: COLORS.ink,
-  },
-  buttonIrreversible: {
-    borderColor: COLORS.alarm,
-  },
   buttonDisabled: {
     opacity: 0.5,
-  },
-  buttonLabelPrimary: {
-    color: COLORS.paper,
-  },
-  buttonLabelIrreversible: {
-    color: COLORS.alarm,
   },
   confirm: {
     marginTop: SPACING.md,

@@ -61,6 +61,14 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   correspondentsNoHome: { key: 'correspondentsNoHome' },
   correspondentsEmpty: { key: 'correspondentsEmpty' },
   writeToNobody: { key: 'writeToNobody' },
+  deleteAccountTitle: { key: 'deleteAccountTitle' },
+  deleteAccountWhatGoes: { key: 'deleteAccountWhatGoes' },
+  deleteAccountLabel: { key: 'deleteAccountLabel' },
+  deleteAccountKeepLabel: { key: 'deleteAccountKeepLabel' },
+  deleteAccountConfirm: { key: 'deleteAccountConfirm' },
+  deleteAccountDeleting: { key: 'deleteAccountDeleting' },
+  deleteAccountDone: { key: 'deleteAccountDone' },
+  deleteAccountNotDone: { key: 'deleteAccountNotDone' },
 };
 
 /**

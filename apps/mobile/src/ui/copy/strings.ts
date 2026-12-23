@@ -115,7 +115,16 @@ export type Copy =
   | { key: 'correspondentNoLoft'; name: string }
   | { key: 'correspondentsNoHome' }
   | { key: 'correspondentsEmpty' }
-  | { key: 'writeToNobody' };
+  | { key: 'writeToNobody' }
+  /** Deleting an account (M0-37): plain, literal English, by §5's exception. */
+  | { key: 'deleteAccountTitle' }
+  | { key: 'deleteAccountWhatGoes' }
+  | { key: 'deleteAccountLabel' }
+  | { key: 'deleteAccountKeepLabel' }
+  | { key: 'deleteAccountConfirm' }
+  | { key: 'deleteAccountDeleting' }
+  | { key: 'deleteAccountDone' }
+  | { key: 'deleteAccountNotDone' };
 
 function birdAndRecipient({ birdName, recipientName }: { birdName: string | null; recipientName: string }): string {
   return birdName === null ? `To ${recipientName}` : `${birdName}, to ${recipientName}`;
@@ -229,5 +238,21 @@ export function t(copy: Copy): string {
       return 'There is nobody to write to yet. The first step is an invite.';
     case 'writeToNobody':
       return 'No bird can leave from here. Choose who to write to.';
+    case 'deleteAccountTitle':
+      return 'Delete your account';
+    case 'deleteAccountWhatGoes':
+      return 'This deletes your name, your home location, your birds, and every note you have written or received, including notes that have already been read. The people you wrote to will no longer have them. It cannot be reversed.';
+    case 'deleteAccountLabel':
+      return 'Delete my account';
+    case 'deleteAccountKeepLabel':
+      return 'Keep my account';
+    case 'deleteAccountConfirm':
+      return 'Delete your account and everything in it now? It cannot be reversed.';
+    case 'deleteAccountDeleting':
+      return 'Deleting your account.';
+    case 'deleteAccountDone':
+      return 'Your account has been deleted.';
+    case 'deleteAccountNotDone':
+      return 'Your account may not have been deleted.';
   }
 }

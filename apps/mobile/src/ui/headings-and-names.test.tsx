@@ -17,6 +17,7 @@ import { ArrivalScreen } from './screens/ArrivalScreen';
 import { ColumbariumScreen } from './screens/ColumbariumScreen';
 import { ComposeScreen } from './screens/ComposeScreen';
 import { CorrespondentsScreen } from './screens/CorrespondentsScreen';
+import { DeleteAccountScreen } from './screens/DeleteAccountScreen';
 import { FlightScreen } from './screens/FlightScreen';
 import { InFlightScreen } from './screens/InFlightScreen';
 import { InviteScreen } from './screens/InviteScreen';
@@ -80,6 +81,10 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
     title: 'To Ana',
   },
   'loft picker': { element: <LoftPicker deps={{ saveLoft: () => Promise.resolve() }} />, title: 'Set your home location' },
+  'delete account': {
+    element: <DeleteAccountScreen deps={{ deleteAccount: () => Promise.resolve() }} />,
+    title: 'Delete your account',
+  },
   loft: { element: <LoftScreen deps={createFakeLoftDeps([])} now={now} offsetMinutesAt={utc} />, title: 'The loft' },
   columbarium: { element: <ColumbariumScreen deps={createFakeColumbariumDeps([])} cities={CITIES} />, title: 'The Columbarium' },
   'in the air': {
