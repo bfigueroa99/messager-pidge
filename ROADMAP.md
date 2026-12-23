@@ -3588,11 +3588,13 @@ here, behind injected deps and against PGlite; nothing waits on `Q-002`.
 route is on her Atlas. She blocks somebody in two presses, and reads in plain English
 what the app keeps about her.
 
+Approved by the owner on 2026-12-23, before the 24 hours were up.
+
 ---
 
 ### [ ] M6-01 — The way around the app
 
-**Status:** proposed · **Size:** S · **Depends on:** M4-03, M3-04 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** S · **Depends on:** M4-03, M3-04 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** the loft, the letters, the correspondents, the Columbarium, the invitation,
@@ -3619,7 +3621,7 @@ the app leads to any of them. §7's mechanics exist only for whoever types an ad
 
 ### [ ] M6-02 — Open a loft of your own
 
-**Status:** proposed · **Size:** M · **Depends on:** M6-01, M3-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** M · **Depends on:** M6-01, M3-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** §7: "Three named birds." `open_loft` has existed since `M3-02` and no screen
@@ -3645,7 +3647,7 @@ calls it, so nobody can name a bird.
 
 ### [ ] M6-03 — What became of the bird you were watching
 
-**Status:** proposed · **Size:** M · **Depends on:** M5-02, M2-03, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** M · **Depends on:** M5-02, M2-03, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §5 (Tone of voice: Arrival, Death)
 
 **Why:** §5 writes the line of a death: "Wren did not arrive. Taken near Altoona,
@@ -3672,7 +3674,7 @@ no route shows it.
 
 ### [ ] M6-04 — Passage, on the screen of a bird in the air
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-06, M5-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** M · **Depends on:** M2-06, M5-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (Passage)
 
 **Why:** §7: the dispatch feed "makes a 22-hour wait *readable*". The engine has
@@ -3698,7 +3700,7 @@ written its lines since `M2-06` and no screen shows one.
 
 ### [ ] M6-05 — The Atlas: the routes, from the database
 
-**Status:** proposed · **Size:** S · **Depends on:** M2-05, M2-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** S · **Depends on:** M2-05, M2-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Atlas)
 
 **Why:** §7: "Every route your birds have ever flown." The engine frames a set of
@@ -3723,7 +3725,7 @@ routes (`M2-05`) and nothing in the database gives them.
 
 ### [ ] M6-06 — The Atlas, on one chart
 
-**Status:** proposed · **Size:** M · **Depends on:** M6-05, M6-01 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** M · **Depends on:** M6-05, M6-01 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Atlas)
 
 **Why:** §7 calls it "the app's profile page, its long-term hook, and its shareable
@@ -3748,7 +3750,7 @@ artifact". There is no such page.
 
 ### [ ] M6-07 — Block somebody from the list of correspondents
 
-**Status:** proposed · **Size:** M · **Depends on:** M2-07, M4-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** M · **Depends on:** M2-07, M4-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §9 (Privacy commitments, 5)
 
 **Why:** §9.5: "Block is immediate and silent." The database does it (`M2-07`) and
@@ -3773,7 +3775,7 @@ no screen asks for it. A person cannot use a protection they cannot reach.
 
 ### [ ] M6-08 — What the app keeps about you, in plain English
 
-**Status:** proposed · **Size:** S · **Depends on:** M6-01, M0-37, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** todo · **Size:** S · **Depends on:** M6-01, M0-37, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §9 (Privacy commitments, 3)
 
 **Why:** §9.3 speaks of what "we say … in the privacy policy", and there is none.
