@@ -7,6 +7,8 @@ import { APP_NAME } from '../config/app-name';
 import { RELEASED_AT, WREN_TO_ANA } from '../data/__fixtures__/in-flight';
 import { CITIES } from '../data/cities';
 import { createFakeColumbariumDeps } from '../data/columbarium-deps';
+import { createFakeCorrespondentsDeps } from '../data/correspondents-deps';
+import { ANA_AND_ELI } from '../data/__fixtures__/correspondents';
 import { createFakeInFlightDeps } from '../data/in-flight-deps';
 import { createFakeInviteDeps } from '../data/invite-deps';
 import { createFakeLoftDeps } from '../data/loft-deps';
@@ -14,6 +16,7 @@ import { createFakeResolutionDeps } from '../data/resolution-deps';
 import { ArrivalScreen } from './screens/ArrivalScreen';
 import { ColumbariumScreen } from './screens/ColumbariumScreen';
 import { ComposeScreen } from './screens/ComposeScreen';
+import { CorrespondentsScreen } from './screens/CorrespondentsScreen';
 import { FlightScreen } from './screens/FlightScreen';
 import { InFlightScreen } from './screens/InFlightScreen';
 import { InviteScreen } from './screens/InviteScreen';
@@ -53,6 +56,17 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
       />
     ),
     title: 'To Ana',
+  },
+  correspondents: {
+    element: (
+      <CorrespondentsScreen
+        deps={createFakeCorrespondentsDeps(ANA_AND_ELI)}
+        onChoose={nothing}
+        onSetHome={nothing}
+        onInvite={nothing}
+      />
+    ),
+    title: 'Write to someone',
   },
   released: {
     element: (

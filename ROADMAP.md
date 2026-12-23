@@ -2914,9 +2914,9 @@ you met by invite — no directory.
 
 ---
 
-### [ ] M4-02 — Write to a real correspondent
+### [x] M4-02 — Write to a real correspondent
 
-**Status:** todo · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** done · **Size:** M · **Depends on:** M4-01, M1-07 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §1 (the real distance between you and the person you are writing to)
 
 **Why:** compose names "Ana" and previews 3,936 km whatever the route
@@ -2934,9 +2934,9 @@ the person you are writing to".
   database's order.
 
 **Acceptance criteria:**
-- [ ] the correspondents screen lists each by name and city
-- [ ] choosing one opens compose with their name and the real distance
-- [ ] a correspondent without a loft cannot be written to, and the screen says why
+- [x] the correspondents screen lists each by name and city
+- [x] choosing one opens compose with their name and the real distance
+- [x] a correspondent without a loft cannot be written to, and the screen says why
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
 `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`

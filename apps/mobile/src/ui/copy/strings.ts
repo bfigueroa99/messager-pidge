@@ -105,7 +105,17 @@ export type Copy =
   | { key: 'inviteAcceptPlaceholder' }
   | { key: 'inviteAcceptLabel' }
   | { key: 'inviteNotALink' }
-  | { key: 'inviteCannotBeUsed' };
+  | { key: 'inviteCannotBeUsed' }
+  /** Who you can write to (M4-02). The lines about a home location are about
+   * the account, so they are plain (§5's exception). `writeToNobody` says no
+   * more than that: a person who cannot be written to is not told apart from
+   * one who is not there. */
+  | { key: 'correspondentsTitle' }
+  | { key: 'correspondent'; name: string; city: string | null }
+  | { key: 'correspondentNoLoft'; name: string }
+  | { key: 'correspondentsNoHome' }
+  | { key: 'correspondentsEmpty' }
+  | { key: 'writeToNobody' };
 
 function birdAndRecipient({ birdName, recipientName }: { birdName: string | null; recipientName: string }): string {
   return birdName === null ? `To ${recipientName}` : `${birdName}, to ${recipientName}`;
@@ -207,5 +217,17 @@ export function t(copy: Copy): string {
       return 'That is not an invite link.';
     case 'inviteCannotBeUsed':
       return 'This invite cannot be used.';
+    case 'correspondentsTitle':
+      return 'Write to someone';
+    case 'correspondent':
+      return copy.city === null ? copy.name : `${copy.name}, ${copy.city}`;
+    case 'correspondentNoLoft':
+      return `${copy.name} has not set a home location yet, so no bird can reach them.`;
+    case 'correspondentsNoHome':
+      return 'Set your home location first. It is where your birds leave from.';
+    case 'correspondentsEmpty':
+      return 'There is nobody to write to yet. The first step is an invite.';
+    case 'writeToNobody':
+      return 'No bird can leave from here. Choose who to write to.';
   }
 }

@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import ComposeRoute from '../../app/compose';
+import { ANA_AND_ELI } from '../data/__fixtures__/correspondents';
 import { realComposeDeps } from '../data/compose-deps';
+import { realCorrespondentsDeps } from '../data/correspondents-deps';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ to: 'user-ana' }) }));
 
 describe('the compose route', () => {
   afterEach(() => {
@@ -15,7 +17,9 @@ describe('the compose route', () => {
   });
 
   async function release() {
+    jest.spyOn(realCorrespondentsDeps, 'read').mockResolvedValue(ANA_AND_ELI);
     render(<ComposeRoute />);
+    await act(async () => undefined);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Over Nebraska.' } });
     fireEvent.click(screen.getByText('Release'));
     fireEvent.click(screen.getByText('Release'));

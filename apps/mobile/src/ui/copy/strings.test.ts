@@ -55,6 +55,12 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   inviteAcceptLabel: { key: 'inviteAcceptLabel' },
   inviteNotALink: { key: 'inviteNotALink' },
   inviteCannotBeUsed: { key: 'inviteCannotBeUsed' },
+  correspondentsTitle: { key: 'correspondentsTitle' },
+  correspondent: { key: 'correspondent', name: 'Ana', city: 'New York, NY' },
+  correspondentNoLoft: { key: 'correspondentNoLoft', name: 'Eli' },
+  correspondentsNoHome: { key: 'correspondentsNoHome' },
+  correspondentsEmpty: { key: 'correspondentsEmpty' },
+  writeToNobody: { key: 'writeToNobody' },
 };
 
 /**

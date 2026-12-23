@@ -19,7 +19,7 @@ export default function InviteLinkRoute() {
       deps={realInviteDeps}
       scheme={identity.slug}
       initialLink={parsed === null ? '' : buildInviteLink(identity.slug, parsed)}
-      onJoined={() => router.replace('/compose')}
+      onJoined={() => router.replace('/correspondents')}
     />
   );
 }
