@@ -8,9 +8,12 @@ import { FlightMap } from './FlightMap';
 // and not part of `@pidge/flight-sim`'s public package surface.
 const TOKYO = { lat: 35.6762, lon: 139.6503 };
 const LAX = { lat: 34.0522, lon: -118.2437 };
+const NYC = { lat: 40.7128, lon: -74.006 };
 
 const VIEWPORT: Viewport = { width: 300, height: 200 };
 const PADDING_RATIO = 0.1;
+/** One segment: this route does not cross the antimeridian. */
+const LAX_TO_NYC = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
 // The M1-13/M1-14 tests below don't exercise zoom at all — 1 keeps the
 // pinch-to-zoom transform an identity so it can never affect their
 // unrelated assertions about the raw `points`/`stroke-dasharray` attributes.
@@ -80,7 +83,6 @@ describe('FlightMap', () => {
   });
 
   it('[M1-13] draws exactly one polyline for a route with a single segment', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
     const segments = arcSegments(LAX, NYC);
     expect(segments.length).toBe(1);
 
@@ -100,9 +102,7 @@ describe('FlightMap', () => {
   });
 
   it('[M1-14] a flight that has not yet departed renders entirely dashed', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
-    const { container } = render(<FlightMap segments={projected} viewport={VIEWPORT} progress={0} maxZoom={NO_ZOOM} />);
+    const { container } = render(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0} maxZoom={NO_ZOOM} />);
 
     const polylines = container.querySelectorAll('polyline');
     expect(polylines.length).toBeGreaterThan(0);
@@ -110,9 +110,7 @@ describe('FlightMap', () => {
   });
 
   it('[M1-14] a flight whose arrival has passed renders entirely solid', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
-    const { container } = render(<FlightMap segments={projected} viewport={VIEWPORT} progress={1} maxZoom={NO_ZOOM} />);
+    const { container } = render(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={1} maxZoom={NO_ZOOM} />);
 
     const polylines = container.querySelectorAll('polyline');
     expect(polylines.length).toBeGreaterThan(0);
@@ -120,9 +118,7 @@ describe('FlightMap', () => {
   });
 
   it('[M1-14] at 40% elapsed, renders both a solid flown polyline and a dashed remaining polyline', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
-    const { container } = render(<FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={NO_ZOOM} />);
+    const { container } = render(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={NO_ZOOM} />);
 
     const polylines = Array.from(container.querySelectorAll('polyline'));
     const solid = polylines.filter((p) => !p.getAttribute('stroke-dasharray'));
@@ -148,9 +144,7 @@ describe('FlightMap', () => {
 
 describe('FlightMap pinch-to-zoom', () => {
   function renderMap(maxZoom: number) {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
-    return render(<FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={maxZoom} />);
+    return render(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={maxZoom} />);
   }
 
   it('[M1-17] starts at zoom 1 (M1-12\'s own fit-to-bounds view) before any gesture', () => {
@@ -208,10 +202,8 @@ describe('FlightMap pinch-to-zoom', () => {
   });
 
   it('[M1-17] re-clamps an already-pinched-in zoom the moment maxZoom shrinks, with no further gesture', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId, rerender } = render(
-      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
+      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
     );
     const target = getByTestId('flight-map');
 
@@ -222,7 +214,7 @@ describe('FlightMap pinch-to-zoom', () => {
     // No new gesture — only the ceiling itself drops below the zoom already
     // in effect (e.g. `FlightScreen` recomputed `maxZoom` for a new, shorter
     // flight, or a device rotation changed the viewport).
-    rerender(<FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={2} />);
+    rerender(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={2} />);
 
     expect(zoomOf(container)).toBe(2);
   });
@@ -254,11 +246,9 @@ describe('FlightMap marker and route line at high zoom', () => {
 
   it("[M1-18] at the route's own maxZoom, the marker's on-screen radius stays within a small, fixed factor of its unzoomed radius", () => {
     const HIGH_MAX_ZOOM = 190; // representative of a real long-route/small-viewport maxZoom (see the item's own "Why")
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId } = render(
       <FlightMap
-        segments={projected}
+        segments={LAX_TO_NYC}
         viewport={VIEWPORT}
         progress={0.4}
         maxZoom={HIGH_MAX_ZOOM}
@@ -281,10 +271,8 @@ describe('FlightMap marker and route line at high zoom', () => {
 
   it("[M1-18] at the route's own maxZoom, the route line's on-screen width stays within a small, fixed factor of its unzoomed width", () => {
     const HIGH_MAX_ZOOM = 190;
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId } = render(
-      <FlightMap segments={projected} viewport={VIEWPORT} progress={1} maxZoom={HIGH_MAX_ZOOM} />,
+      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={1} maxZoom={HIGH_MAX_ZOOM} />,
     );
 
     // `vector-effect="non-scaling-stroke"` is what actually keeps the line's
@@ -308,13 +296,11 @@ describe('FlightMap marker and route line at high zoom', () => {
   });
 
   it('[M1-18] the non-scaling-stroke/inverse-scaled-radius fix leaves M1-13/M1-14/M1-16/M1-17 behavior unchanged', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
 
     // M1-14: still exactly one solid and one dashed polyline at 40% elapsed.
     const { container, getByTestId } = render(
       <FlightMap
-        segments={projected}
+        segments={LAX_TO_NYC}
         viewport={VIEWPORT}
         progress={0.4}
         maxZoom={10}
@@ -354,10 +340,8 @@ describe('FlightMap marker and route line at high zoom', () => {
 
 describe('FlightMap pan/zoom reconciliation on route or viewport change', () => {
   it("[M1-19] a viewport change (simulating a device rotation) after a pan gesture leaves the route framed within the new viewport's bounds, not shifted off it", () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId, rerender } = render(
-      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
+      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
     );
     const target = getByTestId('flight-map');
 
@@ -371,7 +355,7 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
     // this isolated FlightMap-level test, since projecting a rotated
     // viewport is FlightScreen's own concern, not this component's).
     const rotatedViewport: Viewport = { width: VIEWPORT.height, height: VIEWPORT.width };
-    rerender(<FlightMap segments={projected} viewport={rotatedViewport} progress={0.4} maxZoom={10} />);
+    rerender(<FlightMap segments={LAX_TO_NYC} viewport={rotatedViewport} progress={0.4} maxZoom={10} />);
 
     // The stale pan from the old viewport must not persist on top of the
     // newly-fit coordinates — the resting view is the fit-to-bounds framing,
@@ -380,10 +364,8 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
   });
 
   it('[M1-19] a route change (a new segments reference) after a pinch and pan resets both zoom and pan to the resting view', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId, rerender } = render(
-      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
+      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
     );
     const target = getByTestId('flight-map');
 
@@ -411,10 +393,8 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
   });
 
   it('[M1-19] a maxZoom-only re-render (identical segments/viewport) does not reset an in-progress zoom — the M1-17 re-clamp scenario is unaffected', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId, rerender } = render(
-      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
+      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
     );
     const target = getByTestId('flight-map');
 
@@ -425,15 +405,13 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
     // Same segments/viewport reference and values — only maxZoom shrinks.
     // M1-19's reconciliation must not mistake this for a genuinely different
     // route/view and reset the zoom to 1 instead of re-clamping it to 2.
-    rerender(<FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={2} />);
+    rerender(<FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={2} />);
     expect(zoomOf(container)).toBe(2);
   });
 
   it('[M1-19] a route/viewport change mid-gesture does not let the still-active gesture re-apply its stale pre-change offset on its next move', () => {
-    const NYC = { lat: 40.7128, lon: -74.006 };
-    const projected = projectSegments(arcSegments(LAX, NYC), VIEWPORT, PADDING_RATIO);
     const { container, getByTestId, rerender } = render(
-      <FlightMap segments={projected} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
+      <FlightMap segments={LAX_TO_NYC} viewport={VIEWPORT} progress={0.4} maxZoom={10} />,
     );
     const target = getByTestId('flight-map');
 
@@ -447,7 +425,7 @@ describe('FlightMap pan/zoom reconciliation on route or viewport change', () => 
     // the user's finger is still on the glass). The reconciliation snaps the
     // displayed pan back to the resting view immediately.
     const rotatedViewport: Viewport = { width: VIEWPORT.height, height: VIEWPORT.width };
-    rerender(<FlightMap segments={projected} viewport={rotatedViewport} progress={0.4} maxZoom={10} />);
+    rerender(<FlightMap segments={LAX_TO_NYC} viewport={rotatedViewport} progress={0.4} maxZoom={10} />);
     expect(panOf(container)).toEqual({ x: 0, y: 0 });
 
     // The same gesture continues (same touch count, no new touchStart). Its

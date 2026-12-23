@@ -88,6 +88,39 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
+### [ ] M0-43 — An answer the server does not have is not made up
+
+**Status:** todo · **Size:** S · **Depends on:** M0-41, M5-05
+**Found by:** HARDENING, iteration 95 (`docs/journal/`)
+
+**Why:** the adapter in `release-pigeon/index.ts` turns a query that did not work into
+an answer. `hasEverReleased` says yes, so an outage at the wrong moment lets a person's
+first bird die, which PRODUCT.md §6 rules out. `getLoft` says "recipient has not set a
+loft" and `authenticate` says nobody is signed in, and neither is known. A body that is
+`null` or not JSON ends as a 500, which tells the app that nobody knows whether the
+bird left, when nothing had been asked yet.
+
+**Do:**
+- Move the queries out of `index.ts` into a module Jest can load, given the client.
+- A query that errors rejects. No row is still no loft.
+- What goes wrong before `release_pigeon` is called answers 503 and says no bird left.
+- A payload that is not an object answers 400.
+
+**Do NOT:**
+- Do not change what happens once `release_pigeon` has been called: a 500 still means
+  that nobody knows.
+- Do not put the database's own words in an answer.
+
+**Acceptance criteria:**
+- [ ] a query that errors is never read as an answer, for each of the four asked before a release
+- [ ] an outage before the release answers 503, and no bird is released
+- [ ] a payload that is `null`, a list, a string or not JSON answers 400
+- [ ] an unknown error from the release itself is still a 500
+
+**Touches:** `supabase/functions/release-pigeon/`
+
+---
+
 ### [x] M0-42 — What a client may write is a list
 
 **Status:** done · **Size:** S · **Depends on:** M0-35
