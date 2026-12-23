@@ -19,6 +19,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { planFlight } from '../_shared/flight-sim.js';
 import { handleRelease } from './handler.ts';
 import type { ReleaseArgs, ReleaseDeps } from './handler.ts';
+import { toReleaseRpcArgs } from './rpc-args.ts';
 
 // Deno is not declared anywhere Node/Jest can see, on purpose — this file is
 // never imported by a test. The shape below is only what this file calls.
@@ -83,29 +84,7 @@ const deps: ReleaseDeps = {
   },
 
   async releasePigeon(args: ReleaseArgs) {
-    const { plan } = args;
-    const { data, error } = await admin.rpc('release_pigeon', {
-      p_conversation_id: args.conversationId,
-      p_sender_id: args.senderId,
-      p_recipient_id: args.recipientId,
-      p_body: args.body,
-      p_origin_lat: plan.pub.origin.lat,
-      p_origin_lon: plan.pub.origin.lon,
-      p_dest_lat: plan.pub.destination.lat,
-      p_dest_lon: plan.pub.destination.lon,
-      p_distance_km: plan.pub.distanceKm,
-      p_bearing_deg: plan.pub.initialBearingDeg,
-      p_speed_kmh: plan.pub.effectiveSpeedKmh,
-      p_duration_ms: plan.pub.arrivesAtMs - plan.pub.departsAtMs,
-      p_seed: args.seed,
-      p_outcome: plan.secret.outcome,
-      p_death_fraction: plan.secret.deathFraction,
-      p_death_lat: plan.secret.deathPoint?.lat ?? null,
-      p_death_lon: plan.secret.deathPoint?.lon ?? null,
-      p_cause: plan.secret.cause,
-      p_pigeon_id: args.pigeonId,
-      p_sim_version: plan.pub.simVersion,
-    });
+    const { data, error } = await admin.rpc('release_pigeon', toReleaseRpcArgs(args));
     // The message as it came: handler.ts knows a refusal by it.
     if (error || !data) throw new Error(error?.message ?? 'release_pigeon returned no id');
     return { flightId: data as string };

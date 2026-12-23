@@ -28,9 +28,9 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
-### [ ] M0-28 — A release reaches the database with a whole number of milliseconds
+### [x] M0-28 — A release reaches the database with a whole number of milliseconds
 
-**Status:** todo · **Size:** S · **Depends on:** M1-02
+**Status:** done · **Size:** S · **Depends on:** M1-02
 **Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
 
 **Why:** INV-1. `planFlight` returns a fractional duration (87,165,928.0808… ms for
@@ -50,9 +50,9 @@ would fail** with a 500. No test runs a planned duration through that door.
 - Do not change the engine's own times, the golden tests or a merged migration.
 
 **Acceptance criteria:**
-- [ ] a planned flight's arguments pass through JSON into the real release_pigeon, and the bird leaves
-- [ ] the duration handed over is a whole number of milliseconds and never shorter than the plan
-- [ ] a doomed flight's arguments carry its fate into the vault
+- [x] a planned flight's arguments pass through JSON into the real release_pigeon, and the bird leaves
+- [x] the duration handed over is a whole number of milliseconds and never shorter than the plan
+- [x] a doomed flight's arguments carry its fate into the vault
 
 **Touches:** `supabase/functions/release-pigeon/`, `supabase/tests/rls/`
 
