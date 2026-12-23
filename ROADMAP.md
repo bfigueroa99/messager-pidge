@@ -156,9 +156,9 @@ member under `members_select`. Nothing writes it; it is an invitation to.
 
 ---
 
-### [ ] M0-33 — A phone hears only about the birds of whoever is signed in on it
+### [x] M0-33 — A phone hears only about the birds of whoever is signed in on it
 
-**Status:** todo · **Size:** S · **Depends on:** M0-05
+**Status:** done · **Size:** S · **Depends on:** M0-05
 **Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
 
 **Why:** §9 and §6 ("death visibility: sender only"). `devices` is unique on
@@ -175,9 +175,9 @@ second.
 - Do not tell the caller that the token was somebody else's.
 
 **Acceptance criteria:**
-- [ ] registering a phone takes its token from whoever had it before
-- [ ] the same phone registered twice is one device
-- [ ] a client cannot write a device row directly, nor read anyone else's
+- [x] registering a phone takes its token from whoever had it before
+- [x] the same phone registered twice is one device
+- [x] a client cannot write a device row directly, nor read anyone else's
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
