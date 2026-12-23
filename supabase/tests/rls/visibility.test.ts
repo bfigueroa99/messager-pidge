@@ -249,8 +249,9 @@ describe('the reaper', () => {
     expect(first.rows[0]!.resolve_due_flights).toBe(1);
     expect(second.rows[0]!.resolve_due_flights).toBe(0);
 
-    const pushes = await db.query<{ count: string }>(`select count(*) from push_outbox`);
-    expect(Number(pushes.rows[0]!.count)).toBe(1);
+    // One each: the sender is told too, since M2-09.
+    const pushes = await db.query(`select user_id, count(*)::int as told from push_outbox group by user_id order by user_id`);
+    expect(pushes.rows).toEqual([fx.alice, fx.bob].sort().map((user_id) => ({ user_id, told: 1 })));
   });
 
   it('[M0-05] leaves a flight alone until its moment has come', async () => {

@@ -2639,9 +2639,9 @@ two; the third does not exist, and nothing stops a fourth kind being added.
 
 ---
 
-### [ ] M2-09 — Both people are told when a pigeon lands
+### [x] M2-09 — Both people are told when a pigeon lands
 
-**Status:** blocked · **Size:** S · **Depends on:** M2-08 · **Proposed:** 2026-12-22T12:00:00Z
+**Status:** done · **Size:** S · **Depends on:** M2-08 · **Proposed:** 2026-12-22T12:00:00Z
 **From:** docs/PRODUCT.md §4 (pillar 5: restraint over engagement)
 **Blocked by:** Q-007 (answered)
 
@@ -2659,9 +2659,9 @@ the fate (INV-5). The owner chose (c): it is told at landing.
   the recipient's.
 
 **Acceptance criteria:**
-- [ ] when a bird lands its sender and its recipient are each told once
-- [ ] until it lands, and if it never does, the recipient is told nothing
-- [ ] a bird from someone the recipient has blocked does not announce itself to them
+- [x] when a bird lands its sender and its recipient are each told once
+- [x] until it lands, and if it never does, the recipient is told nothing
+- [x] a bird from someone the recipient has blocked does not announce itself to them
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
