@@ -22,6 +22,12 @@ var DEFAULT_CONDITIONS = {
 function scaledNow(epochMs, realNowMs, scale) {
   return epochMs + (realNowMs - epochMs) * scale;
 }
+function clockOffsetMs({ askedAtMs, answeredAtMs, loftMs }) {
+  const least = loftMs - answeredAtMs;
+  const most = loftMs - askedAtMs;
+  if (!(Number.isFinite(least) && Number.isFinite(most) && least <= most)) return null;
+  return least <= 0 && most >= 0 ? 0 : (least + most) / 2;
+}
 
 // packages/flight-sim/src/geo.ts
 var rad = (d) => d * Math.PI / 180;
@@ -929,6 +935,7 @@ export {
   chartAndFeed,
   chartViewport,
   clamp,
+  clockOffsetMs,
   computeAtlasFit,
   computeFit,
   deathPointAt,

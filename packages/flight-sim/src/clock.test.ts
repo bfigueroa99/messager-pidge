@@ -1,4 +1,4 @@
-import { scaledNow } from './clock';
+import { clockOffsetMs, scaledNow } from './clock';
 
 describe('scaledNow', () => {
   it('[M1-09] a scale of 1 returns the real time unchanged', () => {
@@ -24,5 +24,41 @@ describe('scaledNow', () => {
     const withScale = scaledNow(0, 1_000, 1440) - 0;
     expect(withScale).toBeGreaterThan(withoutScale);
     expect(withScale).toBe(1_000 * 1440);
+  });
+});
+
+describe('how far a clock is off', () => {
+  const HOUR = 3_600_000;
+  const TRUE_MS = 1_800_000_000_000;
+
+  /** An answer that took `outMs` to reach the loft and `backMs` to come back, asked by a
+   * device whose clock is ahead by `aheadMs`. */
+  const answer = (aheadMs: number, outMs: number, backMs: number) => ({
+    askedAtMs: TRUE_MS + aheadMs,
+    loftMs: TRUE_MS + outMs,
+    answeredAtMs: TRUE_MS + outMs + backMs + aheadMs,
+  });
+
+  it('[M7-01] a clock an hour fast or slow is corrected to within half the time the answer took', () => {
+    for (const ahead of [HOUR, -HOUR, 10 * HOUR, 90_000]) {
+      for (const [out, back] of [[0, 0], [40, 60], [0, 8_000], [8_000, 0]] as const) {
+        const offset = clockOffsetMs(answer(ahead, out, back))!;
+        expect(Math.abs(offset + ahead)).toBeLessThanOrEqual((out + back) / 2);
+      }
+    }
+  });
+
+  it('[M7-01] an answer that took long to come moves the clock no further than it could be off', () => {
+    // A right clock is left exactly as it is, whichever way was the slow one.
+    expect(clockOffsetMs(answer(0, 30_000, 0))).toBe(0);
+    expect(clockOffsetMs(answer(0, 0, 30_000))).toBe(0);
+    // And so is one whose fault is within what the answer cannot tell.
+    expect(clockOffsetMs(answer(5_000, 10_000, 10_000))).toBe(0);
+  });
+
+  it('[M7-01] an answer that says nothing is no correction at all', () => {
+    expect(clockOffsetMs({ askedAtMs: 0, answeredAtMs: 10, loftMs: Number.NaN })).toBeNull();
+    // Put back while it waited: the two readings are not of the same clock.
+    expect(clockOffsetMs({ askedAtMs: 10, answeredAtMs: 0, loftMs: 5 })).toBeNull();
   });
 });

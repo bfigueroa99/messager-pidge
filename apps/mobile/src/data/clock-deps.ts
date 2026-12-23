@@ -1,5 +1,7 @@
 import { scaledNow } from '@pidge/flight-sim';
 
+import { loftTime } from './loft-time';
+
 /**
  * The clock every screen's `now: () => number` prop is ultimately backed by
  * (M1-09). `EXPO_PUBLIC_TIME_SCALE` only ever takes effect when
@@ -40,8 +42,22 @@ function readTimeScale(): number {
  * injectable so a test can drive `now()` without a real timer; the env is
  * always read live on every call, matching how `EXPO_PUBLIC_TIME_SCALE`
  * could change between renders in a dev client.
+ *
+ * `[M7-01]` The hour is the loft's as soon as the loft has said it (`loft-time.ts`), and
+ * never goes back: a clock found to be fast stands still until the hour catches up with
+ * it, so no bird on the screen is seen to fly backwards (INV-6).
  */
-export function createClockDeps(epochMs: number, options: { readonly realNow?: () => number } = {}): ClockDeps {
+export function createClockDeps(
+  epochMs: number,
+  options: { readonly realNow?: () => number; readonly offsetMs?: () => number } = {},
+): ClockDeps {
   const realNow = options.realNow ?? Date.now;
-  return { now: () => scaledNow(epochMs, realNow(), readTimeScale()) };
+  const offsetMs = options.offsetMs ?? loftTime.offsetMs;
+  let latest = Number.NEGATIVE_INFINITY;
+  return {
+    now: () => {
+      latest = Math.max(latest, scaledNow(epochMs, realNow(), readTimeScale()) + offsetMs());
+      return latest;
+    },
+  };
 }

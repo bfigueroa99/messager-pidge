@@ -3,6 +3,7 @@ import Head from 'expo-router/head';
 import { Platform } from 'react-native';
 
 import { pageLayout } from '../src/data/come-back';
+import { useLoftTime } from '../src/data/loft-time';
 import { routeTitle } from '../src/ui/route-title';
 
 /**
@@ -21,6 +22,7 @@ function DocumentTitle() {
 }
 
 export default function RootLayout() {
+  useLoftTime();
   return (
     <>
       {/* On iOS `Head` feeds Handoff and Spotlight, which nothing here asks for. */}

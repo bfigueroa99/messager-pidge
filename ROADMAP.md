@@ -3930,9 +3930,9 @@ Approved by the owner on 2026-12-23, before the 24 hours were up.
 
 ---
 
-### [ ] M7-01 — The clock is the loft's, not the phone's
+### [x] M7-01 — The clock is the loft's, not the phone's
 
-**Status:** todo · **Size:** M · **Depends on:** M1-09, M5-02 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** done · **Size:** M · **Depends on:** M1-09, M5-02 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §3 (INV-6)
 
 **Why:** a phone with its clock set wrong shows the bird somewhere it is not, by as much
@@ -3949,10 +3949,10 @@ audit has listed this part as unbuilt since iteration 106.
 - A bird already on the screen does not jump back: INV-6, "never replays or rewinds".
 
 **Acceptance criteria:**
-- [ ] a phone an hour fast or slow shows the bird where the loft has it
-- [ ] an answer that took long to come moves the clock no further than it could be off
-- [ ] with no answer the phone's own clock is used, and says nothing
-- [ ] a correction never moves a bird on the screen backwards
+- [x] a phone an hour fast or slow shows the bird where the loft has it
+- [x] an answer that took long to come moves the clock no further than it could be off
+- [x] with no answer the phone's own clock is used, and says nothing
+- [x] a correction never moves a bird on the screen backwards
 
 **Touches:** `packages/flight-sim/src/clock.ts`, `apps/mobile/src/data/`, `apps/mobile/app/`
 
