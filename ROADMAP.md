@@ -3958,9 +3958,9 @@ audit has listed this part as unbuilt since iteration 106.
 
 ---
 
-### [ ] M7-02 — A notice is handed out once
+### [x] M7-02 — A notice is handed out once
 
-**Status:** todo · **Size:** M · **Depends on:** M2-09, M0-33 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** done · **Size:** M · **Depends on:** M2-09, M0-33 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §4 (Design pillars, 5)
 
 **Why:** the reaper writes each notice down in `push_outbox` and nothing ever takes one out.
@@ -3976,10 +3976,10 @@ Whatever does must not tell somebody twice, nor lose one because it stopped half
 - No client can call either, nor read the table.
 
 **Acceptance criteria:**
-- [ ] two workers at once never hold the same notice
-- [ ] a worker that stops halfway loses nothing: the notice is handed out again
-- [ ] a notice that cannot be delivered is given up after a few tries
-- [ ] no client can take, read or settle a notice
+- [x] two workers at once never hold the same notice
+- [x] a worker that stops halfway loses nothing: the notice is handed out again
+- [x] a notice that cannot be delivered is given up after a few tries
+- [x] no client can take, read or settle a notice
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
