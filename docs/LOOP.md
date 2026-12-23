@@ -303,6 +303,18 @@ state.json any more; the selector still honours a claim left there.
 
 ## 3. Implement
 
+**Skill of the turn.** Every iteration also uses one skill from the skillsf99
+catalogue, the one this loop has gone longest without:
+`python3 "$SKILLSF99/loop/loop.py" rotar .` names it, with its path and what to
+look at (its output is in Spanish). Read it whole and use it as the lens on the
+item §2 selected, never as a reason to pick another one; anything else it turns
+up goes to the roadmap, not into this change. Record it in the body of a commit
+of the iteration as `Skill-de-turno: <name>`, plus
+`Skill-de-turno-saltada: <name> (<reason>)` for each one that did not fit, and
+in the iteration's log entry. The key stays in Spanish: the command reads it
+back. Without skillsf99 at hand, or if the command exits 3, go on without it
+and say so.
+
 - Stay inside the files listed under **Touches**. Needing a file outside that
   list is a signal: either the item was underspecified (note it in the journal)
   or you are drifting (stop and reconsider).
