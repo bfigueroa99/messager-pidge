@@ -47,6 +47,8 @@ export interface ReleaseArgs {
 export interface ReleaseDeps {
   /** The one and only flight-physics implementation — see ADR-001. */
   readonly planFlight: (input: PlanInput) => FlightPlan;
+  /** The one way a note is counted, on the screen and here (M0-31). */
+  readonly noteLength: (text: string) => number;
   /** Epoch ms. The server's clock, never the client's. */
   readonly now: () => number;
   /** A fresh per-flight seed. See INV-4. */
@@ -132,7 +134,7 @@ export async function handleRelease(
   payload: ReleaseRequestBody,
   deps: ReleaseDeps,
 ): Promise<ReleaseResult> {
-  if (!isNonEmptyString(payload.body) || payload.body.length > MAX_MESSAGE_LENGTH) {
+  if (!isNonEmptyString(payload.body) || deps.noteLength(payload.body) > MAX_MESSAGE_LENGTH) {
     return { status: 400, body: { error: 'body must be between 1 and 280 characters' } };
   }
   if (!isNonEmptyString(payload.conversationId) || !isNonEmptyString(payload.recipientId)) {

@@ -109,9 +109,9 @@ ninety-second flight that also spends the first-ever flight that never dies.
 
 ---
 
-### [ ] M0-31 — A note is counted the same way everywhere
+### [x] M0-31 — A note is counted the same way everywhere
 
-**Status:** todo · **Size:** S · **Depends on:** M1-07
+**Status:** done · **Size:** S · **Depends on:** M1-07
 **Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
 
 **Why:** §6: 280 characters. The database counts characters; the compose screen and
@@ -126,9 +126,9 @@ ninety-second flight that also spends the first-ever flight that never dies.
 - Do not raise or lower 280. No new dependency for grapheme clusters.
 
 **Acceptance criteria:**
-- [ ] a note of 280 emoji is accepted by the handler and by the database, and one more is refused by both
-- [ ] trimming a note never cuts a character in half
-- [ ] the counter on the compose screen counts an emoji as one
+- [x] a note of 280 emoji is accepted by the handler and by the database, and one more is refused by both
+- [x] trimming a note never cuts a character in half
+- [x] the counter on the compose screen counts an emoji as one
 
 **Touches:** `packages/flight-sim/src/`, `supabase/functions/`, `apps/mobile/src/ui/screens/ComposeScreen.tsx`
 

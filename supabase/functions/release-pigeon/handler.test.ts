@@ -1,6 +1,6 @@
 import { handleRelease, MAX_MESSAGE_LENGTH } from './handler';
 import type { ReleaseArgs, ReleaseDeps, ReleaseRequestBody } from './handler';
-import type { FlightPlan, LatLng, PlanInput } from '../../../packages/flight-sim/src/index';
+import { noteLength, type FlightPlan, type LatLng, type PlanInput } from '../../../packages/flight-sim/src/index';
 
 /**
  * `[M1-02]` `handleRelease` is the Edge Function's business logic, kept as
@@ -42,6 +42,7 @@ function stubPlan(input: PlanInput): FlightPlan {
 function makeDeps(overrides: Partial<ReleaseDeps> = {}): ReleaseDeps {
   return {
     planFlight: stubPlan,
+    noteLength,
     now: () => SERVER_NOW_MS,
     generateSeed: () => 42,
     authenticate: async () => 'sender-1',

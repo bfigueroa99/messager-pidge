@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { DEFAULT_CONDITIONS, durationMs, effectiveSpeedKmh, formatAboutDuration } from '@pidge/flight-sim';
+import {
+  DEFAULT_CONDITIONS,
+  durationMs,
+  effectiveSpeedKmh,
+  formatAboutDuration,
+  MAX_NOTE_LENGTH,
+  noteLength,
+  trimNote,
+} from '@pidge/flight-sim';
 
 import { ReleaseFailure, type ReleaseFailureReason } from '../../data/release-failure';
 import { ALERT } from '../alert';
@@ -10,14 +18,6 @@ import { COLORS, DURATIONS_MS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 import { useDismiss } from '../use-dismiss';
-
-/**
- * PRODUCT.md §6: "Message length | 280 chars". Mirrored in
- * `supabase/functions/release-pigeon/handler.ts`'s own `MAX_MESSAGE_LENGTH` —
- * kept here too so the field itself refuses a 281st character on the device,
- * rather than only after a round trip tells the user their note was too long.
- */
-const MAX_NOTE_LENGTH = 280;
 
 export interface ComposeReleaseResult {
   readonly flightId: string;
@@ -123,14 +123,16 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
     moveFocus(phase === 'composing' ? noteRef.current : statementRef.current);
   }, [phase]);
 
-  const remaining = MAX_NOTE_LENGTH - note.length;
+  const remaining = MAX_NOTE_LENGTH - noteLength(note);
   // `distanceKm` never changes for the life of this screen — no need to
   // redo the speed/duration physics on every keystroke in the note field.
   const dueIn = useMemo(() => previewDueIn(distanceKm), [distanceKm]);
   const canRelease = note.trim().length > 0;
 
   const handleChangeNote = (text: string): void => {
-    setNote(text.slice(0, MAX_NOTE_LENGTH));
+    // Not the field's own `maxLength`: it counts UTF-16 units, so it would stop
+    // a note of emoji at half its length and could cut the last one in two.
+    setNote(trimNote(text));
   };
 
   const openConfirm = (): void => {
@@ -190,7 +192,6 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
         accessibilityLabel={t({ key: 'composeNotePlaceholder' })}
         editable={phase === 'composing'}
         multiline
-        maxLength={MAX_NOTE_LENGTH}
       />
       <Text style={styles.counter}>{remaining}</Text>
       {phase === 'composing' ? (

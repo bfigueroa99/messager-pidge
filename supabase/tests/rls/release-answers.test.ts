@@ -1,7 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 
 import { handleRelease, type ReleaseDeps } from '../../functions/release-pigeon/handler';
-import { planFlight } from '../../../packages/flight-sim/src/index';
+import { MAX_NOTE_LENGTH, noteLength, planFlight } from '../../../packages/flight-sim/src/index';
 import { addPigeon, freshDb, release, rewind, seedUsers, type Fixture } from '../harness';
 
 const HOUR = 3_600_000;
@@ -26,12 +26,13 @@ describe('what a release is answered', () => {
     await db.close();
   });
 
-  function answer(pigeonId: string, overrides: Partial<ReleaseDeps> = {}) {
+  function answer(pigeonId: string, overrides: Partial<ReleaseDeps> = {}, body = 'Over Nebraska.') {
     return handleRelease(
       'Bearer alice',
-      { conversationId: fx.conversationId, recipientId: fx.bob, pigeonId, body: 'Over Nebraska.' },
+      { conversationId: fx.conversationId, recipientId: fx.bob, pigeonId, body },
       {
         planFlight,
+        noteLength,
         now: () => Date.now(),
         generateSeed: () => 42,
         authenticate: async () => fx.alice,
@@ -39,7 +40,11 @@ describe('what a release is answered', () => {
         getConversationMemberIds: async () => [fx.alice, fx.bob],
         hasEverReleased: async () => false,
         releasePigeon: async (args) => ({
-          flightId: await release(db, fx, { pigeonId: args.pigeonId, durationMs: 22 * HOUR }),
+          flightId: await release(db, fx, {
+            pigeonId: args.pigeonId,
+            durationMs: 22 * HOUR,
+            body: args.body,
+          }),
         }),
         getFlightTimes: async () => null,
         ...overrides,
@@ -85,5 +90,21 @@ describe('what a release is answered', () => {
 
     expect(status).toBe(200);
     expect(body).toMatchObject(await read(body.flightId as string));
+  });
+
+  it('[M0-31] a note of 280 emoji is accepted by the handler and by the database, and one more is refused by both', async () => {
+    const wren = await addPigeon(db, fx.alice);
+    const full = '🐦'.repeat(MAX_NOTE_LENGTH);
+
+    const { status, body } = await answer(wren, {}, full);
+    expect(status).toBe(200);
+    const { rows } = await db.query<{ body: string }>(
+      `select b.body from message_bodies b join flights f using (message_id) where f.id = $1`,
+      [body.flightId],
+    );
+    expect(rows).toEqual([{ body: full }]);
+
+    expect((await answer(wren, {}, `${full}🐦`)).status).toBe(400);
+    await expect(release(db, fx, { body: `${full}🐦` })).rejects.toThrow(/check constraint/i);
   });
 });

@@ -38,6 +38,21 @@ describe('ComposeScreen', () => {
     expect(screen.getByText('0')).toBeTruthy();
   });
 
+  it('[M0-31] the counter on the compose screen counts an emoji as one, up to 280 of them', () => {
+    const deps: ComposeDeps = { release: () => Promise.resolve(RESULT) };
+    render(<ComposeScreen deps={deps} recipientName="Ana" distanceKm={3936} onReleased={() => undefined} />);
+    const input = screen.getByPlaceholderText(NOTE_PLACEHOLDER) as HTMLTextAreaElement;
+
+    fireEvent.change(input, { target: { value: 'a🐦' } });
+    expect(screen.getByText('278')).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: '🐦'.repeat(281) } });
+    expect(input.value).toBe('🐦'.repeat(280));
+    expect(screen.getByText('0')).toBeTruthy();
+    // The browser and both phones count this one in UTF-16 units.
+    expect(input.hasAttribute('maxlength')).toBe(false);
+  });
+
   it('[M1-07] a double-tap on release calls the edge function exactly once', () => {
     const release = jest.fn<Promise<ComposeReleaseResult>, [string]>(() => new Promise(() => undefined));
     render(<ComposeScreen deps={{ release }} recipientName="Ana" distanceKm={3936} onReleased={() => undefined} />);

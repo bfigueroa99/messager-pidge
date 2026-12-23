@@ -16,7 +16,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // not from `@pidge/flight-sim` directly — Deno cannot resolve a pnpm
 // workspace package, and this keeps the flight math to exactly one
 // implementation. See scripts/build-engine.mjs and ADR-010.
-import { planFlight } from '../_shared/flight-sim.js';
+import { noteLength, planFlight } from '../_shared/flight-sim.js';
 import { handleRelease } from './handler.ts';
 import type { ReleaseArgs, ReleaseDeps } from './handler.ts';
 import { toReleaseRpcArgs } from './rpc-args.ts';
@@ -42,6 +42,7 @@ function randomSeed(): number {
 
 const deps: ReleaseDeps = {
   planFlight,
+  noteLength,
   now: () => Date.now(),
   generateSeed: randomSeed,
 

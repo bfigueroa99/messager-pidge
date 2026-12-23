@@ -836,6 +836,15 @@ function parseInviteLink(scheme, link) {
   const token = trimmed.slice(prefix.length);
   return TOKEN.test(token) ? token : null;
 }
+
+// packages/flight-sim/src/note.ts
+var MAX_NOTE_LENGTH = 280;
+function noteLength(text) {
+  return Array.from(text).length;
+}
+function trimNote(text) {
+  return Array.from(text).slice(0, MAX_NOTE_LENGTH).join("");
+}
 export {
   BASE_HAZARD_PER_KM,
   BASE_SPEED_KMH,
@@ -846,6 +855,7 @@ export {
   LISTING_HOLDS_MS,
   MAX_DEATH_PROBABILITY,
   MAX_FLIGHT_MS,
+  MAX_NOTE_LENGTH,
   MAX_WIND_COMPONENT_KMH,
   MIN_FLIGHT_MS,
   REST_ZOOM,
@@ -886,6 +896,7 @@ export {
   maxZoomForMinVisibleKmWithFit,
   mulberry32,
   nearestPlace,
+  noteLength,
   parseInviteLink,
   pickCause,
   planFlight,
@@ -903,6 +914,7 @@ export {
   splitAtAntimeridian,
   splitAtProgress,
   streamFor,
+  trimNote,
   unscaledRadius,
   unwrapLongitudes,
   whereabouts
