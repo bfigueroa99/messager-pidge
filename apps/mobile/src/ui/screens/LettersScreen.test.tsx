@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import type { LetterRow } from '../../data/letters';
 import { createFakeLettersDeps } from '../../data/letters-deps';
@@ -55,6 +55,13 @@ describe('letters that have arrived', () => {
 
     render(<LetterScreen deps={deps} flightId={opened[0]!} offsetMinutesAt={utc} />);
     expect((await screen.findByTestId('arrival-screen')).textContent).toBe('A pigeon has arrived from Eli.The second.');
+  });
+
+  it('[M1-21] a letter opened after it landed is there from the first answer, and nothing comes before it', async () => {
+    const { container } = render(<LetterScreen deps={createFakeLettersDeps(LETTERS)} flightId="f3" offsetMinutesAt={utc} />);
+    expect(container.textContent).toBe('');
+    await act(async () => undefined);
+    expect(container.textContent).toBe('A pigeon has arrived from Ana.The third.');
   });
 
   it('[M4-03] a letter that is not there gives no reason', async () => {

@@ -229,6 +229,22 @@ describe('what became of the bird', () => {
     expect(said()).toBe('Wren reached Ana at 2:12 PM.');
   });
 
+  it('[M1-20] asked ten times before the database has settled it, the page says nothing of how it ended', async () => {
+    const { read, pass } = watch(ARRIVES_AT, () => Promise.resolve(PENDING));
+    await pass(0);
+    while (read.mock.calls.length < 10) {
+      await pass(15_000);
+      expect(said()).toBe('This bird is no longer in the air.');
+    }
+  });
+
+  it('[M1-22] a lost bird is told of without its letter, even if the answer carried one', async () => {
+    const { pass } = watch(FELL_AT, () => Promise.resolve({ ...FELL, body: 'the note itself' }));
+    await pass(0);
+    expect(said()).toContain('Wren did not arrive. Taken near ');
+    expect(document.body.textContent).not.toContain('the note itself');
+  });
+
   it('[M6-03] a row that does not say when, or where, is not told of', async () => {
     let row: SentFlightRow = { ...ARRIVED, landed_at: null };
     const { pass } = watch(ARRIVES_AT, () => Promise.resolve(row));

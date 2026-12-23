@@ -2388,6 +2388,9 @@ it is polled, matching the honest-placeholder precedent `M1-03` (`LoftPickerDeps
 **Acceptance criteria:**
 - [x] ten consecutive polls before resolution all return a null body
 
+**Since M7-04:** `resolution-deps.ts` is gone with the two screens that used it. The page of a
+sent bird is held to this now (`SentFlightScreen.test.tsx`).
+
 **Touches:** `apps/mobile/src/data/resolution-deps.ts`,
 `apps/mobile/src/data/resolution-deps.test.ts`
 
@@ -2420,7 +2423,8 @@ like an ordinary message notification.
   props/deps, matching `FlightScreen`'s and `FlightCard`'s existing pattern.
 
 **Acceptance criteria:**
-- [x] the recipient's client reveals the note within 2 seconds of resolution
+- [ ] the recipient's client reveals the note within 2 seconds of resolution (withdrawn by
+  M7-04: by the owner's answer to `Q-007` nobody waits on a page for a bird that is coming)
 - [x] a cold start after arrival shows the arrived state with no animation
 
 **Resolution note:** `strings.ts` needed no change — the `'arrival'` copy
@@ -2475,6 +2479,8 @@ sender's alone; the recipient never learns the message existed.
 
 **Acceptance criteria:**
 - [x] the loss screen names the place and time and never shows the text
+
+**Since M7-04:** the page of a sent bird is that screen (`M6-03`).
 
 **Resolution note:** `strings.ts` needed no change — the `'death'` copy
 variant (`{ key: 'death', birdName, place, time }`) already existed from
@@ -4010,9 +4016,9 @@ Whatever does must not tell somebody twice, nor lose one because it stopped half
 
 ---
 
-### [ ] M7-04 — Take away the two screens nobody can reach
+### [x] M7-04 — Take away the two screens nobody can reach
 
-**Status:** todo · **Size:** S · **Depends on:** M6-03, Q-007 · **Proposed:** 2026-12-23T19:54:00Z
+**Status:** done · **Size:** S · **Depends on:** M6-03, Q-007 · **Proposed:** 2026-12-23T19:54:00Z
 **From:** docs/PRODUCT.md §6 (Canon: the physics)
 
 **Why:** `ArrivalScreen` shows a recipient a bird still in the air, which §6 and the owner's
@@ -4028,7 +4034,7 @@ leads to either, and whoever finds them could take them for the way it works.
 - No test of a screen that remains is changed or removed.
 
 **Acceptance criteria:**
-- [ ] no screen in the app shows a recipient a bird that has not landed
-- [ ] every screen under `src/ui/screens` is reached from a route
+- [x] no screen in the app shows a recipient a bird that has not landed
+- [x] every screen under `src/ui/screens` is reached from a route
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`

@@ -14,8 +14,6 @@ import { createFakeInFlightDeps } from '../data/in-flight-deps';
 import { createFakeInviteDeps } from '../data/invite-deps';
 import { createFakeLettersDeps } from '../data/letters-deps';
 import { createFakeLoftDeps } from '../data/loft-deps';
-import { createFakeResolutionDeps } from '../data/resolution-deps';
-import { ArrivalScreen } from './screens/ArrivalScreen';
 import { BlockingScreen } from './screens/BlockingScreen';
 import { AtlasScreen } from './screens/AtlasScreen';
 import { ColumbariumScreen } from './screens/ColumbariumScreen';
@@ -25,6 +23,7 @@ import { DeleteAccountScreen } from './screens/DeleteAccountScreen';
 import { FlightScreen } from './screens/FlightScreen';
 import { InFlightScreen } from './screens/InFlightScreen';
 import { InviteScreen } from './screens/InviteScreen';
+import { LetterScreen } from './screens/LetterScreen';
 import { LettersScreen } from './screens/LettersScreen';
 import { LoftPicker } from './screens/LoftPicker';
 import { LoftScreen } from './screens/LoftScreen';
@@ -127,16 +126,12 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
   flight: { element: <FlightScreen {...ROUTE} now={now} />, title: APP_NAME },
   arrival: {
     element: (
-      <ArrivalScreen
-        {...ROUTE}
+      <LetterScreen
+        deps={createFakeLettersDeps([
+          { flight_id: 'flight-1', sender_name: 'Ana', arrives_at: new Date(RELEASED_AT).toISOString(), body: 'See you soon.' },
+        ])}
         flightId="flight-1"
-        senderName="Ana"
-        now={() => FLIGHT.arrivesAtMs}
-        deps={createFakeResolutionDeps({
-          resolveAtMs: FLIGHT.arrivesAtMs,
-          result: { outcome: 'delivered', body: 'See you soon.', place: null, time: null },
-          now: () => FLIGHT.arrivesAtMs,
-        })}
+        offsetMinutesAt={utc}
       />
     ),
     title: 'Ana',

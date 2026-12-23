@@ -8,7 +8,7 @@ export interface ColumbariumDeps {
 
 /**
  * No Supabase client is wired into the mobile app (M1-11, blocked on Q-002),
- * so, like `realResolutionDeps`, every read rejects rather than returning an
+ * so, like `realLettersDeps`, every read rejects rather than returning an
  * empty list — an empty Columbarium would be a false "no bird has been lost".
  */
 export const realColumbariumDeps: ColumbariumDeps = {
