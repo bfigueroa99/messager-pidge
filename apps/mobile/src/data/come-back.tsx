@@ -1,5 +1,6 @@
 import { createContext, useMemo, type ReactElement } from 'react';
-import { AppState } from 'react-native';
+
+import { onAppOpened } from './on-app-opened';
 
 /** Calls `ask` each time the page is come back to, until what it returns is called. */
 type OnComeBack = (ask: () => void) => () => void;
@@ -35,15 +36,12 @@ function ComeBack({ children, navigation }: PageLayoutProps): ReactElement {
           if (left) ask();
           left = false;
         }),
+        onAppOpened(() => {
+          if (navigation.isFocused()) ask();
+        }),
       ];
-      const app = AppState.addEventListener('change', (state) => {
-        if (state === 'active' && navigation.isFocused()) ask();
-        // React Native types this as always returning a subscription; on the web, a
-        // browser that cannot tell gets `undefined`.
-      }) as { remove(): void } | undefined;
       return () => {
         for (const stop of unsubscribe) stop();
-        app?.remove();
       };
     },
     [navigation],

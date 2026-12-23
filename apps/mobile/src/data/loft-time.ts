@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
 import { clockOffsetMs } from '@pidge/flight-sim';
 
 import { notWired } from './not-wired';
+import { onAppOpened } from './on-app-opened';
 
 /** The hour by the loft's clock, in epoch milliseconds. Any answer of a server carries
  * one: the real one (M1-11) can read it off there. */
@@ -10,7 +10,7 @@ export interface LoftTimeDeps {
   ask(): Promise<number>;
 }
 
-export const realLoftTimeDeps: LoftTimeDeps = { ask: notWired };
+const realLoftTimeDeps: LoftTimeDeps = { ask: notWired };
 
 export interface LoftTime {
   /** What to add to this device's clock. Nothing, until the loft has said the hour. */
@@ -43,10 +43,6 @@ export const loftTime = createLoftTime(realLoftTimeDeps);
 export function useLoftTime(time: LoftTime = loftTime): void {
   useEffect(() => {
     void time.ask();
-    const app = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void time.ask();
-      // `undefined` in a browser that cannot tell: see `come-back.tsx`.
-    }) as { remove(): void } | undefined;
-    return () => app?.remove();
+    return onAppOpened(() => void time.ask());
   }, [time]);
 }
