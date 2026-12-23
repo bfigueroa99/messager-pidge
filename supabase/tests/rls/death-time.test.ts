@@ -11,7 +11,7 @@ const HOUR = 3_600_000;
  * delivered one gets a landing time. The sender keeps the moment in their own
  * loft (`pigeons.died_at`, owner-only, the Columbarium's source).
  *
- * Whether the recipient may see `outcome = 'lost'` at all is Q-007's, not this.
+ * The recipient sees no row of a lost bird at all since M0-40 (Q-007's answer).
  */
 describe('a lost bird\'s time of death is the sender\'s alone', () => {
   let db: PGlite;
@@ -41,16 +41,14 @@ describe('a lost bird\'s time of death is the sender\'s alone', () => {
       fx.bob,
       `select outcome, landed_at from flights`,
     );
-    expect(flights).toHaveLength(1);
-    expect(flights[0]!.landed_at).toBeNull();
+    // There is no row to read it from (M0-40).
+    expect(flights).toEqual([]);
     const messages = await asUser<{ lost_at: string | null; delivered_at: string | null }>(
       db,
       fx.bob,
       `select lost_at, delivered_at from messages`,
     );
-    expect(messages).toHaveLength(1);
-    expect(messages[0]!.lost_at).toBeNull();
-    expect(messages[0]!.delivered_at).toBeNull();
+    expect(messages).toEqual([]);
   });
 
   it('[M3-01] a lost bird keeps no time of death that anyone in the conversation can read', async () => {
@@ -62,7 +60,7 @@ describe('a lost bird\'s time of death is the sender\'s alone', () => {
         `select (f.landed_at is not null or m.lost_at is not null) as any_time
            from flights f join messages m on m.id = f.message_id`,
       );
-      expect(rows[0]!.any_time).toBe(false);
+      expect(rows).toEqual(uid === fx.alice ? [{ any_time: false }] : []);
     }
   });
 

@@ -35,7 +35,8 @@ describe('a death event is the sender\'s alone', () => {
 
   it('[M0-22] the recipient never reads a death event, even after it happened', async () => {
     const rows = await asUser<{ kind: string }>(db, fx.bob, `select kind from flight_events order by occurs_at`);
-    expect(rows.map((r) => r.kind)).toEqual(['departure', 'weather']);
+    // Nor any other of a lost bird's events: they would say there had been one (M0-40).
+    expect(rows).toEqual([]);
   });
 
   it('[M0-22] the sender reads the death event once it has happened', async () => {

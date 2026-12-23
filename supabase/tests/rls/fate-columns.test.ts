@@ -44,10 +44,10 @@ describe('a flight in the air does not give its fate away through its columns', 
     }
   });
 
-  it('[M0-21] both parties still read everything the flight screen draws, and a doomed bird looks like any other', async () => {
+  it('[M0-21] the sender still reads everything the flight screen draws, and a doomed bird looks like any other', async () => {
     await release(db, fx, { outcome: 'died', durationMs: 22 * HOUR, deathFraction: 0.5 });
-    for (const uid of [fx.alice, fx.bob]) {
-      const rows = await asUser<{ status: string; outcome: string; hours: number }>(
+    const read = (uid: string) =>
+      asUser<{ status: string; outcome: string; hours: number }>(
         db,
         uid,
         `select origin_lat, origin_lon, dest_lat, dest_lon, origin_label, dest_label, distance_km,
@@ -55,11 +55,13 @@ describe('a flight in the air does not give its fate away through its columns', 
                 status, outcome, round(extract(epoch from (arrives_at - departs_at)) / 3600) as hours
            from flights`,
       );
-      expect(rows).toHaveLength(1);
-      expect(rows[0]!.status).toBe('in_flight');
-      expect(rows[0]!.outcome).toBe('pending');
-      expect(Number(rows[0]!.hours)).toBe(22);
-    }
+    const rows = await read(fx.alice);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.status).toBe('in_flight');
+    expect(rows[0]!.outcome).toBe('pending');
+    expect(Number(rows[0]!.hours)).toBe(22);
+    // The recipient is not told that it is in the air (M0-40).
+    expect(await read(fx.bob)).toEqual([]);
   });
 
   it('[M0-21] select * from flights is refused to a client, so no client pulls the secret columns by accident', async () => {

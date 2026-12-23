@@ -168,11 +168,12 @@ describe('the outcome is a real secret', () => {
       [flightId],
     );
 
-    for (const uid of [fx.alice, fx.bob]) {
-      const rows = await asUser<{ kind: string }>(db, uid, `select kind from flight_events`);
-      expect(rows).toHaveLength(1);
-      expect(rows[0]!.kind).toBe('departure');
-    }
+    expect(await asUser(db, fx.alice, `select kind from flight_events`)).toEqual([{ kind: 'departure' }]);
+    // The recipient reads not even what is past, while the bird is in the air (M0-40).
+    expect(await asUser(db, fx.bob, `select kind from flight_events`)).toEqual([]);
+    // Once it lands, what is past and nothing more.
+    await rewind(db, flightId, 23 * HOUR);
+    expect(await asUser(db, fx.bob, `select kind from flight_events`)).toEqual([{ kind: 'departure' }]);
   });
 });
 

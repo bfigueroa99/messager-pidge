@@ -28,9 +28,9 @@ resumes, without implying they belong to any milestone's own goal.
 
 ---
 
-### [ ] M0-40 — The person written to sees nothing until a bird lands
+### [x] M0-40 — The person written to sees nothing until a bird lands
 
-**Status:** todo · **Size:** M · **Depends on:** M2-09
+**Status:** done · **Size:** M · **Depends on:** M2-09
 **Found by:** AUDIT, iteration 86 (`docs/AUDIT.md`)
 
 **Why:** §6: "The recipient never learns the message existed." `Q-007` left open
@@ -43,17 +43,17 @@ when it is due, and in the end that it was lost.
 - The recipient reads a flight, its message and its events only once it has been
   delivered (`flight_delivered_to_recipient`, which does not wait for the reaper).
 - The sender's side does not change.
-- Three older tests read the row as the recipient. Each is rewritten to expect no
+- Six older tests read the row as the recipient. Each is rewritten to expect no
   row, which is stricter; none is dropped.
 
 **Do NOT:**
 - Do not tell the recipient, in any answer, that a bird is on its way or was lost.
 
 **Acceptance criteria:**
-- [ ] the recipient of a bird in the air reads no flight, no message and no event of it
-- [ ] the recipient of a lost bird never reads that there was one
-- [ ] once it lands the recipient reads the flight, the message and the note, with the reaper never run
-- [ ] the sender reads what they read before
+- [x] the recipient of a bird in the air reads no flight, no message and no event of it
+- [x] the recipient of a lost bird never reads that there was one
+- [x] once it lands the recipient reads the flight, the message and the note, with the reaper never run
+- [x] the sender reads what they read before
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 

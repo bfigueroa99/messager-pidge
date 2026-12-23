@@ -47,7 +47,8 @@ describe('block is immediate and silent', () => {
   });
 
   it('[M2-07] after a block the blocker sees none of the blocked sender\'s flights or notes', async () => {
-    expect(await asUser(db, fx.bob, `select 1 from flights where sender_id = $1`, [fx.alice])).toHaveLength(2);
+    // The one that landed; the other is not told of yet (M0-40).
+    expect(await asUser(db, fx.bob, `select 1 from flights where sender_id = $1`, [fx.alice])).toHaveLength(1);
     expect(await asUser(db, fx.bob, `select body from message_bodies`)).toHaveLength(2);
 
     await block(db, fx.bob, fx.alice);
