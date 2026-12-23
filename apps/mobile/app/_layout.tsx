@@ -2,6 +2,7 @@ import { Stack, useSegments } from 'expo-router';
 import Head from 'expo-router/head';
 import { Platform } from 'react-native';
 
+import { pageLayout } from '../src/data/come-back';
 import { routeTitle } from '../src/ui/route-title';
 
 /**
@@ -24,7 +25,7 @@ export default function RootLayout() {
     <>
       {/* On iOS `Head` feeds Handoff and Spotlight, which nothing here asks for. */}
       {Platform.OS === 'web' && <DocumentTitle />}
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }} screenLayout={pageLayout} />
     </>
   );
 }

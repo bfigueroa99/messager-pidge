@@ -88,9 +88,9 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
-### [ ] M0-46 — A page that is come back to asks again
+### [x] M0-46 — A page that is come back to asks again
 
-**Status:** todo · **Size:** S · **Depends on:** M4-02, M6-01
+**Status:** done · **Size:** S · **Depends on:** M4-02, M6-01
 **Found by:** AUDIT, iteration 106 (`docs/AUDIT.md`)
 
 **Why:** a page asks the loft once, when it opens, and a stack keeps it open under the
@@ -107,9 +107,9 @@ A page that could not reach the loft says so for as long as it is kept.
 - An answer that does not come takes nothing away from what is on the screen.
 
 **Acceptance criteria:**
-- [ ] a person who sets their home and comes back can write to somebody
-- [ ] while it asks again the page shows what it had, and keeps it if there is no answer
-- [ ] a page that could not reach the loft shows what it holds once it can
+- [x] a person who sets their home and comes back can write to somebody
+- [x] while it asks again the page shows what it had, and keeps it if there is no answer
+- [x] a page that could not reach the loft shows what it holds once it can
 
 **Touches:** `apps/mobile/src/data/use-load.ts`, `apps/mobile/app/`, `apps/mobile/src/ui/screens/`
 
