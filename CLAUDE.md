@@ -93,6 +93,10 @@ quien lo usa) sigue sus reglas.
 - **Buscar y elegir** una skill, también para un paso del loop: `elegir-skills` de skillsf99, y el modelo y el
   esfuerzo de cada paso con `elegir-modelo`. skillsf99 va primero; buscar afuera (`find-skills`, skills.sh) es solo
   para lo que su catálogo no tiene, y lo que sirva se anota para que entre a skillsf99.
+- **Rotar**: cada iteración del loop suma, a las skills fijas de su tabla, una de turno: la que hace más que este repo
+  no usa. La nombra `python3 "$SKILLSF99/loop/loop.py" rotar .` (`SKILLSF99` es el clon, en `dev`), con lo que hay que
+  mirar y su ruta. Se lee entera, se usa en el trabajo y queda en el cuerpo de un commit de la iteración como
+  `Skill-de-turno: <nombre>`. Si no se puede correr, sigue con la tabla y dilo.
 - **Guardar** una skill nueva o mejorada: la que sirve a otros proyectos va a skillsf99 (PR a su `dev`, o un issue
   allí si esta sesión no puede) y vuelve aquí con `elegir.py copiar`; la que es solo de este repo vive en su carpeta
   de skills y skillsf99 la guarda en `propias/`. Nunca una instalación global ni `npx skills update`.
