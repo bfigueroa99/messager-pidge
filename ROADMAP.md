@@ -83,9 +83,9 @@ share a city, and when they last moved.
 
 ---
 
-### [ ] M0-36 — A screen's title is a heading, and every field has a name
+### [x] M0-36 — A screen's title is a heading, and every field has a name
 
-**Status:** todo · **Size:** S · **Depends on:** M5-04
+**Status:** done · **Size:** S · **Depends on:** M5-04
 **Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
 
 **Why:** M5's promise is that the screens say what they are to whoever cannot see
@@ -100,8 +100,8 @@ has a placeholder and no name.
 - No new words on any screen.
 
 **Acceptance criteria:**
-- [ ] every screen with a title has exactly one heading, and it is the title
-- [ ] every text field has a name that does not depend on its placeholder
+- [x] every screen with a title has exactly one heading, and it is the title
+- [x] every text field has a name that does not depend on its placeholder
 
 **Touches:** `apps/mobile/src/ui/`
 

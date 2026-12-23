@@ -6,8 +6,9 @@ import { searchCities } from '../../data/city-search';
 import type { City } from '../../data/cities';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, RADII, SPACING, TOUCH_TARGET } from '../theme/tokens';
+import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 
 /**
@@ -66,10 +67,10 @@ export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
 
   return (
     <View style={sharedStyles.screen}>
-      <Text style={styles.title}>{t({ key: 'loftPickerTitle' })}</Text>
+      <ScreenTitle style={styles.title}>{t({ key: 'loftPickerTitle' })}</ScreenTitle>
       <Text style={styles.privacyNote}>{t({ key: 'loftPickerPrivacyNote' })}</Text>
       <TextInput
-        style={styles.input}
+        style={sharedStyles.input}
         value={query}
         onChangeText={setQuery}
         placeholder={t({ key: 'loftPickerSearchLabel' })}
@@ -112,10 +113,8 @@ export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
 }
 
 const styles = StyleSheet.create({
+  /** Closer than elsewhere: the note under it belongs to it. */
   title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.title2,
     marginBottom: SPACING.xs,
   },
   privacyNote: {
@@ -123,18 +122,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.footnote,
     marginBottom: SPACING.md,
-  },
-  input: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    borderColor: COLORS.controlBorder,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    minHeight: TOUCH_TARGET,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    marginBottom: SPACING.sm,
   },
   noResults: {
     color: COLORS.ink,

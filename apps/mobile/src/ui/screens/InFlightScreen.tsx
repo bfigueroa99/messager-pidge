@@ -8,6 +8,7 @@ import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 
 export interface InFlightScreenProps {
@@ -31,7 +32,7 @@ export function InFlightScreen({ deps, cities, now, onOpen }: InFlightScreenProp
 
   return (
     <ScrollView style={sharedStyles.screen} testID="in-flight-screen">
-      <Text style={sharedStyles.title}>{t({ key: 'inFlightTitle' })}</Text>
+      <ScreenTitle>{t({ key: 'inFlightTitle' })}</ScreenTitle>
       {load.state === 'offline' && (
         <Text {...ALERT} style={styles.line}>
           {t({ key: 'offline' })}

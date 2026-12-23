@@ -18,7 +18,7 @@ export const sharedStyles = StyleSheet.create({
     backgroundColor: COLORS.paper,
     padding: SPACING.md,
   },
-  /** What a screen is called, at the top of it. */
+  /** What a screen is called, at the top of it: use `ScreenTitle`, not this. */
   title: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
@@ -48,6 +48,18 @@ export const sharedStyles = StyleSheet.create({
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.body,
+  },
+  /** A field to write in. */
+  input: {
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.dispatch,
+    fontSize: FONT_SIZES.body,
+    borderColor: COLORS.controlBorder,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    minHeight: TOUCH_TARGET,
+    padding: SPACING.sm,
+    marginBottom: SPACING.sm,
   },
   error: {
     color: COLORS.alarm,

@@ -14,8 +14,9 @@ import { ReleaseFailure, type ReleaseFailureReason } from '../../data/release-fa
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { moveFocus } from '../move-focus';
-import { COLORS, DURATIONS_MS, RADII, SPACING } from '../theme/tokens';
+import { COLORS, DURATIONS_MS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 import { useDismiss } from '../use-dismiss';
 
@@ -163,7 +164,7 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
 
   return (
     <View style={sharedStyles.screen}>
-      <Text style={sharedStyles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
+      <ScreenTitle>{t({ key: 'composeTitle', recipientName })}</ScreenTitle>
       {failure !== null ? (
         <View {...ALERT}>
           {failure === 'refused' ? (
@@ -185,7 +186,7 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
       ) : null}
       <TextInput
         ref={noteRef}
-        style={styles.input}
+        style={[sharedStyles.input, styles.note]}
         value={note}
         onChangeText={handleChangeNote}
         placeholder={t({ key: 'composeNotePlaceholder' })}
@@ -240,15 +241,10 @@ export function ComposeScreen({ deps, recipientName, distanceKm, onReleased, onS
 }
 
 const styles = StyleSheet.create({
-  input: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    borderColor: COLORS.controlBorder,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    padding: SPACING.sm,
+  /** Room for a few lines, with the counter right under it. */
+  note: {
     minHeight: 96,
+    marginBottom: 0,
   },
   counter: {
     color: COLORS.ink,

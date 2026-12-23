@@ -1,12 +1,11 @@
 import { buildInviteLink, parseInviteLink } from '@pidge/flight-sim';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import type { InviteDeps } from '../../data/invite-deps';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
-import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 
 export interface InviteScreenProps {
@@ -83,7 +82,7 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
 
   return (
     <ScrollView style={sharedStyles.screen} testID="invite-screen">
-      <Text style={sharedStyles.title}>{t({ key: 'inviteTitle' })}</Text>
+      <ScreenTitle>{t({ key: 'inviteTitle' })}</ScreenTitle>
       <Pressable accessibilityRole="button" onPress={make} disabled={busy} style={sharedStyles.button}>
         <Text style={sharedStyles.buttonLabel}>{t({ key: 'inviteMakeLabel' })}</Text>
       </Pressable>
@@ -99,9 +98,10 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
         value={pasted}
         onChangeText={edit}
         placeholder={t({ key: 'inviteAcceptPlaceholder' })}
+        accessibilityLabel={t({ key: 'inviteAcceptPlaceholder' })}
         autoCapitalize="none"
         autoCorrect={false}
-        style={styles.input}
+        style={sharedStyles.input}
       />
       <Pressable accessibilityRole="button" onPress={accept} disabled={busy} style={sharedStyles.button}>
         <Text style={sharedStyles.buttonLabel}>{t({ key: 'inviteAcceptLabel' })}</Text>
@@ -121,16 +121,3 @@ export function InviteScreen({ deps, scheme, initialLink = '', onJoined }: Invit
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  input: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-    borderColor: COLORS.ink,
-    borderWidth: 1,
-    minHeight: TOUCH_TARGET,
-    padding: SPACING.sm,
-    marginBottom: SPACING.sm,
-  },
-});

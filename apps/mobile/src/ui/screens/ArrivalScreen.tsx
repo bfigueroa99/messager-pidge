@@ -4,8 +4,9 @@ import type { PublicFlight, Viewport } from '@pidge/flight-sim';
 import type { ResolutionDeps } from '../../data/resolution-deps';
 import { useResolutionPoll } from '../../data/use-resolution-poll';
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
+import { COLORS } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 import { FlightScreen } from './FlightScreen';
 
@@ -61,7 +62,7 @@ export function ArrivalScreen({
   if (body !== null) {
     return (
       <View style={sharedStyles.screen} testID="arrival-screen">
-        <Text style={styles.headline}>{t({ key: 'arrival', senderName })}</Text>
+        <ScreenTitle>{t({ key: 'arrival', senderName })}</ScreenTitle>
         <Text style={styles.body}>{body}</Text>
       </View>
     );
@@ -81,12 +82,6 @@ export function ArrivalScreen({
 }
 
 const styles = StyleSheet.create({
-  headline: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.title2,
-    marginBottom: SPACING.md,
-  },
   body: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.dispatch,

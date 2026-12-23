@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   arcSegments,
   computeFit,
@@ -16,8 +16,9 @@ import {
 
 import { APP_NAME } from '../../config/app-name';
 import { t } from '../copy/strings';
+import { ScreenTitle } from '../ScreenTitle';
 import { COLORS, SPACING } from '../theme/tokens';
-import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { FONT_SIZES } from '../theme/typography';
 import { useReducedMotion } from '../use-reduced-motion';
 import { FlightCard } from './FlightCard';
 import { END_LABEL_FONT_SIZE, END_LABEL_GAP, FlightMap } from './FlightMap';
@@ -166,9 +167,9 @@ export function FlightScreen({
           timeLeft: formatEtaSpoken(state.remainingMs),
         })}
       />
-      <Text style={styles.title} testID="flight-title">
+      <ScreenTitle style={styles.title} testID="flight-title">
         {APP_NAME}
-      </Text>
+      </ScreenTitle>
       <FlightCard
         flight={flight}
         originName={originName}
@@ -187,9 +188,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.paper,
   },
   title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
     fontSize: FONT_SIZES.footnote,
     padding: SPACING.md,
+    marginBottom: 0,
   },
 });

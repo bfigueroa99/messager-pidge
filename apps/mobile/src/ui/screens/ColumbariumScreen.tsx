@@ -7,6 +7,7 @@ import type { ColumbariumDeps } from '../../data/columbarium-deps';
 import { useLoad } from '../../data/use-load';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 
 export interface ColumbariumScreenProps {
@@ -32,7 +33,7 @@ export function ColumbariumScreen({ deps, cities, unit = 'imperial' }: Columbari
 
   return (
     <ScrollView style={sharedStyles.screen} testID="columbarium-screen">
-      <Text style={sharedStyles.title}>{t({ key: 'columbariumTitle' })}</Text>
+      <ScreenTitle>{t({ key: 'columbariumTitle' })}</ScreenTitle>
       {load.state === 'offline' && (
         <Text {...ALERT} style={sharedStyles.line}>
           {t({ key: 'offline' })}

@@ -6,6 +6,7 @@ import { t } from '../copy/strings';
 import { moveFocus } from '../move-focus';
 import { COLORS, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 import type { ComposeReleaseResult } from './ComposeScreen';
 
@@ -29,7 +30,7 @@ export function ReleasedScreen({ recipientName, result, offsetMinutesAt, onSeeIn
 
   return (
     <View style={sharedStyles.screen} testID="released-screen">
-      <Text style={sharedStyles.title}>{t({ key: 'composeTitle', recipientName })}</Text>
+      <ScreenTitle>{t({ key: 'composeTitle', recipientName })}</ScreenTitle>
       <View ref={statementRef} tabIndex={-1} accessible style={styles.statement}>
         <Text style={styles.statementText}>
           {t({

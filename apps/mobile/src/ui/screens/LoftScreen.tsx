@@ -6,6 +6,7 @@ import type { LoftDeps } from '../../data/loft-deps';
 import { useLoad } from '../../data/use-load';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
+import { ScreenTitle } from '../ScreenTitle';
 import { sharedStyles } from '../theme/styles';
 
 export interface LoftScreenProps {
@@ -30,7 +31,7 @@ export function LoftScreen({ deps, now, offsetMinutesAt }: LoftScreenProps) {
 
   return (
     <ScrollView style={sharedStyles.screen} testID="loft-screen">
-      <Text style={sharedStyles.title}>{t({ key: 'loftTitle' })}</Text>
+      <ScreenTitle>{t({ key: 'loftTitle' })}</ScreenTitle>
       {load.state === 'offline' && (
         <Text {...ALERT} style={sharedStyles.line}>
           {t({ key: 'offline' })}
