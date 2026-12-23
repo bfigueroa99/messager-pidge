@@ -19,9 +19,9 @@ pnpm run verify        # typecheck + lint + coverage + both gates
 
 | Command | What it does |
 |---|---|
-| `pnpm test -- --selectProjects flight-sim` | The pure engine. Fast (~2 s). |
-| `pnpm test -- --selectProjects db` | RLS against real Postgres via PGlite (~45 s). |
-| `pnpm test -- --selectProjects repo` | Repo-level purity and machinery guards. |
+| `pnpm test --selectProjects flight-sim` | The pure engine. Fast (~2 s). |
+| `pnpm test --selectProjects db` | RLS against real Postgres via PGlite (~45 s). |
+| `pnpm test --selectProjects repo` | Repo-level purity and machinery guards. |
 | `pnpm run gate:roadmap` | Fails if a roadmap item is marked done without a test. |
 | `pnpm run gate:tests` | Fails if the test count drops, or if any test is skipped. |
 

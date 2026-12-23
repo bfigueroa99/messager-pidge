@@ -6,7 +6,7 @@ import { searchCities } from '../../data/city-search';
 import type { City } from '../../data/cities';
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
-import { COLORS, SPACING, TOUCH_TARGET } from '../theme/tokens';
+import { COLORS, RADII, SPACING, TOUCH_TARGET } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.body,
     borderColor: COLORS.controlBorder,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: RADII.md,
     minHeight: TOUCH_TARGET,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,

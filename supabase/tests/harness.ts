@@ -14,6 +14,21 @@ export type Row = Record<string, unknown>;
  * an option; PGlite is what makes the RLS suite runnable at all.
  */
 export async function freshDb(): Promise<PGlite> {
+  migrated ??= migratedDataDir();
+  const db = new PGlite({ loadDataDir: await migrated });
+  await db.waitReady;
+  return db;
+}
+
+/**
+ * The files of a database with every migration applied and nothing else in it.
+ * Creating one (`initdb`) costs seconds and gives the same files each time, so
+ * a test file pays for it once; every test still gets a Postgres of its own,
+ * started from its own copy.
+ */
+let migrated: Promise<Blob> | undefined;
+
+async function migratedDataDir(): Promise<Blob> {
   const db = new PGlite();
 
   await db.exec(readFileSync(join(SHIMS_DIR, '00_pre.sql'), 'utf8'));
@@ -26,7 +41,9 @@ export async function freshDb(): Promise<PGlite> {
     }
   }
 
-  return db;
+  const dataDir = await db.dumpDataDir('none');
+  await db.close();
+  return dataDir;
 }
 
 /**

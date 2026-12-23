@@ -34,8 +34,8 @@ pnpm run verify      # typecheck + lint + coverage + roadmap gate + test-count g
 pnpm run typecheck
 pnpm run lint
 pnpm test
-pnpm test -- --selectProjects flight-sim   # fast: the pure engine only
-pnpm test -- --selectProjects db           # slower: PGlite + real migrations
+pnpm test --selectProjects flight-sim   # fast: the pure engine only
+pnpm test --selectProjects db           # slower: PGlite + real migrations
 node scripts/loop-next.mjs                 # what the loop does next, and what needs a human
 ```
 

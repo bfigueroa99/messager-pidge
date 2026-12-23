@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { COLORS, SPACING, TOUCH_TARGET } from './tokens';
+import { COLORS, RADII, SPACING, TOUCH_TARGET } from './tokens';
 import { FONT_FAMILIES, FONT_SIZES } from './typography';
 
 /**
@@ -22,7 +22,7 @@ export const sharedStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
-    borderRadius: 8,
+    borderRadius: RADII.md,
     borderColor: COLORS.controlBorder,
     borderWidth: 1,
     alignItems: 'center',

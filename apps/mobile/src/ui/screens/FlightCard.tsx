@@ -12,7 +12,7 @@ import {
 } from '@pidge/flight-sim';
 
 import { t } from '../copy/strings';
-import { COLORS, SPACING } from '../theme/tokens';
+import { COLORS, RADII, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 
 const TICK_MS = 1000;
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.paper,
     padding: SPACING.md,
-    borderRadius: 8,
+    borderRadius: RADII.md,
   },
   route: {
     color: COLORS.ink,

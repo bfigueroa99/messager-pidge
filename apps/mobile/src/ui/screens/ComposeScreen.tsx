@@ -14,7 +14,7 @@ import { ReleaseFailure, type ReleaseFailureReason } from '../../data/release-fa
 import { ALERT } from '../alert';
 import { t } from '../copy/strings';
 import { moveFocus } from '../move-focus';
-import { COLORS, DURATIONS_MS, SPACING } from '../theme/tokens';
+import { COLORS, DURATIONS_MS, RADII, SPACING } from '../theme/tokens';
 import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
 import { sharedStyles } from '../theme/styles';
 import { useDismiss } from '../use-dismiss';
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.body,
     borderColor: COLORS.controlBorder,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: RADII.md,
     padding: SPACING.sm,
     minHeight: 96,
   },
