@@ -1,4 +1,5 @@
 import type { SentFlightRow } from './sent-flight';
+import { notWired } from './not-wired';
 
 export interface SentFlightDeps {
   /** One of the caller's own flights, or `null` when there is none by that id. */
@@ -9,6 +10,6 @@ export interface SentFlightDeps {
  * rejects: nothing is known of any bird, which is not the same as nothing to know. */
 export const realSentFlightDeps: SentFlightDeps = {
   read() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };

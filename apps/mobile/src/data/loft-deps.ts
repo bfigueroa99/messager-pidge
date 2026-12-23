@@ -1,4 +1,5 @@
 import type { LoftRow } from './loft';
+import { notWired } from './not-wired';
 
 /** Reads the caller's three birds and when each is back. */
 export interface LoftDeps {
@@ -12,7 +13,7 @@ export interface LoftDeps {
  */
 export const realLoftDeps: LoftDeps = {
   list() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

@@ -1,4 +1,5 @@
 import type { FlightOutcome } from '@pidge/flight-sim';
+import { notWired } from './not-wired';
 
 /**
  * What a resolved flight reveals — never a moment before the flight has
@@ -42,7 +43,7 @@ export interface ResolutionDeps {
  */
 export const realResolutionDeps: ResolutionDeps = {
   poll() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

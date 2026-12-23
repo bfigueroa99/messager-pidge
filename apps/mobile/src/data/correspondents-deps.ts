@@ -1,4 +1,5 @@
 import type { CorrespondentsAnswer } from './correspondents';
+import { notWired } from './not-wired';
 
 /** Reads who the caller can write to, and the caller's own loft. */
 export interface CorrespondentsDeps {
@@ -12,7 +13,7 @@ export interface CorrespondentsDeps {
  */
 export const realCorrespondentsDeps: CorrespondentsDeps = {
   read() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

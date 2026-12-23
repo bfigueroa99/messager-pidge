@@ -1,6 +1,6 @@
 /** Somebody to block or unblock: one row of `public.correspondents` (0023) or of
  * `public.blocked_people` (`supabase/migrations/0035_blocked_people.sql`). */
-export interface PersonRow {
+interface PersonRow {
   readonly user_id: string;
   readonly display_name: string;
 }

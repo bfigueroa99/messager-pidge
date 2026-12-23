@@ -1,3 +1,5 @@
+import { notWired } from './not-wired';
+
 /** `delete_my_account()` (`supabase/migrations/0026_delete_account.sql`). */
 export interface DeleteAccountDeps {
   /** Rejects when nothing is known to have been deleted. Asking again is safe:
@@ -13,6 +15,6 @@ export interface DeleteAccountDeps {
  */
 export const realDeleteAccountDeps: DeleteAccountDeps = {
   deleteAccount() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };

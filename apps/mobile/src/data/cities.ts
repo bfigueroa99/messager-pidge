@@ -1,4 +1,4 @@
-import type { DispatchPlace } from '@pidge/flight-sim';
+import { nearestPlace, type DispatchPlace, type LatLng } from '@pidge/flight-sim';
 
 import rawCities from './cities.json';
 
@@ -52,6 +52,13 @@ export const CITIES: readonly City[] = (rawCities as RawCity[]).map(
 /** "Altoona, Pennsylvania", or "Singapore, SG" where there is no region. */
 export function cityLabel(city: City): string {
   return `${city.name}, ${city.admin1 ?? city.countryCode}`;
+}
+
+/** Lofts are snapped to a city (INV-7), so the nearest one is the loft's own. */
+export function cityNameAt(at: LatLng, cities: readonly City[]): string {
+  const city = nearestPlace(cities, at);
+  if (city === null) throw new RangeError('no cities to name a place after');
+  return city.name;
 }
 
 /** Cities as the engine takes them: points it may name (`whereabouts`). */

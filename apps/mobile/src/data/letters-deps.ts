@@ -1,4 +1,5 @@
 import type { LetterRow } from './letters';
+import { notWired } from './not-wired';
 
 /** Reads the letters that have arrived for the caller. */
 export interface LettersDeps {
@@ -12,7 +13,7 @@ export interface LettersDeps {
  */
 export const realLettersDeps: LettersDeps = {
   list() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

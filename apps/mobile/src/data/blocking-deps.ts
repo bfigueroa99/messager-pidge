@@ -1,4 +1,5 @@
 import type { BlockingAnswer } from './blocking';
+import { notWired } from './not-wired';
 
 /** Reads who can be blocked and who is, and changes it (`public.blocks`, M2-07). */
 export interface BlockingDeps {
@@ -8,8 +9,6 @@ export interface BlockingDeps {
   block(userId: string): Promise<void>;
   unblock(userId: string): Promise<void>;
 }
-
-const notWired = () => Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
 
 /**
  * No Supabase client is wired into the mobile app (M1-11, blocked on Q-002), so

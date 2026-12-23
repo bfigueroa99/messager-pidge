@@ -1,6 +1,6 @@
-import { formatEta, formatEtaSpoken, nearestPlace, type LatLng, type PublicFlight } from '@pidge/flight-sim';
+import { formatEta, formatEtaSpoken, type PublicFlight } from '@pidge/flight-sim';
 
-import type { City } from './cities';
+import { cityNameAt, type City } from './cities';
 
 /**
  * One of the caller's own birds in the air (M5-02): a `flights` row they sent,
@@ -49,13 +49,6 @@ function epochMs(value: string, what: string): number {
   const ms = Date.parse(value);
   if (!Number.isFinite(ms)) throw new RangeError(`in-flight row: ${what} is not a time: ${value}`);
   return ms;
-}
-
-/** Lofts are snapped to a city (INV-7), so the nearest one is the loft's own. */
-export function cityNameAt(at: LatLng, cities: readonly City[]): string {
-  const city = nearestPlace(cities, at);
-  if (city === null) throw new RangeError('no cities to name a place after');
-  return city.name;
 }
 
 export function toInFlightBird(row: InFlightRow, cities: readonly City[]): InFlightBird {

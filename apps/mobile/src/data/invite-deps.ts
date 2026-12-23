@@ -1,3 +1,5 @@
+import { notWired } from './not-wired';
+
 /** What redeeming an invite can come to, short of the loft being unreachable. */
 export type RedeemResult =
   | { readonly state: 'joined'; readonly conversationId: string }
@@ -23,10 +25,10 @@ export interface InviteDeps {
  */
 export const realInviteDeps: InviteDeps = {
   create() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
   redeem() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

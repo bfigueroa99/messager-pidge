@@ -1,4 +1,5 @@
 import type { LoftForm } from '@pidge/flight-sim';
+import { notWired } from './not-wired';
 
 /** What `open_loft` (0016) can come to, short of the loft being unreachable. */
 export type OpenLoftResult =
@@ -20,6 +21,6 @@ export interface OpenLoftDeps {
  * this rejects, and never says that a loft is open when none is. */
 export const realOpenLoftDeps: OpenLoftDeps = {
   openLoft() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };

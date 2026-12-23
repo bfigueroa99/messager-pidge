@@ -1,4 +1,5 @@
 import type { LoftPickerDeps } from '../ui/screens/LoftPicker';
+import { notWired } from './not-wired';
 
 /**
  * No live Supabase project exists in this container (Q-002 in
@@ -10,6 +11,6 @@ import type { LoftPickerDeps } from '../ui/screens/LoftPicker';
  */
 export const realLoftPickerDeps: LoftPickerDeps = {
   saveLoft() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };

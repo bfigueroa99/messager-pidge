@@ -1,4 +1,5 @@
 import type { InFlightRow } from './in-flight';
+import { notWired } from './not-wired';
 
 /**
  * Reads the caller's own birds in the air: flights they sent, never ones on
@@ -16,7 +17,7 @@ export interface InFlightDeps {
  */
 export const realInFlightDeps: InFlightDeps = {
   list() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

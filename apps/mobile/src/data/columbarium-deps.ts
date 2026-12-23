@@ -1,4 +1,5 @@
 import type { ColumbariumRow } from './columbarium';
+import { notWired } from './not-wired';
 
 /** Reads the caller's Columbarium (`public.columbarium`, M2-03). */
 export interface ColumbariumDeps {
@@ -12,7 +13,7 @@ export interface ColumbariumDeps {
  */
 export const realColumbariumDeps: ColumbariumDeps = {
   list() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 

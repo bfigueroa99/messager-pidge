@@ -1,7 +1,6 @@
 import { formatDate, type AtlasRoute } from '@pidge/flight-sim';
 
-import type { City } from './cities';
-import { cityNameAt } from './in-flight';
+import { cityNameAt, type City } from './cities';
 
 /** One row of `public.atlas` (`supabase/migrations/0034_atlas_view.sql`): a route
  * the caller's birds have arrived by. The database has no row for a bird in the air

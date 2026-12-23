@@ -1,4 +1,5 @@
 import type { AtlasRow } from './atlas';
+import { notWired } from './not-wired';
 
 /** Reads the routes the caller's birds have flown (`public.atlas`, M6-05). */
 export interface AtlasDeps {
@@ -12,7 +13,7 @@ export interface AtlasDeps {
  */
 export const realAtlasDeps: AtlasDeps = {
   list() {
-    return Promise.reject(new Error('no Supabase client wired into the mobile app yet — see M1-11'));
+    return notWired();
   },
 };
 
