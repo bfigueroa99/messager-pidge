@@ -25,6 +25,23 @@ const SPRINGFIELD_MA: City = {
 };
 const FIXTURE_CITIES: City[] = [SPRINGFIELD_IL, SPRINGFIELD_MA];
 
+/** The picker, searched for both Springfields. Each save settles when told to. */
+function pick() {
+  const saves = { [SPRINGFIELD_IL.id]: deferred<void>(), [SPRINGFIELD_MA.id]: deferred<void>() };
+  const saveLoft = jest.fn((city: City) => saves[city.id]!.promise);
+  render(<LoftPicker deps={{ saveLoft }} cities={FIXTURE_CITIES} />);
+  fireEvent.change(screen.getByPlaceholderText('Search for a city'), { target: { value: 'Springfield' } });
+
+  const settle = (id: string, error?: Error) =>
+    act(async () => {
+      if (error) saves[id]!.reject(error);
+      else saves[id]!.resolve();
+    });
+  return { saveLoft, settle };
+}
+
+const tap = (label: string) => fireEvent.click(screen.getByText(label));
+
 describe('LoftPicker', () => {
   it('[M1-03] renders the plain-English title, privacy note and search field — no in-fiction language', () => {
     const deps: LoftPickerDeps = { saveLoft: () => Promise.resolve() };
@@ -110,30 +127,55 @@ describe('LoftPicker', () => {
   });
 
   it('[M1-03] a slow first save resolving after a faster second one does not overwrite the newer selection', async () => {
-    const il = deferred<void>();
-    const ma = deferred<void>();
-    const saveLoft = jest.fn((city: City) => (city.id === SPRINGFIELD_IL.id ? il.promise : ma.promise));
-    render(<LoftPicker deps={{ saveLoft }} cities={FIXTURE_CITIES} />);
+    const { saveLoft, settle } = pick();
 
-    fireEvent.change(screen.getByPlaceholderText('Search for a city'), { target: { value: 'Springfield' } });
-    // Tap IL first (its save will resolve last), then MA (resolves first) —
-    // the classic out-of-order network response.
-    fireEvent.click(screen.getByText('Springfield, IL'));
-    fireEvent.click(screen.getByText('Springfield, MA'));
+    tap('Springfield, IL');
+    tap('Springfield, MA');
+    // A fast answer to the second is no use while the first is on its way: it has
+    // not been asked for yet (M0-38), so neither is ticked.
+    await settle(SPRINGFIELD_IL.id);
+    expect(screen.queryByText(/✓/)).toBeNull();
+    await settle(SPRINGFIELD_MA.id);
 
-    await act(async () => {
-      ma.resolve();
-      await ma.promise;
-    });
-    expect(screen.getByText('Springfield, MA ✓')).toBeTruthy();
-
-    await act(async () => {
-      il.resolve();
-      await il.promise;
-    });
-    // The stale IL resolution must not move the checkmark back to IL.
     expect(screen.getByText('Springfield, MA ✓')).toBeTruthy();
     expect(screen.getByText('Springfield, IL')).toBeTruthy();
+    expect(saveLoft).toHaveBeenCalledTimes(2);
+  });
+
+  it('[M0-38] a second city tapped during a save is saved after it, never beside it', async () => {
+    const { saveLoft, settle } = pick();
+
+    tap('Springfield, IL');
+    tap('Springfield, MA');
+    expect(saveLoft.mock.calls).toEqual([[SPRINGFIELD_IL]]);
+
+    await settle(SPRINGFIELD_IL.id);
+    expect(saveLoft.mock.calls).toEqual([[SPRINGFIELD_IL], [SPRINGFIELD_MA]]);
+  });
+
+  it('[M0-38] of several cities tapped during a save, only the last is saved', async () => {
+    const { saveLoft, settle } = pick();
+
+    for (const label of ['Springfield, IL', 'Springfield, MA', 'Springfield, IL', 'Springfield, MA']) tap(label);
+    await settle(SPRINGFIELD_IL.id);
+    await settle(SPRINGFIELD_MA.id);
+
+    expect(saveLoft.mock.calls).toEqual([[SPRINGFIELD_IL], [SPRINGFIELD_MA]]);
+  });
+
+  it('[M0-38] a save that did not go through does not stop the city waiting behind it, nor speak over it', async () => {
+    const { settle } = pick();
+
+    tap('Springfield, IL');
+    tap('Springfield, MA');
+    await settle(SPRINGFIELD_IL.id, new Error('offline'));
+    expect(screen.queryByText('The loft cannot be reached.')).toBeNull();
+
+    await settle(SPRINGFIELD_MA.id);
+    expect(screen.getByText('Springfield, MA ✓')).toBeTruthy();
+    // And the picker is free for the next one.
+    tap('Springfield, IL');
+    expect(screen.queryByText(/✓/)).toBeNull();
   });
 
   it('[M1-03] a query matching no city shows the plain "no matching cities" copy', () => {

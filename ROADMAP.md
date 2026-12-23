@@ -114,9 +114,9 @@ and INV-5 should not hang on the absence of a line.
 
 ---
 
-### [ ] M0-38 — The loft kept is the last city chosen
+### [x] M0-38 — The loft kept is the last city chosen
 
-**Status:** todo · **Size:** S · **Depends on:** M1-03
+**Status:** done · **Size:** S · **Depends on:** M1-03
 **Found by:** HARDENING, iteration 85
 
 **Why:** `LoftPicker` saves each city the moment it is tapped. Two taps in a row send
@@ -132,9 +132,9 @@ measured from a town the person was told they had left.
 - Do not disable the list while saving, nor add a confirm step.
 
 **Acceptance criteria:**
-- [ ] a second city tapped during a save is saved after it, never beside it
-- [ ] of several cities tapped during a save, only the last is saved
-- [ ] a save that did not go through does not stop the city waiting behind it
+- [x] a second city tapped during a save is saved after it, never beside it
+- [x] of several cities tapped during a save, only the last is saved
+- [x] a save that did not go through does not stop the city waiting behind it
 
 **Touches:** `apps/mobile/src/ui/screens/LoftPicker.tsx` and its test
 

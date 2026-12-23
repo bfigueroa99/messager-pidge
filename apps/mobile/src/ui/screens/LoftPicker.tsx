@@ -41,28 +41,36 @@ type SaveStatus = { kind: 'idle' } | { kind: 'saved'; cityId: string } | { kind:
 export function LoftPicker({ deps, cities = CITIES }: LoftPickerProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<SaveStatus>({ kind: 'idle' });
-  // The id of the most recently tapped city. Two saves can settle out of
-  // order (a slow first tap resolving after a fast second one) — this lets
-  // each save's callback check it is still the latest before touching
-  // `status`, so a stale resolution can never overwrite a newer selection.
-  const latestSelectionId = useRef<string | null>(null);
+  // The city tapped last and not yet handed over, and whether one is being saved.
+  // Two saves at once can reach the database in either order, and the loft would
+  // stay in the first city while the screen ticks the second (M0-38).
+  const waiting = useRef<City | null>(null);
+  const saving = useRef(false);
 
   const results = useMemo(() => searchCities(cities, query), [cities, query]);
 
+  const saveWaiting = async (): Promise<void> => {
+    saving.current = true;
+    while (waiting.current !== null) {
+      const city = waiting.current;
+      waiting.current = null;
+      const next: SaveStatus = await deps.saveLoft(city).then(
+        () => ({ kind: 'saved', cityId: city.id }),
+        () => ({ kind: 'error' }),
+      );
+      // What became of a city that is no longer the one chosen is not shown.
+      if (waiting.current === null) setStatus(next);
+    }
+    saving.current = false;
+  };
+
   const handleSelect = (city: City): void => {
-    latestSelectionId.current = city.id;
+    waiting.current = city;
     // Clear whatever the previous selection left on screen (a checkmark or
     // the error banner) the moment a new city is tapped, rather than leaving
     // it visible for the duration of this tap's own save.
     setStatus({ kind: 'idle' });
-    deps
-      .saveLoft(city)
-      .then(() => {
-        if (latestSelectionId.current === city.id) setStatus({ kind: 'saved', cityId: city.id });
-      })
-      .catch(() => {
-        if (latestSelectionId.current === city.id) setStatus({ kind: 'error' });
-      });
+    if (!saving.current) void saveWaiting();
   };
 
   return (
