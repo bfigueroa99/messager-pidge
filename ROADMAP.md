@@ -3889,9 +3889,9 @@ no screen asks for it. A person cannot use a protection they cannot reach.
 
 ---
 
-### [ ] M6-08 — What the app keeps about you, in plain English
+### [x] M6-08 — What the app keeps about you, in plain English
 
-**Status:** todo · **Size:** S · **Depends on:** M6-01, M0-37, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** S · **Depends on:** M6-01, M0-37, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §9 (Privacy commitments, 3)
 
 **Why:** §9.3 speaks of what "we say … in the privacy policy", and there is none.
@@ -3908,8 +3908,8 @@ no screen asks for it. A person cannot use a protection they cannot reach.
   them is a person's to fill in, and the page says so to nobody until they do.
 
 **Acceptance criteria:**
-- [ ] the page says what is kept, who reads it and until when, in plain English
-- [ ] it says that notes are not end-to-end encrypted
-- [ ] every sentence about the database names a test that exists
+- [x] the page says what is kept, who reads it and until when, in plain English
+- [x] it says that notes are not end-to-end encrypted
+- [x] every sentence about the database names a test that exists
 
 **Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/strings.ts`

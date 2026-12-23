@@ -28,14 +28,14 @@ describe('the app shell', () => {
 
   it('[M0-07] the shell renders the app name, the ways into the app, and nothing else', () => {
     // An extra element here quietly becomes a convention nobody chose. These were
-    // chosen: the first by M5-02, `Open a loft` by M6-02, `The Atlas` by M6-06, `Block someone` by M6-07, the rest by M6-01, because a page nothing leads to
+    // chosen: the first by M5-02, `Open a loft` by M6-02, `The Atlas` by M6-06, `Block someone` by M6-07, `Your data` by M6-08, the rest by M6-01, because a page nothing leads to
     // is a page nobody has.
     const { container } = render(<Index />);
     expect(container.textContent).toBe(
       [
         APP_NAME,
         ...['See the birds in the air', 'Write to someone', 'Your letters', 'The loft', 'The Atlas', 'The Columbarium', 'Invite someone', 'Open a loft'],
-        ...['Your account', 'Set your home location', 'Block someone', 'Delete your account'],
+        ...['Your account', 'Set your home location', 'Block someone', 'Your data', 'Delete your account'],
       ].join(''),
     );
   });
@@ -60,7 +60,7 @@ describe('the app shell', () => {
     const { container } = render(<Index />);
     const [birds, account] = container.textContent!.split('Your account');
     expect(birds).not.toMatch(/location|account/i);
-    expect(account).toBe('Set your home locationBlock someoneDelete your account');
+    expect(account).toBe('Set your home locationBlock someoneYour dataDelete your account');
     for (const word of IN_FICTION_WORDS) expect(account!.toLowerCase()).not.toContain(word.toLowerCase());
   });
 

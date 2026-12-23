@@ -29,6 +29,7 @@ import { LettersScreen } from './screens/LettersScreen';
 import { LoftPicker } from './screens/LoftPicker';
 import { LoftScreen } from './screens/LoftScreen';
 import { OpenLoftScreen } from './screens/OpenLoftScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
 import { ReleasedScreen } from './screens/ReleasedScreen';
 
 const nothing = () => undefined;
@@ -107,6 +108,7 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
     ),
     title: 'Block someone',
   },
+  privacy: { element: <PrivacyScreen />, title: 'Your data' },
   'open a loft': {
     element: <OpenLoftScreen deps={{ openLoft: () => Promise.resolve('opened') }} onOpened={nothing} />,
     title: 'Open a loft',

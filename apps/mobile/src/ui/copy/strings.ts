@@ -172,7 +172,18 @@ export type Copy =
   | { key: 'unblockLabel'; name: string }
   | { key: 'unblocking'; name: string }
   | { key: 'unblocked'; name: string }
-  | { key: 'unblockNotDone'; name: string };
+  | { key: 'unblockNotDone'; name: string }
+  /** What is kept about a person (M6-08, PRODUCT.md §9.3), in plain English too. Each of
+   * these stands beside its tests in `privacy.ts`. */
+  | { key: 'privacyTitle' }
+  | { key: 'privacyHome' }
+  | { key: 'privacyWhoSeesYou' }
+  | { key: 'privacyInTheAir' }
+  | { key: 'privacyNotEncrypted' }
+  | { key: 'privacyLost' }
+  | { key: 'privacyFlights' }
+  | { key: 'privacyRest' }
+  | { key: 'privacyLeaving' };
 
 function birdAndRecipient({ birdName, recipientName }: { birdName: string | null; recipientName: string }): string {
   return birdName === null ? `To ${recipientName}` : `${birdName}, to ${recipientName}`;
@@ -380,5 +391,23 @@ export function t(copy: Copy): string {
       return `${copy.name} is no longer blocked.`;
     case 'unblockNotDone':
       return `${copy.name} may still be blocked.`;
+    case 'privacyTitle':
+      return 'Your data';
+    case 'privacyHome':
+      return 'Your home is kept as a town. The exact place you picked is not kept.';
+    case 'privacyWhoSeesYou':
+      return 'The people you write with can read your name and your town. They cannot read when you joined, when you were last here or whether you read a letter.';
+    case 'privacyInTheAir':
+      return 'While a letter is in the air, of the people who use the app only you can read it if you wrote it. Once it lands, so can the person it was for. Letters that arrive are kept until one of you deletes their account.';
+    case 'privacyNotEncrypted':
+      return 'Letters are not end-to-end encrypted. Whoever runs the app’s database could read them.';
+    case 'privacyLost':
+      return 'When a bird is lost, the text of its letter is deleted. The person it was for is not told that there was one.';
+    case 'privacyFlights':
+      return 'For each letter the app keeps the two towns and the times. You can read them, and once it lands so can the person it was for.';
+    case 'privacyRest':
+      return 'The app also keeps your birds, your invites, the people you have blocked and what it needs to reach your phone. Of the people who use the app, only you can read it.';
+    case 'privacyLeaving':
+      return 'If you delete your account, all of this is deleted. The letters you exchanged are deleted for the other person too.';
   }
 }

@@ -21,6 +21,7 @@ const PAGE_TITLES: ReadonlyMap<string, Copy> = new Map<string, Copy>([
   ['loft', { key: 'loftTitle' }],
   ['open-loft', { key: 'openLoftTitle' }],
   ['loft-picker', { key: 'loftPickerTitle' }],
+  ['privacy', { key: 'privacyTitle' }],
 ]);
 
 /** `[M5-10]` A page's title: what is on it, then whose it is, so that a row of

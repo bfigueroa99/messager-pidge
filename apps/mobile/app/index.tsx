@@ -31,6 +31,7 @@ const LOFT: readonly Way[] = [
 const ACCOUNT: readonly Way[] = [
   { to: '/loft-picker', label: { key: 'loftPickerTitle' } },
   { to: '/blocking', label: { key: 'blockingTitle' } },
+  { to: '/privacy', label: { key: 'privacyTitle' } },
   { to: '/delete-account', label: { key: 'deleteAccountTitle' } },
 ];
 

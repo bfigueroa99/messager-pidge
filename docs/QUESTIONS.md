@@ -258,3 +258,17 @@ expect it.
 **Answer:** (a), chosen by the owner on 2026-12-23: everything goes, the letters they
 had already delivered included, and a bird that was on its way to them comes home
 to its owner by itself.
+
+---
+
+## Q-009 — [open] — iteration 111 — item M6-08
+**Question:** Who answers for the app, and where does somebody write to them about their data?
+
+**Not blocking:** the privacy page (`/privacy`) describes what the database does and
+says nothing of who runs it, because nobody has said. The app stores ask for a name, a
+way to write to them, and a public address for this page.
+
+**Only a person can say:** the name and the address; which law applies; how long the
+host keeps backups, which outlive a deleted account and depend on the plan of the project
+in Q-002. When there is an answer, those are new sentences, and the one about deleting an
+account has to mention the backups.

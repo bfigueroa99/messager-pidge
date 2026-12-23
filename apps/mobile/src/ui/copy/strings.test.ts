@@ -107,6 +107,15 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   unblocking: { key: 'unblocking', name: 'Ana' },
   unblocked: { key: 'unblocked', name: 'Ana' },
   unblockNotDone: { key: 'unblockNotDone', name: 'Ana' },
+  privacyTitle: { key: 'privacyTitle' },
+  privacyHome: { key: 'privacyHome' },
+  privacyWhoSeesYou: { key: 'privacyWhoSeesYou' },
+  privacyInTheAir: { key: 'privacyInTheAir' },
+  privacyNotEncrypted: { key: 'privacyNotEncrypted' },
+  privacyLost: { key: 'privacyLost' },
+  privacyFlights: { key: 'privacyFlights' },
+  privacyRest: { key: 'privacyRest' },
+  privacyLeaving: { key: 'privacyLeaving' },
 };
 
 /**
