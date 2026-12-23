@@ -11,6 +11,7 @@ import { createFakeCorrespondentsDeps } from '../data/correspondents-deps';
 import { ANA_AND_ELI } from '../data/__fixtures__/correspondents';
 import { createFakeInFlightDeps } from '../data/in-flight-deps';
 import { createFakeInviteDeps } from '../data/invite-deps';
+import { createFakeLettersDeps } from '../data/letters-deps';
 import { createFakeLoftDeps } from '../data/loft-deps';
 import { createFakeResolutionDeps } from '../data/resolution-deps';
 import { ArrivalScreen } from './screens/ArrivalScreen';
@@ -21,6 +22,7 @@ import { DeleteAccountScreen } from './screens/DeleteAccountScreen';
 import { FlightScreen } from './screens/FlightScreen';
 import { InFlightScreen } from './screens/InFlightScreen';
 import { InviteScreen } from './screens/InviteScreen';
+import { LettersScreen } from './screens/LettersScreen';
 import { LoftPicker } from './screens/LoftPicker';
 import { LoftScreen } from './screens/LoftScreen';
 import { ReleasedScreen } from './screens/ReleasedScreen';
@@ -81,6 +83,10 @@ const SCREENS: Record<string, { readonly element: ReactElement; readonly title: 
     title: 'To Ana',
   },
   'loft picker': { element: <LoftPicker deps={{ saveLoft: () => Promise.resolve() }} />, title: 'Set your home location' },
+  letters: {
+    element: <LettersScreen deps={createFakeLettersDeps([])} offsetMinutesAt={utc} onOpen={nothing} />,
+    title: 'Your letters',
+  },
   'delete account': {
     element: <DeleteAccountScreen deps={{ deleteAccount: () => Promise.resolve() }} />,
     title: 'Delete your account',

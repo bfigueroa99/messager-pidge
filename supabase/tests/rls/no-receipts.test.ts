@@ -24,6 +24,8 @@ const TIMES_A_CLIENT_CAN_READ = [
   'flights.created_at',
   'flights.departs_at',
   'flights.landed_at',
+  // When a letter of the caller's own landed (0028): the arrival §8 allows.
+  'letters.arrives_at',
   // The same times of the caller's own birds, together (0024).
   'loft.arrives_at',
   'loft.departs_at',

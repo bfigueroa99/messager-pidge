@@ -1,4 +1,4 @@
-import { formatClockTime, formatDueAt, formatDueDayFirst } from './due-at';
+import { formatDate, formatClockTime, formatDueAt, formatDueDayFirst } from './due-at';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -74,5 +74,22 @@ describe('formatClockTime and formatDueDayFirst', () => {
     expect(formatDueDayFirst(Date.UTC(2026, 11, 22, 16, 0), NOW, tokyo)).toBe('tomorrow, 1:00 AM');
     expect(() => formatClockTime(Number.NaN, utc)).toThrow(RangeError);
     expect(() => formatDueDayFirst(NOW - 1, NOW, utc)).toThrow(RangeError);
+  });
+});
+
+describe('formatDate', () => {
+  it('[M4-03] names the day, the month and the year, where the reader is', () => {
+    const lateEvening = Date.UTC(2026, 11, 31, 23, 30);
+    expect(formatDate(lateEvening, utc)).toBe('December 31, 2026');
+    expect(formatDate(lateEvening, () => 60)).toBe('January 1, 2027');
+    expect(() => formatDate(Number.NaN, utc)).toThrow(RangeError);
+  });
+
+  it('[M4-03] agrees with the calendar on every day of thirty years', () => {
+    for (let at = Date.UTC(2010, 0, 1); at < Date.UTC(2040, 0, 1); at += 24 * HOUR) {
+      const date = new Date(at);
+      const expected = date.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+      if (formatDate(at, utc) !== expected) throw new Error(`${formatDate(at, utc)} is not ${expected}`);
+    }
   });
 });

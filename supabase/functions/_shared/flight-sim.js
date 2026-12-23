@@ -756,7 +756,8 @@ function civil(days) {
   const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
   const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
   const mp = Math.floor((5 * doy + 2) / 153);
-  return { month: mp < 10 ? mp + 2 : mp - 10, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
+  const month = mp < 10 ? mp + 2 : mp - 10;
+  return { year: yoe + era * 400 + (month < 2 ? 1 : 0), month, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
 }
 function localTime(atMs, offsetMinutesAt) {
   finite(atMs, "the time");
@@ -791,6 +792,10 @@ function formatDueAt(dueAtMs, nowMs, offsetMinutesAt) {
 }
 function formatClockTime(atMs, offsetMinutesAt) {
   return localTime(atMs, offsetMinutesAt).clock;
+}
+function formatDate(atMs, offsetMinutesAt) {
+  const { year, month, day } = civil(localTime(atMs, offsetMinutesAt).day);
+  return `${MONTHS[month]} ${day}, ${year}`;
 }
 function formatDueDayFirst(dueAtMs, nowMs, offsetMinutesAt) {
   const { clock, day } = due(dueAtMs, nowMs, offsetMinutesAt);
@@ -886,6 +891,7 @@ export {
   flightStateAt,
   formatAboutDuration,
   formatClockTime,
+  formatDate,
   formatDistance,
   formatDistanceSpoken,
   formatDueAt,

@@ -116,6 +116,12 @@ export type Copy =
   | { key: 'correspondentsNoHome' }
   | { key: 'correspondentsEmpty' }
   | { key: 'writeToNobody' }
+  /** Letters that have arrived (M4-03). Each line of the list is `arrival`,
+   * §5's own. `letterNotHere` gives no reason on purpose (§6). */
+  | { key: 'lettersTitle' }
+  | { key: 'letterPageTitle' }
+  | { key: 'lettersEmpty' }
+  | { key: 'letterNotHere' }
   /** Deleting an account (M0-37): plain, literal English, by §5's exception. */
   | { key: 'deleteAccountTitle' }
   | { key: 'deleteAccountWhatGoes' }
@@ -238,6 +244,14 @@ export function t(copy: Copy): string {
       return 'There is nobody to write to yet. The first step is an invite.';
     case 'writeToNobody':
       return 'No bird can leave from here. Choose who to write to.';
+    case 'lettersTitle':
+      return 'Your letters';
+    case 'letterPageTitle':
+      return 'A letter';
+    case 'lettersEmpty':
+      return 'No pigeon has arrived yet.';
+    case 'letterNotHere':
+      return 'This letter is not here.';
     case 'deleteAccountTitle':
       return 'Delete your account';
     case 'deleteAccountWhatGoes':

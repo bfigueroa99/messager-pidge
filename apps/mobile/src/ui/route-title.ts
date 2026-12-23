@@ -14,6 +14,8 @@ const PAGE_TITLES: ReadonlyMap<string, Copy> = new Map<string, Copy>([
   ['in-flight', { key: 'inFlightTitle' }],
   ['invite', { key: 'inviteTitle' }],
   ['invite/[token]', { key: 'inviteTitle' }],
+  ['letters', { key: 'lettersTitle' }],
+  ['letters/[id]', { key: 'letterPageTitle' }],
   ['loft', { key: 'loftTitle' }],
   ['loft-picker', { key: 'loftPickerTitle' }],
 ]);

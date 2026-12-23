@@ -31,18 +31,20 @@ function finite(value: number, what: string): void {
 }
 
 /**
- * Days since 1970-01-01 to a proleptic Gregorian (month 0–11, day 1–31),
+ * Days since 1970-01-01 to a proleptic Gregorian (year, month 0–11, day 1–31),
  * after Howard Hinnant's `civil_from_days`. No `Date`: time is a parameter
  * here, never ambient (the flight-sim lint rule).
  */
-function civil(days: number): { month: number; day: number } {
+function civil(days: number): { year: number; month: number; day: number } {
   const z = days + 719468;
   const era = Math.floor(z / 146097);
   const doe = z - era * 146097;
   const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
   const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
   const mp = Math.floor((5 * doy + 2) / 153);
-  return { month: mp < 10 ? mp + 2 : mp - 10, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
+  const month = mp < 10 ? mp + 2 : mp - 10;
+  // The era's year begins in March: January and February are the next one's.
+  return { year: yoe + era * 400 + (month < 2 ? 1 : 0), month, day: doy - Math.floor((153 * mp + 2) / 5) + 1 };
 }
 
 /** The viewer's local day (days since 1970-01-01) and clock time at an instant. */
@@ -89,6 +91,13 @@ export function formatDueAt(dueAtMs: number, nowMs: number, offsetMinutesAt: Off
 /** The clock time alone, in the viewer's own zone: §5's "Released 4:12 PM". */
 export function formatClockTime(atMs: number, offsetMinutesAt: OffsetMinutesAt): string {
   return localTime(atMs, offsetMinutesAt).clock;
+}
+
+/** The day alone, in the viewer's own zone, for something long past (M4-03):
+ * "December 22, 2026". The year is always there: letters are kept for years. */
+export function formatDate(atMs: number, offsetMinutesAt: OffsetMinutesAt): string {
+  const { year, month, day } = civil(localTime(atMs, offsetMinutesAt).day);
+  return `${MONTHS[month]} ${day}, ${year}`;
 }
 
 /** `formatDueAt` with the day first, for §5's "Due tomorrow, 2:14 PM" (M5-02). */

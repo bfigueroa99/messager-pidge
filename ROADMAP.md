@@ -2943,9 +2943,9 @@ the person you are writing to".
 
 ---
 
-### [ ] M4-03 — Letters that have arrived for you
+### [x] M4-03 — Letters that have arrived for you
 
-**Status:** todo · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
+**Status:** done · **Size:** M · **Depends on:** M1-21 · **Proposed:** 2026-12-22T12:12:00Z
 **From:** docs/PRODUCT.md §5 (Arrival: "A pigeon has arrived from Ana.")
 
 **Why:** the arrival scene (M1-21) exists, but nothing lists what has
@@ -2962,9 +2962,9 @@ arrived, so a letter read once cannot be found again.
   (§6, `Q-007`).
 
 **Acceptance criteria:**
-- [ ] each arrived letter reads "A pigeon has arrived from …", newest first
-- [ ] a bird still in the air or lost is not listed
-- [ ] the list shows no count, badge or read state
+- [x] each arrived letter reads "A pigeon has arrived from …", newest first
+- [x] a bird still in the air or lost is not listed
+- [x] the list shows no count, badge or read state
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`,
 `apps/mobile/app/`, `apps/mobile/src/ui/copy/strings.ts`

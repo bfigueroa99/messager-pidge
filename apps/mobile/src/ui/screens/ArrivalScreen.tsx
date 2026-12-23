@@ -1,13 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
 import type { PublicFlight, Viewport } from '@pidge/flight-sim';
 
 import type { ResolutionDeps } from '../../data/resolution-deps';
 import { useResolutionPoll } from '../../data/use-resolution-poll';
-import { t } from '../copy/strings';
-import { COLORS } from '../theme/tokens';
-import { FONT_FAMILIES, FONT_SIZES } from '../theme/typography';
-import { ScreenTitle } from '../ScreenTitle';
-import { sharedStyles } from '../theme/styles';
+import { ArrivalScene } from './ArrivalScene';
 import { FlightScreen } from './FlightScreen';
 
 export interface ArrivalScreenProps {
@@ -60,12 +55,7 @@ export function ArrivalScreen({
   );
 
   if (body !== null) {
-    return (
-      <View style={sharedStyles.screen} testID="arrival-screen">
-        <ScreenTitle>{t({ key: 'arrival', senderName })}</ScreenTitle>
-        <Text style={styles.body}>{body}</Text>
-      </View>
-    );
+    return <ArrivalScene senderName={senderName} body={body} />;
   }
 
   return (
@@ -80,11 +70,3 @@ export function ArrivalScreen({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  body: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.dispatch,
-    fontSize: FONT_SIZES.body,
-  },
-});
