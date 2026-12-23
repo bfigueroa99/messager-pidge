@@ -140,16 +140,17 @@ measured from a town the person was told they had left.
 
 ---
 
-### [ ] M0-39 — Every foreign key can be followed backwards
+### [x] M0-39 — Every foreign key can be followed backwards
 
-**Status:** todo · **Size:** S · **Depends on:** M0-37
+**Status:** done · **Size:** S · **Depends on:** M0-37
 **Found by:** HARDENING, iteration 85
 
-**Why:** Six foreign keys that a deleted account walks backwards have no index:
+**Why:** Eight foreign keys that a deleted account walks backwards have no index, or
+one that leaves rows out (`pigeons.owner_id`, `flights.pigeon_id`):
 `blocks.blocked_id`, `conversation_members.user_id`, `invites.redeemed_by`,
 `messages.conversation_id`, `messages.sender_id` and `push_outbox.user_id`. Each one
 is a scan of the whole table per person deleted, and the first, second and fourth
-are also what RLS and the correspondents' list look up on every read.
+of these are also what RLS and the correspondents' list look up on every read.
 
 **Do:**
 - A forward-only migration with one index for each.
@@ -160,7 +161,7 @@ are also what RLS and the correspondents' list look up on every read.
   one exception.
 
 **Acceptance criteria:**
-- [ ] every foreign key into a row that can be deleted has an index that starts with it
+- [x] every foreign key into a row that can be deleted has an index that starts with it
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
