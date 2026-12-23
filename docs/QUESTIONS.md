@@ -186,7 +186,12 @@ of its own: the turnos-loops rotation can fire it (`M0-23`), once the owner pres
 «Volver a probar» for this project there; the rotation still has it marked as
 having no loop, from 2026-12-14.
 
-## Q-006 — [open] — iteration 47 — item M2-02
+**Answer (2026-12-23):** 50 more iterations. The owner asked for 50 iterations of
+every project's loop ("quiero que en cada proyecto que tengo corras 50 iteraciones
+en cada uno de sus loops"), with 64 used here, so `budget.max_iterations` goes from
+100 to 114. `budget.stop_after` stays at the date he chose.
+
+## Q-006 — [answered] — iteration 47 — item M2-02
 **Question:** How long does a bird rest at the destination before it flies
 home? PRODUCT.md §7 says "on arrival it rests, then flies home the same
 distance" and gives no duration. `planHomeLeg` (M2-01) takes it as `restMs`;
@@ -206,7 +211,9 @@ decision"), because it is the simplest value that still reads as a rest and is
 trivially changed later. Safe to take after 24 hours: it changes no data that
 already exists.
 
-**Answer:**
+**Answer:** Recommendation taken by iteration 65 after 24 hours, see ADR-012: a
+fixed rest of one hour, `HOME_REST_MS`. A person changes it by changing that
+constant.
 
 ## Q-007 — [open] — iteration 54 — item M2-09
 **Question:** Should the recipient be told "a pigeon is arriving for you" when the bird will die on the way?

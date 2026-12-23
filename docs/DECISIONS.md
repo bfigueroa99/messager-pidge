@@ -228,3 +228,21 @@ it with a new one.
   merits); `react-native-maps` (ADR-007's own context: partial Fabric
   support, and Expo SDK 57 is bridgeless-only per `M0-07`'s note, so there is
   no legacy-architecture fallback to drop back to).
+
+## ADR-012 — A bird rests one hour before it flies home
+
+- **Status:** accepted, 2026-12-23, iteration 65, resolving `Q-006`
+- **Context:** PRODUCT.md §7 says "on arrival it rests, then flies home the same
+  distance" and gives no duration. `planHomeLeg` (`M2-01`) takes it as `restMs`,
+  and `M2-02` needs one value. The question was open for more than 24 hours with a
+  recommendation marked safe to take, so `docs/LOOP.md` §8 applies: the loop takes
+  it.
+- **Decision:** a fixed rest of one hour, the same for every route, as the named
+  constant `HOME_REST_MS` in `packages/flight-sim/src/constants.ts` (added by
+  `M2-02`, the item that uses it).
+- **Consequences:** it lengthens a wait and never shortens one, so it is not a fast
+  path (§8). It changes no flight that already exists: the home leg is planned when
+  the bird is released. Another value is one constant and a new ADR.
+- **Rejected:** no rest (it contradicts "it rests"); the next local morning at the
+  destination (needs time zones the engine does not carry); a rest proportional to
+  the flight (a number nobody can predict from reading the app).
