@@ -18,6 +18,7 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   flightMapLabel: { key: 'flightMapLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: '6 hours 40 minutes away' },
   flightCardLabel: { key: 'flightCardLabel', originName: 'Los Angeles', destinationName: 'New York', timeLeft: 'arriving', distance: '2,446 miles' },
   seeInFlight: { key: 'seeInFlight' },
+  homeAccount: { key: 'homeAccount' },
   inFlightTitle: { key: 'inFlightTitle' },
   inFlightBird: { key: 'inFlightBird', birdName: 'Wren', recipientName: 'Ana' },
   inFlightBirdLabel: { key: 'inFlightBirdLabel', birdName: null, recipientName: 'Ana', timeLeft: 'arriving' },

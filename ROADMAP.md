@@ -3592,9 +3592,9 @@ Approved by the owner on 2026-12-23, before the 24 hours were up.
 
 ---
 
-### [ ] M6-01 — The way around the app
+### [x] M6-01 — The way around the app
 
-**Status:** todo · **Size:** S · **Depends on:** M4-03, M3-04 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** S · **Depends on:** M4-03, M3-04 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 
 **Why:** the loft, the letters, the correspondents, the Columbarium, the invitation,
@@ -3611,9 +3611,9 @@ the app leads to any of them. §7's mechanics exist only for whoever types an ad
 - No counts, no badges, nothing marked new (§4 pillar 5, §8).
 
 **Acceptance criteria:**
-- [ ] every page of the app that needs no address of its own can be reached from the first screen
-- [ ] what is about the account is told apart, in plain English
-- [ ] nothing on the first screen counts, marks or asks to be opened
+- [x] every page of the app that needs no address of its own can be reached from the first screen
+- [x] what is about the account is told apart, in plain English
+- [x] nothing on the first screen counts, marks or asks to be opened
 
 **Touches:** `apps/mobile/app/index.tsx`, `apps/mobile/src/ui/copy/strings.ts`, `apps/mobile/src/__tests__/shell.test.tsx`
 

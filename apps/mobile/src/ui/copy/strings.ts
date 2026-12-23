@@ -40,6 +40,8 @@ export type Copy =
    * as a screen reader says them. `inFlightGone` gives no reason on purpose:
    * arriving and falling are told elsewhere, by scenes of their own. */
   | { key: 'seeInFlight' }
+  /** The first screen (M6-01): over what is about the account. Plain English. */
+  | { key: 'homeAccount' }
   | { key: 'inFlightTitle' }
   | { key: 'inFlightBird'; birdName: string | null; recipientName: string }
   | { key: 'inFlightBirdLabel'; birdName: string | null; recipientName: string; timeLeft: string }
@@ -156,6 +158,8 @@ export function t(copy: Copy): string {
       return `${copy.originName} to ${copy.destinationName}, ${copy.timeLeft}. ${copy.distance}.`;
     case 'seeInFlight':
       return 'See the birds in the air';
+    case 'homeAccount':
+      return 'Your account';
     case 'inFlightTitle':
       return 'In the air';
     case 'inFlightBird':
