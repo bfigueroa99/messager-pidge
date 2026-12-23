@@ -3573,3 +3573,225 @@ colours and type size by hand, beside the tokens that already held them.
 **Resolution note:** `+not-found` and `_sitemap` still have an empty title.
 expo-router adds both itself, outside this app's root layout. Titling the first
 means giving the app a page of its own for an address that leads nowhere.
+
+---
+
+## M6 — Every screen within reach
+
+**Goal:** what the engine and the database already do can be used by a person: the app
+leads to its own screens, a loft can be opened, a wait can be read, and a bird's end,
+an Atlas, a block and what is kept about you each have a page. Everything is verifiable
+here, behind injected deps and against PGlite; nothing waits on `Q-002`.
+
+**Demo:** Dana opens the app and names three birds. She releases Wren to Eli and reads
+"Over Las Vegas, Nevada." under the card. Wren arrives, and the screen says so; the
+route is on her Atlas. She blocks somebody in two presses, and reads in plain English
+what the app keeps about her.
+
+---
+
+### [ ] M6-01 — The way around the app
+
+**Status:** proposed · **Size:** S · **Depends on:** M4-03, M3-04 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** the loft, the letters, the correspondents, the Columbarium, the invitation,
+the choice of a town and the deletion of the account all have a screen, and nothing in
+the app leads to any of them. §7's mechanics exist only for whoever types an address.
+
+**Do:**
+- The first screen leads to each, in words of §5; what is about the account (town,
+  privacy, deletion) stands apart, in plain English (§5's exception).
+- `[M0-07]`'s "and nothing else" becomes this list, chosen on purpose, as `M5-02`
+  chose the first of them.
+
+**Do NOT:**
+- No counts, no badges, nothing marked new (§4 pillar 5, §8).
+
+**Acceptance criteria:**
+- [ ] every page of the app that needs no address of its own can be reached from the first screen
+- [ ] what is about the account is told apart, in plain English
+- [ ] nothing on the first screen counts, marks or asks to be opened
+
+**Touches:** `apps/mobile/app/index.tsx`, `apps/mobile/src/ui/copy/strings.ts`, `apps/mobile/src/__tests__/shell.test.tsx`
+
+---
+
+### [ ] M6-02 — Open a loft of your own
+
+**Status:** proposed · **Size:** M · **Depends on:** M6-01, M3-02 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §7 (The Loft)
+
+**Why:** §7: "Three named birds." `open_loft` has existed since `M3-02` and no screen
+calls it, so nobody can name a bird.
+
+**Do:**
+- A screen that asks for a handle, a name and the names of three birds, and opens the
+  loft. What `open_loft` would refuse is said beside the field before it is asked.
+- Afterwards it leads to the choice of a town.
+
+**Do NOT:**
+- No suggested names with traits, no breeds, no portraits (§8: no gacha).
+
+**Acceptance criteria:**
+- [ ] three birds are named and the loft is opened with exactly those names
+- [ ] a name the database would refuse is said to be so before anything is asked of it
+- [ ] a loft that could not be opened keeps what was written
+- [ ] two presses open one loft
+
+**Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
+
+---
+
+### [ ] M6-03 — What became of the bird you were watching
+
+**Status:** proposed · **Size:** M · **Depends on:** M5-02, M2-03, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §5 (Tone of voice: Arrival, Death)
+
+**Why:** §5 writes the line of a death: "Wren did not arrive. Taken near Altoona,
+Pennsylvania, at 11:41 PM. The note was not recovered." Nobody can read it: when a bird
+stops being in the air, `SentFlightScreen` says only that. `LossScreen` has the line and
+no route shows it.
+
+**Do:**
+- When a bird leaves the air, its screen says what became of it: that it arrived and
+  when, or §5's line, from what the sender already reads (`flights`, `columbarium`).
+
+**Do NOT:**
+- Not before the database says so (INV-5). Never the note of a lost bird (INV-2).
+- No way to send it again from there (§8).
+
+**Acceptance criteria:**
+- [ ] a bird that arrived says so, and when
+- [ ] a bird that fell is told of in the words of §5, with its place and time
+- [ ] until the database says which, neither is said
+
+**Touches:** `apps/mobile/src/ui/screens/SentFlightScreen.tsx`, `apps/mobile/src/data/`, `supabase/migrations/` if a view is needed
+
+---
+
+### [ ] M6-04 — Passage, on the screen of a bird in the air
+
+**Status:** proposed · **Size:** M · **Depends on:** M2-06, M5-02 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §7 (Passage)
+
+**Why:** §7: the dispatch feed "makes a 22-hour wait *readable*". The engine has
+written its lines since `M2-06` and no screen shows one.
+
+**Do:**
+- Under the flight card, the lines so far, the latest first, each with the clock time
+  of whoever is reading.
+
+**Do NOT:**
+- No line for the weather: a flight does not store any yet, and the feed does not
+  invent it. No line ahead of its time (INV-5), no percentage (§6).
+- The chart is drawn up to 60 times a second; the feed is not.
+
+**Acceptance criteria:**
+- [ ] the lines so far are on the screen, the latest first, with the reader's own clock
+- [ ] a new line appears when its moment comes, and none before
+- [ ] the feed is worked out once a second at most, however often the chart is drawn
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
+
+---
+
+### [ ] M6-05 — The Atlas: the routes, from the database
+
+**Status:** proposed · **Size:** S · **Depends on:** M2-05, M2-02 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §7 (The Atlas)
+
+**Why:** §7: "Every route your birds have ever flown." The engine frames a set of
+routes (`M2-05`) and nothing in the database gives them.
+
+**Do:**
+- A `security invoker` view of the routes the caller's own birds have flown to the end,
+  one for each pair of places, with how many times and when last.
+
+**Do NOT:**
+- Not a bird still in the air, nor where a lost one fell: that is the Columbarium's.
+- No totals and no rank against anybody (§8: no leaderboards).
+
+**Acceptance criteria:**
+- [ ] each route the caller's birds have flown is there once, with how many times
+- [ ] a bird in the air and a bird that never arrived add no route
+- [ ] nobody reads a route of somebody else's birds
+
+**Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M6-06 — The Atlas, on one chart
+
+**Status:** proposed · **Size:** M · **Depends on:** M6-05, M6-01 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §7 (The Atlas)
+
+**Why:** §7 calls it "the app's profile page, its long-term hook, and its shareable
+artifact". There is no such page.
+
+**Do:**
+- A screen with every route on one chart (`computeAtlasFit`, `projectAtlas`), and the
+  same routes in words for whoever cannot see it.
+
+**Do NOT:**
+- No straightened or shortened routes (§4 pillar 4). No street-level zoom (INV-7).
+- Sharing it is not part of this.
+
+**Acceptance criteria:**
+- [ ] every route is drawn on one chart, whole
+- [ ] the routes are also there in words, the last flown first
+- [ ] an Atlas with no routes says so in the voice of §5
+
+**Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
+
+---
+
+### [ ] M6-07 — Block somebody from the list of correspondents
+
+**Status:** proposed · **Size:** M · **Depends on:** M2-07, M4-02 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §9 (Privacy commitments, 5)
+
+**Why:** §9.5: "Block is immediate and silent." The database does it (`M2-07`) and
+no screen asks for it. A person cannot use a protection they cannot reach.
+
+**Do:**
+- From a correspondent, a way to block them, in plain English (§5's exception), with a
+  second press to mean it; and the list of who is blocked, to undo it.
+- The view that list needs: a blocked person's name is hidden with the rest today.
+
+**Do NOT:**
+- Do not tell the blocked person, in any answer.
+
+**Acceptance criteria:**
+- [ ] a person can be blocked in two presses, and is gone from the list at once
+- [ ] who is blocked can be seen and unblocked by whoever blocked them, and by nobody else
+- [ ] a block that did not go through is not shown as one
+
+**Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`, `supabase/migrations/` (new file), `supabase/tests/rls/`
+
+---
+
+### [ ] M6-08 — What the app keeps about you, in plain English
+
+**Status:** proposed · **Size:** S · **Depends on:** M6-01, M0-37, M0-40 · **Proposed:** 2026-12-23T18:34:00Z
+**From:** docs/PRODUCT.md §9 (Privacy commitments, 3)
+
+**Why:** §9.3 speaks of what "we say … in the privacy policy", and there is none.
+
+**Do:**
+- A page that says what is kept, who can read it and until when, and no more than the
+  database does: the town and not the place, notes at rest until they land, notes of
+  lost birds destroyed, what deleting the account takes away.
+- Each sentence stands beside the test that proves it.
+
+**Do NOT:**
+- Do not promise end-to-end encryption: §9.3 names it as the intended end, not as today.
+- It is a description, not legal advice; who answers for the app and where to write to
+  them is a person's to fill in, and the page says so to nobody until they do.
+
+**Acceptance criteria:**
+- [ ] the page says what is kept, who reads it and until when, in plain English
+- [ ] it says that notes are not end-to-end encrypted
+- [ ] every sentence about the database names a test that exists
+
+**Touches:** `apps/mobile/app/`, `apps/mobile/src/ui/screens/`, `apps/mobile/src/ui/copy/strings.ts`
