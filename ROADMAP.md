@@ -134,9 +134,9 @@ ninety-second flight that also spends the first-ever flight that never dies.
 
 ---
 
-### [ ] M0-32 — Nobody can tell when a letter was read
+### [x] M0-32 — Nobody can tell when a letter was read
 
-**Status:** todo · **Size:** S · **Depends on:** M0-05
+**Status:** done · **Size:** S · **Depends on:** M0-05
 **Found by:** AUDIT, iteration 65 (`docs/AUDIT.md`)
 
 **Why:** §8: "no read receipts beyond arrival", "no presence".
@@ -150,7 +150,7 @@ member under `members_select`. Nothing writes it; it is an invitation to.
 - Do not touch `delivered_at`: arrival is the one receipt §8 allows.
 
 **Acceptance criteria:**
-- [ ] no table a client can read holds when a letter was read or a person was last active
+- [x] no table a client can read holds when a letter was read or a person was last active
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
