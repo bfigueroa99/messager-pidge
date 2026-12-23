@@ -2347,9 +2347,9 @@ and sending costs nothing.
 
 ---
 
-### [ ] M2-02 — A bird is unavailable until it has flown home
+### [x] M2-02 — A bird is unavailable until it has flown home
 
-**Status:** todo · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
+**Status:** done · **Size:** M · **Depends on:** M2-01, M0-09 · **Proposed:** 2026-12-11T14:29:00Z
 **From:** docs/PRODUCT.md §7 (The Loft)
 **Unblocked:** Q-006, by ADR-012 (`HOME_REST_MS`, one hour)
 
@@ -2367,10 +2367,10 @@ yours (M0-09) — but the reaper frees a bird the instant it arrives.
 - Do not add any way to recall a bird early. Do not edit a merged migration.
 
 **Acceptance criteria:**
-- [ ] a bird that has just delivered a note cannot be released again
-- [ ] a bird is released again only once its home leg has landed
-- [ ] a bird that dies on the way home is dead, with its death time set
-- [ ] the recipient never sees the home leg of a bird that carried to them
+- [x] a bird that has just delivered a note cannot be released again
+- [x] a bird is released again only once its home leg has landed
+- [x] a bird that dies on the way home is dead, with its death time set
+- [x] the recipient never sees the home leg of a bird that carried to them
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`,
 `supabase/functions/release-pigeon/`

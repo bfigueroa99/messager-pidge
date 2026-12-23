@@ -1,6 +1,6 @@
 import type { ReleaseArgs } from './handler';
 
-/** What `release_pigeon` (`0006_release_guards.sql`) takes, by name. */
+/** What `release_pigeon` (`0022_the_way_home.sql`) takes, by name. */
 export interface ReleaseRpcArgs {
   readonly p_conversation_id: string;
   readonly p_sender_id: string;
@@ -22,17 +22,25 @@ export interface ReleaseRpcArgs {
   readonly p_cause: string | null;
   readonly p_pigeon_id: string;
   readonly p_sim_version: number;
+  readonly p_home_rest_ms: number | null;
+  readonly p_home_duration_ms: number | null;
+  readonly p_home_outcome: string | null;
+  readonly p_home_death_fraction: number | null;
+  readonly p_home_death_lat: number | null;
+  readonly p_home_death_lon: number | null;
+  readonly p_home_cause: string | null;
 }
 
 /**
  * A release as the database is asked for it (M0-28). Here and not in
  * `index.ts`, which no test can import.
  *
- * `p_duration_ms` is a `bigint`, and PostgREST reads arguments out of JSON:
+ * The durations are `bigint`s, and PostgREST reads arguments out of JSON:
  * a duration with a fraction, which is what the engine plans, is refused
  * outright. Rounded up, because a wait is never shortened (PRODUCT.md §8).
+ * The rest is whole already; adding it to a fraction and taking it back is not.
  */
-export function toReleaseRpcArgs({ plan, ...args }: ReleaseArgs): ReleaseRpcArgs {
+export function toReleaseRpcArgs({ plan, home, ...args }: ReleaseArgs): ReleaseRpcArgs {
   const { pub, secret } = plan;
   return {
     p_conversation_id: args.conversationId,
@@ -55,5 +63,12 @@ export function toReleaseRpcArgs({ plan, ...args }: ReleaseArgs): ReleaseRpcArgs
     p_cause: secret.cause,
     p_pigeon_id: args.pigeonId,
     p_sim_version: pub.simVersion,
+    p_home_rest_ms: home && Math.round(home.pub.departsAtMs - pub.arrivesAtMs),
+    p_home_duration_ms: home && Math.ceil(home.pub.arrivesAtMs - home.pub.departsAtMs),
+    p_home_outcome: home?.secret.outcome ?? null,
+    p_home_death_fraction: home?.secret.deathFraction ?? null,
+    p_home_death_lat: home?.secret.deathPoint?.lat ?? null,
+    p_home_death_lon: home?.secret.deathPoint?.lon ?? null,
+    p_home_cause: home?.secret.cause ?? null,
   };
 }

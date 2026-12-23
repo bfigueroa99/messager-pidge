@@ -2,7 +2,7 @@ import type { PGlite } from '@electric-sql/pglite';
 
 import type { ReleaseArgs } from '../../functions/release-pigeon/handler';
 import { toReleaseRpcArgs } from '../../functions/release-pigeon/rpc-args';
-import { planFlight, type PlanInput } from '../../../packages/flight-sim/src/index';
+import { HOME_REST_MS, planFlight, planHomeLeg, type PlanInput } from '../../../packages/flight-sim/src/index';
 import { addPigeon, freshDb, seedUsers, type Fixture } from '../harness';
 
 const LAX = { lat: 34.0522, lon: -118.2437 };
@@ -54,6 +54,7 @@ describe('a planned release, handed to the database', () => {
       pigeonId: await addPigeon(db, fx.alice),
       body: 'Over Nebraska.',
       plan,
+      home: planHomeLeg({ outbound: plan, seed: input.seed }),
       seed: input.seed,
     };
   }
@@ -103,6 +104,43 @@ describe('a planned release, handed to the database', () => {
       death_lat: deathPoint!.lat,
       death_lon: deathPoint!.lon,
       cause,
+    });
+  });
+
+  it('[M2-02] a way home that ends badly is in the vault, and nowhere else, from the moment of release', async () => {
+    const outbound = (seed: number) =>
+      planFlight({ origin: LONDON, destination: SYDNEY, departsAtMs: RELEASED_AT_MS, seed });
+    let seed = 0;
+    while (planHomeLeg({ outbound: outbound(seed), seed })?.secret.outcome !== 'died') seed += 1;
+
+    const args = await argsFor({ seed, origin: LONDON, destination: SYDNEY });
+    const sent = toReleaseRpcArgs(args);
+    const id = await callAsPostgrest(db, sent);
+
+    const { rows } = await db.query(
+      `select s.home_outcome, s.home_death_lat, s.home_death_lon, s.home_cause,
+              extract(epoch from s.home_departs_at - f.arrives_at)::float8 * 1000 as rest_ms,
+              extract(epoch from s.home_arrives_at - s.home_departs_at)::float8 * 1000 as home_ms,
+              (extract(epoch from s.home_resolve_at - s.home_departs_at)
+                / extract(epoch from s.home_arrives_at - s.home_departs_at))::float8 as fraction,
+              p.home_departs_at, p.due_home_at
+         from flights f
+         join flight_secrets s on s.flight_id = f.id
+         join pigeons p on p.id = f.pigeon_id
+        where f.id = $1`,
+      [id],
+    );
+    const { deathFraction, deathPoint, cause } = args.home!.secret;
+    expect(rows[0]).toEqual({
+      home_outcome: 'died',
+      home_death_lat: deathPoint!.lat,
+      home_death_lon: deathPoint!.lon,
+      home_cause: cause,
+      rest_ms: HOME_REST_MS,
+      home_ms: sent.p_home_duration_ms,
+      fraction: expect.closeTo(deathFraction!, 9),
+      home_departs_at: null,
+      due_home_at: null,
     });
   });
 });

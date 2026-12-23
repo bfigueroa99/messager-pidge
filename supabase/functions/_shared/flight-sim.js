@@ -7,6 +7,7 @@ var BASE_SPEED_MPH = 110;
 var BASE_SPEED_KMH = 177.02784;
 var MIN_FLIGHT_MS = 9e4;
 var MAX_FLIGHT_MS = 7 * 24 * 60 * 60 * 1e3;
+var HOME_REST_MS = 60 * 60 * 1e3;
 var BASE_HAZARD_PER_KM = 2002e-9;
 var MAX_DEATH_PROBABILITY = 0.08;
 var MAX_WIND_COMPONENT_KMH = 25;
@@ -422,15 +423,15 @@ function planFlight(input) {
   return planLeg(input, 1);
 }
 function planHomeLeg(input) {
-  if (!Number.isFinite(input.restMs) || input.restMs < 0) {
-    throw new RangeError(`restMs must be a finite, non-negative number of ms, got ${input.restMs}`);
+  const { outbound, restMs = HOME_REST_MS } = input;
+  if (!Number.isFinite(restMs) || restMs < 0) {
+    throw new RangeError(`restMs must be a finite, non-negative number of ms, got ${restMs}`);
   }
-  const { outbound } = input;
   if (outbound.secret.outcome !== "delivered") return null;
   const leg = {
     origin: outbound.pub.destination,
     destination: outbound.pub.origin,
-    departsAtMs: outbound.pub.arrivesAtMs + input.restMs,
+    departsAtMs: outbound.pub.arrivesAtMs + restMs,
     // Salted, so a caller that reuses the outbound seed still gets a fresh
     // roll: the outbound survival draw already cleared a higher bar, and
     // reusing it would make every such home leg survive.
@@ -851,6 +852,7 @@ export {
   BASE_SPEED_MPH,
   DEFAULT_CONDITIONS,
   HOME_LEG_HAZARD_FACTOR,
+  HOME_REST_MS,
   KM_PER_MILE,
   LISTING_HOLDS_MS,
   MAX_DEATH_PROBABILITY,

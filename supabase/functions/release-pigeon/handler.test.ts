@@ -1,6 +1,14 @@
 import { handleRelease, MAX_MESSAGE_LENGTH } from './handler';
 import type { ReleaseArgs, ReleaseDeps, ReleaseRequestBody } from './handler';
-import { noteLength, type FlightPlan, type LatLng, type PlanInput } from '../../../packages/flight-sim/src/index';
+import {
+  HOME_REST_MS,
+  noteLength,
+  planFlight,
+  planHomeLeg,
+  type FlightPlan,
+  type LatLng,
+  type PlanInput,
+} from '../../../packages/flight-sim/src/index';
 
 /**
  * `[M1-02]` `handleRelease` is the Edge Function's business logic, kept as
@@ -42,6 +50,7 @@ function stubPlan(input: PlanInput): FlightPlan {
 function makeDeps(overrides: Partial<ReleaseDeps> = {}): ReleaseDeps {
   return {
     planFlight: stubPlan,
+    planHomeLeg: () => null,
     noteLength,
     now: () => SERVER_NOW_MS,
     generateSeed: () => 42,
@@ -264,6 +273,26 @@ describe('handleRelease', () => {
 
     expect(result.status).toBe(200);
     expect(planned).toMatchObject({ origin: SENDER_LOFT, destination: SENDER_LOFT });
+  });
+
+  it('[M2-02] the way home is planned at release, with the flight out, and never told', async () => {
+    const seen: ReleaseArgs[] = [];
+    const deps = makeDeps({
+      planFlight,
+      planHomeLeg,
+      releasePigeon: async (args) => {
+        seen.push(args);
+        return { flightId: 'flight-1' };
+      },
+    });
+
+    const { body } = await handleRelease('Bearer sender-1-token', BASE_PAYLOAD, deps);
+
+    const { plan, home } = seen[0]!;
+    expect(home!.pub).toMatchObject({ origin: RECIPIENT_LOFT, destination: SENDER_LOFT });
+    expect(home!.pub.departsAtMs).toBe(plan.pub.arrivesAtMs + HOME_REST_MS);
+    expect(home).toEqual(planHomeLeg({ outbound: plan, seed: 42, isFirstEverFlight: true }));
+    expect(Object.keys(body).sort()).toEqual(['arrivesAtMs', 'departsAtMs', 'distanceKm', 'flightId']);
   });
 
   it('[M5-02] a release answers with when the bird left and when it is due, and nothing about its fate', async () => {

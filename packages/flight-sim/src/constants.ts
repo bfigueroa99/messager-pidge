@@ -25,6 +25,12 @@ export const MIN_FLIGHT_MS = 90_000;
 export const MAX_FLIGHT_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
+ * How long a bird rests where it delivered before it flies home, the same for
+ * every route. See ADR-012.
+ */
+export const HOME_REST_MS = 60 * 60 * 1000;
+
+/**
  * Constant hazard per kilometre, calibrated so a 1000 km flight carries the
  * original's 0.2% risk: -ln(1 - 0.002) / 1000.
  *

@@ -1,4 +1,4 @@
-import { DEFAULT_CONDITIONS, SIM_VERSION } from './constants';
+import { DEFAULT_CONDITIONS, HOME_REST_MS, SIM_VERSION } from './constants';
 import { bearingDeg, haversineKm, interpolate } from './geo';
 import { deathProbability, HOME_LEG_HAZARD_FACTOR, pickCause, sampleDeathFraction } from './hazard';
 import { hashString, streamFor } from './rng';
@@ -36,16 +36,16 @@ export function planFlight(input: PlanInput): FlightPlan {
  * that died on the way out has no flight home: `null`.
  */
 export function planHomeLeg(input: HomeLegInput): FlightPlan | null {
-  if (!Number.isFinite(input.restMs) || input.restMs < 0) {
-    throw new RangeError(`restMs must be a finite, non-negative number of ms, got ${input.restMs}`);
+  const { outbound, restMs = HOME_REST_MS } = input;
+  if (!Number.isFinite(restMs) || restMs < 0) {
+    throw new RangeError(`restMs must be a finite, non-negative number of ms, got ${restMs}`);
   }
-  const { outbound } = input;
   if (outbound.secret.outcome !== 'delivered') return null;
 
   const leg: PlanInput = {
     origin: outbound.pub.destination,
     destination: outbound.pub.origin,
-    departsAtMs: outbound.pub.arrivesAtMs + input.restMs,
+    departsAtMs: outbound.pub.arrivesAtMs + restMs,
     // Salted, so a caller that reuses the outbound seed still gets a fresh
     // roll: the outbound survival draw already cleared a higher bar, and
     // reusing it would make every such home leg survive.

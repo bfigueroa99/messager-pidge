@@ -1,7 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 
 import { handleRelease, type ReleaseDeps } from '../../functions/release-pigeon/handler';
-import { MAX_NOTE_LENGTH, noteLength, planFlight } from '../../../packages/flight-sim/src/index';
+import { MAX_NOTE_LENGTH, noteLength, planFlight, planHomeLeg } from '../../../packages/flight-sim/src/index';
 import { addPigeon, freshDb, release, rewind, seedUsers, type Fixture } from '../harness';
 
 const HOUR = 3_600_000;
@@ -32,6 +32,7 @@ describe('what a release is answered', () => {
       { conversationId: fx.conversationId, recipientId: fx.bob, pigeonId, body },
       {
         planFlight,
+        planHomeLeg,
         noteLength,
         now: () => Date.now(),
         generateSeed: () => 42,
@@ -75,6 +76,15 @@ describe('what a release is answered', () => {
       expect(Object.keys(body)).toEqual(['error']);
       expect(body.error).not.toMatch(/release_pigeon|pigeon/);
     }
+  });
+
+  it('[M2-02] a bird that has not flown home yet is a refusal too', async () => {
+    const wren = await addPigeon(db, fx.alice);
+    const out = await release(db, fx, { pigeonId: wren, durationMs: 22 * HOUR });
+    await rewind(db, out, 22.5 * HOUR);
+    await db.query(`select public.resolve_due_flights()`);
+
+    expect(await answer(wren)).toEqual({ status: 409, body: { error: 'that bird has not flown home yet' } });
   });
 
   it('[M5-02] a release answers with the times the database wrote down, whatever this function\'s clock says', async () => {

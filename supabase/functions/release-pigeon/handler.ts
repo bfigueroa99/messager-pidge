@@ -1,4 +1,4 @@
-import type { FlightPlan, LatLng, PlanInput } from '../../../packages/flight-sim/src/index';
+import type { FlightPlan, HomeLegInput, LatLng, PlanInput } from '../../../packages/flight-sim/src/index';
 
 /**
  * The one place a note's length is enforced before anything is written.
@@ -35,6 +35,8 @@ export interface ReleaseArgs {
   readonly pigeonId: string;
   readonly body: string;
   readonly plan: FlightPlan;
+  /** Secret, all of it: that there is no way home says the bird will die. */
+  readonly home: FlightPlan | null;
   /**
    * `FlightPlan` carries only the rolled result, not the seed that produced
    * it — but `release_pigeon` must store the seed itself (INV-4: fate is
@@ -47,6 +49,8 @@ export interface ReleaseArgs {
 export interface ReleaseDeps {
   /** The one and only flight-physics implementation — see ADR-001. */
   readonly planFlight: (input: PlanInput) => FlightPlan;
+  /** The way home (PRODUCT.md §7), `null` for a bird that will not arrive. */
+  readonly planHomeLeg: (input: HomeLegInput) => FlightPlan | null;
   /** The one way a note is counted, on the screen and here (M0-31). */
   readonly noteLength: (text: string) => number;
   /** Epoch ms. The server's clock, never the client's. */
@@ -102,7 +106,7 @@ export interface ReleaseResult {
 const NOT_THEIRS: ReleaseResult = { status: 422, body: { error: 'that bird is not yours to release' } };
 
 /**
- * What `release_pigeon` raises (`supabase/migrations/0006_release_guards.sql`)
+ * What `release_pigeon` raises (`supabase/migrations/0022_the_way_home.sql`)
  * when the answer is no, and how each is told to the caller (M5-05). Every
  * other error is left to be a 500, which says that nobody knows whether the
  * bird left; these say that it did not. The raise's own text stays here.
@@ -112,6 +116,10 @@ const REFUSALS: ReadonlyMap<string, ReleaseResult> = new Map([
   [
     'release_pigeon: that pigeon is already in the air',
     { status: 409, body: { error: 'that bird is already in the air' } },
+  ],
+  [
+    'release_pigeon: that pigeon has not flown home yet',
+    { status: 409, body: { error: 'that bird has not flown home yet' } },
   ],
   ['release_pigeon: that pigeon is dead', { status: 409, body: { error: 'that bird can no longer fly' } }],
   ['release_pigeon: that pigeon does not belong to the sender', NOT_THEIRS],
@@ -186,6 +194,9 @@ export async function handleRelease(
     isFirstEverFlight,
   });
 
+  // Decided now, with the flight out, so nothing is ever rolled later (INV-4).
+  const home = deps.planHomeLeg({ outbound: plan, seed, isFirstEverFlight });
+
   let flightId: string;
   try {
     ({ flightId } = await deps.releasePigeon({
@@ -195,6 +206,7 @@ export async function handleRelease(
       pigeonId: payload.pigeonId,
       body: payload.body,
       plan,
+      home,
       seed,
     }));
   } catch (error) {

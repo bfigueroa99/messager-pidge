@@ -51,9 +51,9 @@ export interface HomeLegInput {
   readonly outbound: FlightPlan;
   /**
    * How long the bird rests at the destination before setting off, in ms.
-   * A parameter: PRODUCT.md does not fix its value.
+   * `HOME_REST_MS` (ADR-012) unless given.
    */
-  readonly restMs: number;
+  readonly restMs?: number;
   /** The home leg's own seed. Its fate is drawn independently of the outbound leg's. */
   readonly seed: number;
   /** Weather on the way home. Calm air by default, like `PlanInput`. */

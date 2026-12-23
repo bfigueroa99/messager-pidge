@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 
+import { HOME_REST_MS } from '../../packages/flight-sim/src/index';
+
 const ROOT = join(__dirname, '..', '..');
 const MIGRATIONS_DIR = join(ROOT, 'supabase', 'migrations');
 const SHIMS_DIR = join(ROOT, 'supabase', 'tests', 'shims');
@@ -141,6 +143,9 @@ export interface ReleaseOptions {
   recipientId?: string;
   /** A pigeon id to carry the flight. Omitted, the flight carries no bird. */
   pigeonId?: string;
+  /** What happens on the way home, for a bird that arrives. It lands, by default. */
+  homeOutcome?: 'delivered' | 'died';
+  homeDeathFraction?: number;
 }
 
 /** Release a bird from Alice to Bob via the real `release_pigeon` function. */
@@ -151,12 +156,15 @@ export async function release(
 ): Promise<string> {
   const outcome = opts.outcome ?? 'delivered';
   const durationMs = opts.durationMs ?? 22 * 3_600_000;
+  const fliesHome = opts.pigeonId !== undefined && outcome === 'delivered';
+  const homeOutcome = opts.homeOutcome ?? 'delivered';
   const { rows } = await db.query<{ release_pigeon: string }>(
     `select public.release_pigeon(
        $1,$2,$3,$4,
        $5,$6,$7,$8,
        $9,$10,$11,$12,$13,
-       $14::flight_outcome,$15,$16,$17,$18::death_cause,$19
+       $14::flight_outcome,$15,$16,$17,$18::death_cause,$19,
+       1, $20,$21,$22::flight_outcome,$23
      ) as release_pigeon`,
     [
       fx.conversationId,
@@ -178,6 +186,10 @@ export async function release(
       outcome === 'died' ? -97.16 : null,
       outcome === 'died' ? 'hawk' : null,
       opts.pigeonId ?? null,
+      fliesHome ? HOME_REST_MS : null,
+      fliesHome ? durationMs : null,
+      fliesHome ? homeOutcome : null,
+      fliesHome && homeOutcome === 'died' ? (opts.homeDeathFraction ?? 0.5) : null,
     ],
   );
   return rows[0]!.release_pigeon;
@@ -223,8 +235,19 @@ export async function rewind(db: PGlite, flightId: string, byMs: number): Promis
   );
   await db.query(
     `update flight_secrets s
-        set death_at = s.death_at - make_interval(secs => $2 / 1000.0)
-      where s.flight_id = $1 and s.death_at is not null`,
+        set death_at        = s.death_at        - make_interval(secs => $2 / 1000.0),
+            home_departs_at = s.home_departs_at - make_interval(secs => $2 / 1000.0),
+            home_arrives_at = s.home_arrives_at - make_interval(secs => $2 / 1000.0),
+            home_resolve_at = s.home_resolve_at - make_interval(secs => $2 / 1000.0)
+      where s.flight_id = $1`,
+    [flightId, byMs],
+  );
+  await db.query(
+    `update pigeons p
+        set home_departs_at = p.home_departs_at - make_interval(secs => $2 / 1000.0),
+            due_home_at     = p.due_home_at     - make_interval(secs => $2 / 1000.0)
+       from flights f
+      where f.id = $1 and p.id = f.pigeon_id and p.is_alive`,
     [flightId, byMs],
   );
 }

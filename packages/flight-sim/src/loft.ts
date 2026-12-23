@@ -4,8 +4,8 @@
  * needs a rule for which bird is named. A component must not compute it.
  *
  * The engine does not decide *when* a bird is back. The caller supplies
- * `availableAtMs`: today the outbound arrival; once M2-02 lands (Q-006),
- * the landing at home. The rule here is the same either way.
+ * `availableAtMs`: the outbound arrival while the bird is on its way out,
+ * `pigeons.due_home_at` (M2-02) once it has arrived. The rule here is the same.
  */
 
 /** A bird as the loft sees it. `availableAtMs` null: never flown, or back. */
