@@ -3787,9 +3787,9 @@ written its lines since `M2-06` and no screen shows one.
 
 ---
 
-### [ ] M6-05 — The Atlas: the routes, from the database
+### [x] M6-05 — The Atlas: the routes, from the database
 
-**Status:** todo · **Size:** S · **Depends on:** M2-05, M2-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** S · **Depends on:** M2-05, M2-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (The Atlas)
 
 **Why:** §7: "Every route your birds have ever flown." The engine frames a set of
@@ -3804,9 +3804,9 @@ routes (`M2-05`) and nothing in the database gives them.
 - No totals and no rank against anybody (§8: no leaderboards).
 
 **Acceptance criteria:**
-- [ ] each route the caller's birds have flown is there once, with how many times
-- [ ] a bird in the air and a bird that never arrived add no route
-- [ ] nobody reads a route of somebody else's birds
+- [x] each route the caller's birds have flown is there once, with how many times
+- [x] a bird in the air and a bird that never arrived add no route
+- [x] nobody reads a route of somebody else's birds
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 

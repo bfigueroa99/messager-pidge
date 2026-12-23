@@ -7,6 +7,8 @@ import { asUser, freshDb, seedUsers, type Fixture } from '../harness';
  * time a signed-in client may select is listed here with what it says.
  */
 const TIMES_A_CLIENT_CAN_READ = [
+  // When a bird of the caller's own last arrived by a route (0034): the arrival §8 allows.
+  'atlas.last_flown_at',
   // Their own list of people they no longer hear from (0013).
   'blocks.created_at',
   // A bird's life, as its owner knew it (0012).
