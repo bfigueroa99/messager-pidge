@@ -22,6 +22,7 @@ import { FONT_SIZES } from '../theme/typography';
 import { useReducedMotion } from '../use-reduced-motion';
 import { FlightCard } from './FlightCard';
 import { END_LABEL_FONT_SIZE, END_LABEL_GAP, FlightMap } from './FlightMap';
+import { PassageFeed, type PassageFeedProps } from './PassageFeed';
 
 const TICK_MS = 1000;
 /** Matches the `flight-map` dev story's own margin (`M1-13`) — the same
@@ -46,6 +47,9 @@ export interface FlightScreenProps {
    * same between renders: this screen draws up to 60 times a second, and a new
    * one each time would make the card do so too. */
   readonly places?: readonly DispatchPlace[];
+  /** `[M6-04]` Whose clock the feed under the card is read by, and how tall it may
+   * be (`useChartAndFeed`). Left out, or with no `places`, there is no feed. */
+  readonly feed?: Pick<PassageFeedProps, 'offsetMinutesAt' | 'height'>;
   /** The current time, in epoch ms — the server-corrected clock, never
    * `Date.now()` read from inside this component. Same contract as
    * `FlightCard`'s own required `now` prop. */
@@ -80,6 +84,7 @@ export function FlightScreen({
   viewport,
   unit = 'imperial',
   places,
+  feed,
   now,
   reducedMotion: reducedMotionProp,
 }: FlightScreenProps) {
@@ -178,6 +183,15 @@ export function FlightScreen({
         places={places}
         now={now}
       />
+      {feed !== undefined && places !== undefined && (
+        <PassageFeed
+          flight={flight}
+          places={places}
+          now={now}
+          offsetMinutesAt={feed.offsetMinutesAt}
+          height={feed.height}
+        />
+      )}
     </View>
   );
 }

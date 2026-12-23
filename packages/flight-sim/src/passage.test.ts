@@ -1,5 +1,6 @@
-import { dispatches, type DispatchPlace } from './passage';
+import { dispatches, MAX_DISPATCHES, type DispatchPlace } from './passage';
 import { planFlight } from './plan';
+import { flightStateAt } from './state';
 import { ACROSS_THE_ROOM, LAX, NYC } from './__fixtures__/cities';
 
 const T0 = 1_770_000_000_000;
@@ -71,6 +72,15 @@ describe('Passage', () => {
     expect(tail.some((l) => l.text.endsWith('Riding a tailwind.'))).toBe(true);
     const calm = dispatches(living.pub, PLACES, living.pub.arrivesAtMs);
     expect(calm.every((l) => /^(Released from|Over) [^.]+, [^.]+\.$/.test(l.text))).toBe(true);
+  });
+
+  it('[M6-04] a flight with a new place at every report has as many lines as there can be, and no more', () => {
+    // A place wherever the bird can be, so no report names the one before it.
+    const everywhere = Array.from({ length: 200 }, (_, i) => {
+      const { position } = flightStateAt(living.pub, living.pub.departsAtMs + ((living.pub.arrivesAtMs - living.pub.departsAtMs) * i) / 199);
+      return { label: `Place ${i}, Kansas`, ...position };
+    });
+    expect(dispatches(living.pub, everywhere, living.pub.arrivesAtMs)).toHaveLength(MAX_DISPATCHES);
   });
 
   it('[M2-06] with no places to name, the feed stays silent rather than invent one', () => {

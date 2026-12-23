@@ -49,6 +49,10 @@ export type Copy =
   | { key: 'inFlightEmpty' }
   | { key: 'inFlightGone' }
   | { key: 'sentArrived'; birdName: string | null; recipientName: string; time: string }
+  /** The feed under the flight card (M6-04): what a screen reader calls it, and
+   * one line of it, in §7's own form. `text` is `dispatches`'. */
+  | { key: 'passageLabel' }
+  | { key: 'passageLine'; time: string; text: string }
   /** Follows `offline` on the loft picker and the invite screen (M5-05): what
    * to do about it, in the plain English §5 asks of both. */
   | { key: 'checkConnection' }
@@ -187,6 +191,10 @@ export function t(copy: Copy): string {
       return 'This bird is no longer in the air.';
     case 'sentArrived':
       return `${copy.birdName ?? 'The bird'} reached ${copy.recipientName} at ${copy.time}.`;
+    case 'passageLabel':
+      return 'The flight so far';
+    case 'passageLine':
+      return `${copy.time} — ${copy.text}`;
     case 'checkConnection':
       return 'Check your connection and try again.';
     case 'composePageTitle':

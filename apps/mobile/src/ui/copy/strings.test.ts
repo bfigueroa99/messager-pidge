@@ -25,6 +25,8 @@ const SAMPLE_COPY: { [K in Copy['key']]: Extract<Copy, { key: K }> } = {
   inFlightEmpty: { key: 'inFlightEmpty' },
   inFlightGone: { key: 'inFlightGone' },
   sentArrived: { key: 'sentArrived', birdName: 'Wren', recipientName: 'Ana', time: '2:12 PM' },
+  passageLabel: { key: 'passageLabel' },
+  passageLine: { key: 'passageLine', time: '7:55 AM', text: 'Over Denver, Colorado.' },
   composePageTitle: { key: 'composePageTitle' },
   flightPageTitle: { key: 'flightPageTitle' },
   flightDemoPageTitle: { key: 'flightDemoPageTitle' },

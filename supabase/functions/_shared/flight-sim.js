@@ -116,6 +116,12 @@ var MIN_CHART_HEIGHT_PX = 48;
 function chartViewport(window, reservedHeight) {
   return { width: window.width, height: Math.max(window.height - reservedHeight, MIN_CHART_HEIGHT_PX) };
 }
+var CHART_HEIGHT_BEFORE_FEED_PX = 240;
+function chartAndFeed(window, reservedHeight, feed) {
+  const spare = window.height - reservedHeight - CHART_HEIGHT_BEFORE_FEED_PX;
+  const feedHeight = Math.max(feed.least, Math.min(feed.most, spare));
+  return { viewport: chartViewport(window, reservedHeight + feedHeight), feedHeight };
+}
 var MIN_SPAN_DEG = 1e-6;
 function unwrapLongitudes(segments) {
   const unwrapped = [];
@@ -669,6 +675,7 @@ function projectAtlas(routes, viewport, paddingRatio) {
 
 // packages/flight-sim/src/passage.ts
 var REPORTS = 5;
+var MAX_DISPATCHES = 1 + REPORTS;
 var NOTABLE_WIND_KMH = 5;
 var NOTABLE_STORM = 0.5;
 function dispatches(flight, places, nowMs, options = {}) {
@@ -901,6 +908,7 @@ export {
   KM_PER_MILE,
   LISTING_HOLDS_MS,
   MAX_DEATH_PROBABILITY,
+  MAX_DISPATCHES,
   MAX_FLIGHT_MS,
   MAX_NOTE_LENGTH,
   MAX_WIND_COMPONENT_KMH,
@@ -911,6 +919,7 @@ export {
   arcSegments,
   bearingDeg,
   buildInviteLink,
+  chartAndFeed,
   chartViewport,
   clamp,
   computeAtlasFit,

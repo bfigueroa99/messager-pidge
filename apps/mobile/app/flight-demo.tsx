@@ -3,9 +3,10 @@ import { useMemo } from 'react';
 import type { PublicFlight } from '@pidge/flight-sim';
 
 import { FlightScreen } from '../src/ui/screens/FlightScreen';
-import { useChartViewport } from '../src/ui/screens/use-chart-viewport';
+import { useChartAndFeed } from '../src/ui/screens/use-chart-viewport';
 import { CITIES, toPlaces } from '../src/data/cities';
 import { createClockDeps } from '../src/data/clock-deps';
+import { deviceOffsetMinutesAt } from '../src/data/loft';
 
 // Placeholder demo data, named honestly as a demo — there is no real
 // send/receive flow yet (M1-07 composes and releases a bird, M1-08 reveals
@@ -74,7 +75,7 @@ function makeDemoFlight(route: DemoRoute): PublicFlight {
 }
 
 export default function FlightDemoRoute() {
-  const viewport = useChartViewport();
+  const { viewport, feedHeight } = useChartAndFeed();
   const { route } = useLocalSearchParams<{ route?: string }>();
   const demo = route === 'south' ? SOUTH : EAST;
   const flight = useMemo(() => makeDemoFlight(demo), [demo]);
@@ -87,6 +88,7 @@ export default function FlightDemoRoute() {
       destinationName={demo.destinationName}
       places={PLACES}
       viewport={viewport}
+      feed={{ offsetMinutesAt: deviceOffsetMinutesAt, height: feedHeight }}
       now={clock.now}
     />
   );

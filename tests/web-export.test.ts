@@ -100,6 +100,26 @@ describe('the app exports for the web', () => {
     120_000,
   );
 
+  it(
+    '[M6-04] the feed is on the screen whole, under the card, and its latest line at least',
+    () => {
+      const testIds = ['flight-map', 'flight-card', 'passage'];
+      const views = [
+        { route: '/flight-demo', width: 390, height: 844, testIds },
+        { route: '/flight-demo', width: 320, height: 568, testIds },
+        { route: '/flight-demo', width: 1280, height: 800, testIds },
+        { route: '/flight-demo', width: 844, height: 390, testIds },
+      ];
+      measure(views).forEach(({ boxes }, i) => {
+        const feed = boxes['passage']!;
+        expect(feed.top).toBeGreaterThanOrEqual(boxes['flight-card']!.bottom - 0.5);
+        expect(feed.bottom).toBeLessThanOrEqual(views[i]!.height + 0.5);
+        expect(feed.bottom - feed.top).toBeGreaterThanOrEqual(20);
+      });
+    },
+    120_000,
+  );
+
   // Reuses the export above. A route from north to south is the one that fills
   // the chart's height, so it is the one that shows a chart drawn for a taller
   // box than it was given: its lower end slides out of sight.

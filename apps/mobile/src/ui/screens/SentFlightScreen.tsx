@@ -23,6 +23,8 @@ export interface SentFlightScreenProps {
   readonly offsetMinutesAt: (epochMs: number) => number;
   /** The size to draw the chart at — see `FlightScreen`. */
   readonly viewport: Viewport;
+  /** How tall the feed under the card may be (`useChartAndFeed`). */
+  readonly feedHeight: number;
 }
 
 /**
@@ -41,6 +43,7 @@ export function SentFlightScreen({
   now,
   offsetMinutesAt,
   viewport,
+  feedHeight,
 }: SentFlightScreenProps) {
   const load = useInFlight(deps, cities, now);
   const places = useMemo(() => toPlaces(cities), [cities]);
@@ -55,6 +58,7 @@ export function SentFlightScreen({
         destinationName={bird.destinationName}
         places={places}
         viewport={viewport}
+        feed={{ offsetMinutesAt, height: feedHeight }}
         now={now}
       />
     );

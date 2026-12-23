@@ -3,6 +3,7 @@ import { LAX, LONDON, NYC, SYDNEY, TOKYO } from './__fixtures__/cities';
 import { planFlight } from './plan';
 import { flightStateAt } from './state';
 import {
+  chartAndFeed,
   chartViewport,
   computeFit,
   endLabelPaddingRatio,
@@ -339,6 +340,16 @@ describe('unscaledRadius', () => {
 
   it('[M1-18] shrinks the radius in proportion to the zoom factor, so a scaled group renders it back at the base radius', () => {
     expect(unscaledRadius(5, 190)).toBeCloseTo(5 / 190, 10);
+  });
+});
+
+describe('chartAndFeed', () => {
+  const FEED = { least: 40, most: 150 };
+
+  it('[M6-04] a tall window has room for the whole feed, and a short one for its latest line', () => {
+    expect(chartAndFeed({ width: 390, height: 844 }, 180, FEED)).toEqual({ viewport: { width: 390, height: 514 }, feedHeight: 150 });
+    expect(chartAndFeed({ width: 320, height: 520 }, 180, FEED)).toEqual({ viewport: { width: 320, height: 240 }, feedHeight: 100 });
+    expect(chartAndFeed({ width: 844, height: 390 }, 180, FEED)).toEqual({ viewport: { width: 844, height: 170 }, feedHeight: 40 });
   });
 });
 

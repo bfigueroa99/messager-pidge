@@ -88,6 +88,32 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
+### [ ] M0-45 — The feed says "over" only of what the bird was over
+
+**Status:** todo · **Size:** S · **Depends on:** M6-04
+**Found by:** M6-04, iteration 102 (`docs/journal/`)
+
+**Why:** from Los Angeles to New York the feed reads "Over Phoenix, AZ." for a bird 318 km
+from Phoenix, on the same screen where the card, for the same moment, would read "About
+200 mi from Phoenix, AZ". `dispatches` names the nearest place however far it is;
+`whereabouts` has said how far since `M5-02`. Nobody saw it until `M6-04` showed a line.
+
+**Do:**
+- Each report says where the bird was in the words the card uses.
+
+**Do NOT:**
+- The `M2-06` tests that expect "Over" for a place out of reach are wrong, and are
+  corrected here, not dropped: each still checks what it did.
+- "Released from" stays: a loft is in the city it was set to.
+
+**Acceptance criteria:**
+- [ ] a report says "Over" only within the reach the card allows, and otherwise how far
+- [ ] the feed and the card say the same of the same moment
+
+**Touches:** `packages/flight-sim/src/passage.ts`, its tests, `PassageFeed.tsx`
+
+---
+
 ### [x] M0-44 — A person's name can be read, and is only a name
 
 **Status:** done · **Size:** S · **Depends on:** M6-02
@@ -3735,9 +3761,9 @@ no route shows it.
 
 ---
 
-### [ ] M6-04 — Passage, on the screen of a bird in the air
+### [x] M6-04 — Passage, on the screen of a bird in the air
 
-**Status:** todo · **Size:** M · **Depends on:** M2-06, M5-02 · **Proposed:** 2026-12-23T18:34:00Z
+**Status:** done · **Size:** M · **Depends on:** M2-06, M5-02 · **Proposed:** 2026-12-23T18:34:00Z
 **From:** docs/PRODUCT.md §7 (Passage)
 
 **Why:** §7: the dispatch feed "makes a 22-hour wait *readable*". The engine has
@@ -3753,9 +3779,9 @@ written its lines since `M2-06` and no screen shows one.
 - The chart is drawn up to 60 times a second; the feed is not.
 
 **Acceptance criteria:**
-- [ ] the lines so far are on the screen, the latest first, with the reader's own clock
-- [ ] a new line appears when its moment comes, and none before
-- [ ] the feed is worked out once a second at most, however often the chart is drawn
+- [x] the lines so far are on the screen, the latest first, with the reader's own clock
+- [x] a new line appears when its moment comes, and none before
+- [x] the feed is worked out once a second at most, however often the chart is drawn
 
 **Touches:** `apps/mobile/src/ui/screens/`, `apps/mobile/src/data/`
 

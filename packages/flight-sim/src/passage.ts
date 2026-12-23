@@ -31,6 +31,8 @@ export interface DispatchOptions {
 
 /** Position reports per flight, evenly spaced in time between release and arrival. */
 const REPORTS = 5;
+/** The most lines one flight can have: its release, and each report. */
+export const MAX_DISPATCHES = 1 + REPORTS;
 /** Below this, in km/h along the course, the air reads as calm. */
 const NOTABLE_WIND_KMH = 5;
 /** At or above this storm intensity, the feed says so once. */

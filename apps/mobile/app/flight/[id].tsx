@@ -7,14 +7,14 @@ import { realInFlightDeps } from '../../src/data/in-flight-deps';
 import { deviceOffsetMinutesAt } from '../../src/data/loft';
 import { realSentFlightDeps } from '../../src/data/sent-flight-deps';
 import { SentFlightScreen } from '../../src/ui/screens/SentFlightScreen';
-import { useChartViewport } from '../../src/ui/screens/use-chart-viewport';
+import { useChartAndFeed } from '../../src/ui/screens/use-chart-viewport';
 
 // Wired to the honest placeholder deps until a Supabase client exists
 // (M1-11, Q-002): the screen reads "The loft cannot be reached." until then.
 export default function SentFlightRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const clock = useMemo(() => createClockDeps(Date.now()), []);
-  const viewport = useChartViewport();
+  const { viewport, feedHeight } = useChartAndFeed();
   return (
     <SentFlightScreen
       deps={realInFlightDeps}
@@ -24,6 +24,7 @@ export default function SentFlightRoute() {
       now={clock.now}
       offsetMinutesAt={deviceOffsetMinutesAt}
       viewport={viewport}
+      feedHeight={feedHeight}
     />
   );
 }

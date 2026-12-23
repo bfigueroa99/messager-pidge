@@ -22,6 +22,25 @@ export function chartViewport(window: Viewport, reservedHeight: number): Viewpor
   return { width: window.width, height: Math.max(window.height - reservedHeight, MIN_CHART_HEIGHT_PX) };
 }
 
+/** `[M6-04]` The chart keeps this much of a tall window before the feed under it
+ * is given more than its latest line. */
+const CHART_HEIGHT_BEFORE_FEED_PX = 240;
+
+/**
+ * `[M6-04]` `chartViewport`, with a feed under the card as well: how tall each of
+ * the two is. The feed always has room for its latest line, and for the rest of
+ * them once the chart has its own share; what does not fit scrolls.
+ */
+export function chartAndFeed(
+  window: Viewport,
+  reservedHeight: number,
+  feed: { readonly least: number; readonly most: number },
+): { readonly viewport: Viewport; readonly feedHeight: number } {
+  const spare = window.height - reservedHeight - CHART_HEIGHT_BEFORE_FEED_PX;
+  const feedHeight = Math.max(feed.least, Math.min(feed.most, spare));
+  return { viewport: chartViewport(window, reservedHeight + feedHeight), feedHeight };
+}
+
 /** A point in screen space. Origin top-left; y increases downward. */
 export interface ProjectedPoint {
   readonly x: number;

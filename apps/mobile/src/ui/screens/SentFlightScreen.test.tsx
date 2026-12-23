@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 
 import { RELEASED_AT, UNNAMED_TO_ELI, WREN_TO_ANA } from '../../data/__fixtures__/in-flight';
 import { CITIES } from '../../data/cities';
@@ -25,6 +25,7 @@ describe('SentFlightScreen', () => {
         now={() => RELEASED_AT + HOUR}
         offsetMinutesAt={utc}
         viewport={{ width: 390, height: 600 }}
+        feedHeight={150}
       />,
     );
     await act(async () => undefined);
@@ -37,6 +38,12 @@ describe('SentFlightScreen', () => {
     expect(screen.getByText('🕊 21h away')).toBeTruthy();
     // An hour out of Los Angeles there is no city on the list within reach.
     expect(screen.getByText(/^(Over|About \d+ mi from) .+\.$/)).toBeTruthy();
+  });
+
+  it('[M6-04] what it has flown over so far is under the card, by the clock of whoever is reading', async () => {
+    await open(createFakeInFlightDeps([WREN_TO_ANA]));
+    const [line] = within(screen.getByTestId('passage')).getAllByRole('listitem');
+    expect(line!.textContent).toBe('4:12 PM — Released from Los Angeles, CA.');
   });
 
   it.each([
@@ -88,6 +95,7 @@ describe('the list and the page of a flight', () => {
           now={now}
           offsetMinutesAt={utc}
           viewport={{ width: 390, height: 600 }}
+          feedHeight={150}
         />
       </>,
     );
@@ -173,6 +181,7 @@ describe('what became of the bird', () => {
         now={() => nowMs}
         offsetMinutesAt={utc}
         viewport={{ width: 390, height: 600 }}
+        feedHeight={150}
       />,
     );
     const pass = async (ms: number) => {
