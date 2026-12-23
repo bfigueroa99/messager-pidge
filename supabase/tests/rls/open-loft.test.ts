@@ -81,10 +81,10 @@ describe('open a loft: a profile and three named birds', () => {
     await open(dana, ['Wren', 'Sparrow', 'Ash']);
     await expect(
       asUser(db, dana, `insert into pigeons (owner_id, name) values ($1, 'Rook')`, [dana]),
-    ).rejects.toThrow(/row-level security|permission denied/i);
+    ).rejects.toThrow(/permission denied/i);
     await expect(
       asUser(db, dana, `update pigeons set is_alive = false, distance_flown_km = 9999, name = 'Rook'`),
-    ).resolves.toEqual([]);
+    ).rejects.toThrow(/permission denied/i);
     const birds = await db.query<{ name: string; is_alive: boolean; km: number }>(
       `select name, is_alive, distance_flown_km::int as km from pigeons where owner_id = $1 order by name`,
       [dana],

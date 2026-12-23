@@ -62,8 +62,9 @@ describe('the core guarantee: a message in flight is unreadable', () => {
 
   it('[M0-05] a signed-out visitor sees nothing at all', async () => {
     await release(db, fx, { durationMs: 22 * HOUR });
-    expect(await asAnon(db, `select * from message_bodies`)).toHaveLength(0);
-    expect(await asAnon(db, `select * from messages`)).toHaveLength(0);
+    // Refused outright since M0-42, where it used to be answered with no rows.
+    await expect(asAnon(db, `select * from message_bodies`)).rejects.toThrow(/permission denied/i);
+    await expect(asAnon(db, `select * from messages`)).rejects.toThrow(/permission denied/i);
   });
 });
 
@@ -309,7 +310,7 @@ describe('clients cannot write flights or messages directly', () => {
         fx.conversationId,
         fx.alice,
       ]),
-    ).rejects.toThrow(/row-level security|violates/i);
+    ).rejects.toThrow(/permission denied/i);
   });
 
   it('[M0-05] an authenticated user cannot forge a flight', async () => {
@@ -324,7 +325,7 @@ describe('clients cannot write flights or messages directly', () => {
                  now()+interval '1 hour',177,1)`,
         [fx.alice, fx.bob],
       ),
-    ).rejects.toThrow(/row-level security|violates/i);
+    ).rejects.toThrow(/permission denied/i);
   });
 
   it('[M0-05] the release function refuses a note longer than 280 characters', async () => {

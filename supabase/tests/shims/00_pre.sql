@@ -19,10 +19,13 @@ grant usage on schema public to anon, authenticated, service_role;
 -- here matters: without table-level grants, RLS policies would never be
 -- reached and every test would pass for the wrong reason.
 alter default privileges in schema public
-  grant select, insert, update, delete on tables to anon, authenticated, service_role;
+  grant all on tables to anon, authenticated, service_role;
 
 alter default privileges in schema public
-  grant usage, select on sequences to anon, authenticated, service_role;
+  grant all on sequences to anon, authenticated, service_role;
+
+alter default privileges in schema public
+  grant all on functions to anon, authenticated, service_role;
 
 -- ── auth ─────────────────────────────────────────────────────────────────────
 create schema auth;

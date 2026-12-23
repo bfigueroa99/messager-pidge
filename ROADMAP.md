@@ -88,9 +88,9 @@ Two releases sent together both find no flight, and both birds are spared.
 
 ---
 
-### [ ] M0-42 — What a client may write is a list
+### [x] M0-42 — What a client may write is a list
 
-**Status:** todo · **Size:** S · **Depends on:** M0-35
+**Status:** done · **Size:** S · **Depends on:** M0-35
 **Found by:** AUDIT, iteration 86 (`docs/AUDIT.md`)
 
 **Why:** `anon` and `authenticated` still hold insert, update and delete on `flights`,
@@ -107,8 +107,8 @@ and INV-5 should not hang on the absence of a line.
 - Do not change what any screen can do.
 
 **Acceptance criteria:**
-- [ ] what a signed-in person may read, write and call is exactly the list in the test
-- [ ] a signed-out visitor may read, write and call nothing
+- [x] what a signed-in person may read, write and call is exactly the list in the test
+- [x] a signed-out visitor may read, write and call nothing
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 

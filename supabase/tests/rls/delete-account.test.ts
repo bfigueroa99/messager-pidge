@@ -137,7 +137,7 @@ describe('leaving', () => {
 
   it('[M0-37] nobody can delete another account, nor any without signing in', async () => {
     await expect(asAnon(db, `select public.delete_my_account()`)).rejects.toThrow(/permission denied/i);
-    await expect(asUser(db, fx.carol, `delete from profiles where id = $1 returning id`, [fx.alice])).resolves.toEqual([]);
+    await expect(asUser(db, fx.carol, `delete from profiles where id = $1 returning id`, [fx.alice])).rejects.toThrow(/permission denied/i);
     await expect(asUser(db, fx.carol, `delete from auth.users`)).rejects.toThrow(/permission denied/i);
     await leave(fx.carol);
     expect((await db.query(`select id from profiles order by handle`)).rows).toEqual([{ id: fx.alice }, { id: fx.bob }]);
