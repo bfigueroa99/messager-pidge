@@ -37,10 +37,6 @@ const TIMES_A_CLIENT_CAN_READ = [
   // The owner's own bird on its way home (0022). A recipient reads no `pigeons`.
   'pigeons.due_home_at',
   'pigeons.home_departs_at',
-  // When they joined, agreed to share a city, and last set their loft.
-  'profiles.created_at',
-  'profiles.location_consent_at',
-  'profiles.location_updated_at',
 ];
 
 describe('nobody can tell when a letter was read', () => {

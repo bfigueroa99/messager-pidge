@@ -58,9 +58,9 @@ still takes its *arrival* for that time, almost a day early on LA→NYC.
 
 ---
 
-### [ ] M0-35 — A correspondent sees a name and a city, not when you were there
+### [x] M0-35 — A correspondent sees a name and a city, not when you were there
 
-**Status:** todo · **Size:** S · **Depends on:** M4-01
+**Status:** done · **Size:** S · **Depends on:** M4-01
 **Found by:** AUDIT, iteration 76 (`docs/AUDIT.md`)
 
 **Why:** §8 (no presence) and §9.1 ("a loft, not a location"). RLS gives a
@@ -76,8 +76,8 @@ share a city, and when they last moved.
 - Do not change who may read which row.
 
 **Acceptance criteria:**
-- [ ] a correspondent cannot read when a person joined, consented or moved
-- [ ] a person's name, city and loft still read as before, by them and by a correspondent
+- [x] a correspondent cannot read when a person joined, consented or moved
+- [x] a person's name, city and loft still read as before, by them and by a correspondent
 
 **Touches:** `supabase/migrations/` (new file), `supabase/tests/rls/`
 
